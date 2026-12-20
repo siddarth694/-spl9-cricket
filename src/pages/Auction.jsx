@@ -593,27 +593,7 @@ function Auction() {
 
             <div className="flex flex-wrap items-center gap-3 mt-4">
 
-                {isAdmin ? (
-
-                    <span className="flex items-center gap-2 bg-green-500/10 text-green-400 px-3 py-2 rounded-lg text-sm">
-
-                        <ShieldCheck size={17} />
-
-                        Administrator Mode
-
-                    </span>
-
-                ) : (
-
-                    <span className="flex items-center gap-2 bg-blue-500/10 text-blue-400 px-3 py-2 rounded-lg text-sm">
-
-                        <Eye size={17} />
-
-                        Spectator Mode
-
-                    </span>
-
-                )}
+                
 
                 {isLive && databaseReady && !syncError && (
 

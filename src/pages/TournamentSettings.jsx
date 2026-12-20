@@ -645,9 +645,7 @@ export default function TournamentSettings() {
                             {draft.shortName || "SPL"}
                         </span>
 
-                        <span className="rounded-full bg-white/10 px-3 py-2">
-                            {isAdmin ? "Admin Mode" : "Spectator Mode"}
-                        </span>
+                        
 
                     </div>
 

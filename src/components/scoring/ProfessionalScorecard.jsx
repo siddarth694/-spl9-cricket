@@ -1,3 +1,4 @@
+import {getCommentaryBadge} from '../../utils/commentaryEngine.js';
 import {Link} from "react-router-dom";
 import ShotAnalytics from './ShotAnalytics.jsx';
 import { useState, useId } from 'react';
@@ -46,7 +47,7 @@ export default function ProfessionalScorecard({ innings: initialInnings, entries
                 <polygon points={`12,108 ${path} 308,108`} fill={`url(#${chartId})`}/><polyline points={path} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/>
                 <text x="12" y="121" fontSize="9" fill="currentColor">Start</text><text x="308" y="121" textAnchor="end" fontSize="9" fill="currentColor">{deliveries.length} deliveries</text>
             </svg>
-            <small>Recent deliveries · total runs per delivery</small><div className="psc-balls">{deliveries.slice(-6).map((d,i)=><span key={`${deliveries.length}-${i}`} className={`psc-ball ${d.batterRuns===6?'six':d.batterRuns===4?'four':''}`}>{d.totalRuns ?? 0}</span>)}</div>
+            <small>Recent deliveries · total runs per delivery</small><div className="psc-balls">{deliveries.slice(-6).map((d,i)=><span key={`${deliveries.length}-${i}`} className={`psc-ball ${d.isSix?'six':d.isFour?'four':''}`}>{getCommentaryBadge(d)}</span>)}</div>
         </details>}
         <details className="psc-graphics"><summary>Wagon wheel &amp; shot analytics</summary><ShotAnalytics key={entry?.id ?? "current"} innings={innings}/></details>
         <h3>Fall of wickets</h3>

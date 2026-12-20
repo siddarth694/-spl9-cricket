@@ -1814,7 +1814,7 @@ export default function ScoringDemo({
     useEffect(() => {
         const content = contentRef.current;
         if (!content) return;
-        if (pitchFocus) {
+        if (pitchFocus || window.matchMedia("(max-width: 767px)").matches) {
             content.scrollTop = 0;
         } else {
             window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -3226,6 +3226,7 @@ export default function ScoringDemo({
         return (
             <section className="v3-main-score">
 
+                <div className="spl-scoring-summary">
                 <Scoreboard
                     innings={innings}
                     onStrike={manualStrike}
@@ -3280,6 +3281,7 @@ export default function ScoringDemo({
 
                 </div>
 
+                </div>
                 <div className="v3-controls">
 
             {canOpenUmpire && !activeLocked && (
@@ -4531,6 +4533,7 @@ export default function ScoringDemo({
                         Batter: {batterRuns}
                         {" · Extras: "}{extras}
                         {" · Completed: "}{draft.completedRuns}
+                        {draft.boundary ? ` · Boundary ${draft.boundary}` : ""}
                     </small>
 
                     <button
@@ -5412,6 +5415,11 @@ export default function ScoringDemo({
             return;
         }
 
+        if (liveMatch && screen === "score" && (cloudSaving || (dirty && (!journal || localSignature.current !== payloadSignature)))) {
+            setError("Wait until the current score is saved before leaving.");
+            return;
+        }
+
         if (state.status === "awaiting-openers") {
 
             if (openingNonStriker) {
@@ -5426,22 +5434,21 @@ export default function ScoringDemo({
                 window.confirm(
                     liveMatch
                         ? dirty || cloudSaving
-                            ? "Unsaved score. Exit anyway?"
+                            ? "Local draft saved. Leave scoring?"
                             : "Exit live scoring?"
                         : "Exit demo?"
                 )
             ) {
 
-                navigate("/");
+                navigate("/matches", {replace:true});
             }
 
             return;
         }
 
-        if (!canScore) {
-
-            undo();
-
+        if (!canScore && screen === "score") {
+            // Back must never undo a recorded delivery.
+            if (!dirty && !cloudSaving && window.confirm("Leave scoring? Saved scores are preserved.")) navigate("/matches", {replace:true});
             return;
         }
 
@@ -5451,12 +5458,12 @@ export default function ScoringDemo({
                 window.confirm(
                     liveMatch
                         ? dirty || cloudSaving
-                            ? "Unsaved score. Exit anyway?"
+                            ? "Local draft saved. Leave scoring?"
                             : "Exit scoring? Saved scores are preserved."
                         : "Exit demo? Progress will be lost."
                 )
             ) {
-                navigate("/");
+                navigate("/matches", {replace:true});
             }
 
             return;
@@ -5516,6 +5523,24 @@ export default function ScoringDemo({
     // ======================================
     // FULL SCREEN LAYOUT
     // ======================================
+
+    const backActionRef = useRef(null);
+    backActionRef.current = handleBack;
+    useEffect(() => {
+        const token = window.location.href;
+        const state = window.history.state || {};
+        if (state.splScoringGuard !== token) {
+            window.history.pushState({...state, splScoringGuard: token}, "", token);
+        }
+        const onBack = event => {
+            if (window.location.href !== token || event.state?.splScoringGuard === token) return;
+            event.stopImmediatePropagation();
+            window.history.pushState({...event.state, splScoringGuard: token}, "", token);
+            backActionRef.current?.();
+        };
+        window.addEventListener("popstate", onBack, true);
+        return () => window.removeEventListener("popstate", onBack, true);
+    }, []);
 
     return (
         <main

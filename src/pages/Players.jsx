@@ -125,6 +125,7 @@ function Players() {
     const [bulkRole, setBulkRole] = useState("");
 
     const [search, setSearch] = useState("");
+    const [filtersOpen, setFiltersOpen] = useState(false);
     const [categoryFilter, setCategoryFilter] = useState("All");
     const [statusFilter, setStatusFilter] = useState("All");
 
@@ -580,7 +581,7 @@ function Players() {
 
         <div className="p-2 sm:p-6 max-w-[1600px] mx-auto">
 
-            <PlayerAnalytics />
+            <details className="spl-card spl-player-analytics" style={{marginBottom:12,padding:12}}><summary>Player analytics</summary><PlayerAnalytics /></details>
 
             {/* PAGE HEADER */}
 
@@ -608,27 +609,7 @@ function Players() {
 
                     <div className="flex flex-wrap items-center gap-3 mt-3">
 
-                        {isAdmin ? (
-
-                            <span className="flex items-center gap-2 bg-green-500/10 text-green-400 px-3 py-1.5 rounded-lg text-sm">
-
-                                <ShieldCheck size={16} />
-
-                                Administrator Mode
-
-                            </span>
-
-                        ) : (
-
-                            <span className="flex items-center gap-2 bg-blue-500/10 text-blue-400 px-3 py-1.5 rounded-lg text-sm">
-
-                                <Eye size={16} />
-
-                                Spectator Mode
-
-                            </span>
-
-                        )}
+                        
 
                         {isLive && databaseReady && !syncError && (
 
@@ -892,7 +873,8 @@ function Players() {
 
             {isAdmin && (
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+                <details className="spl-card mt-4 p-3"><summary className="font-semibold">Register players</summary>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
 
                     {/* INDIVIDUAL REGISTRATION */}
 
@@ -1020,6 +1002,7 @@ function Players() {
                     </form>
 
                 </div>
+                </details>
 
             )}
 
@@ -1115,7 +1098,7 @@ function Players() {
 
                 {/* FILTERS */}
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 mb-6">
+                <div className="spl-player-filters mt-3 mb-3">
 
                     <div className="relative">
 
@@ -1133,6 +1116,8 @@ function Players() {
 
                     </div>
 
+                    <button type="button" className="spl-button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>Filters{categoryFilter!=="All" || statusFilter!=="All" ? " •" : ""}</button>
+                    <div className="spl-player-filter-options" hidden={!filtersOpen}>
                     <select
                         value={categoryFilter}
                         onChange={e => setCategoryFilter(e.target.value)}
@@ -1183,7 +1168,7 @@ function Players() {
                         </option>
 
                     </select>
-
+                    </div>
                 </div>
 
                 <p className="text-slate-400 text-sm mb-4">
@@ -1194,7 +1179,7 @@ function Players() {
 
                 <div className="overflow-x-auto">
 
-                    <table className="w-full text-left">
+                    <table className="w-full text-left spl-player-table">
 
                         <thead className="bg-slate-800">
 

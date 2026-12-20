@@ -518,7 +518,7 @@ if (isAdmin && !authLoading) {
                     {/* CONNECTION BAR */}
 
                     <div
-                        className="flex items-center justify-between gap-2 py-2"
+                        className="spl-connection-row flex items-center justify-between gap-2 py-2"
                         style={{
                             borderTop: "1px solid var(--spl-border)"
                         }}
@@ -532,42 +532,7 @@ if (isAdmin && !authLoading) {
 
                         </span>
 
-                        <div
-                            className="flex items-center gap-1.5 text-[10px] sm:text-xs font-medium"
-                            style={{
-                                color: isAdmin
-                                    ? "var(--spl-success)"
-                                    : "var(--spl-info)"
-                            }}
-                        >
-
-                            {authLoading ? (
-
-                                "Verifying access"
-
-                            ) : isAdmin ? (
-
-                                <>
-
-                                    <ShieldCheck size={14} />
-
-                                    Admin Mode
-
-                                </>
-
-                            ) : (
-
-                                <>
-
-                                    <Eye size={14} />
-
-                                    Spectator Mode
-
-                                </>
-
-                            )}
-
-                        </div>
+                        
 
                     </div>
 

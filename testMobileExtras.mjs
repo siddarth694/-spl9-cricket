@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {calculateDelivery} from './src/utils/scoringEngine.js';
+import {generateDeliveryCommentary,getDeliveryClassification} from './src/utils/commentaryEngine.js';
+const cases=[['wide','bat',4,5,0,5,false,/wide.*boundary/i],['no-ball','bat',4,5,4,1,false,/no-ball.*FOUR/i],['no-ball','bat',6,7,6,1,false,/no-ball.*SIX/i],['no-ball','bye',4,5,0,5,false,/no-ball.*bye.*boundary/i],['no-ball','leg-bye',4,5,0,5,false,/no-ball.*leg bye.*boundary/i],['bye','bat',4,4,0,4,true,/bye.*boundary/i],['leg-bye','bat',4,4,0,4,true,/leg bye.*boundary/i]];
+for(const [type,noBallRunsType,boundary,total,bat,extras,legal,pattern] of cases){const d=calculateDelivery({type,noBallRunsType,runs:boundary,boundary,completedRuns:0});assert.equal(d.totalRuns,total);assert.equal(d.batterRuns,bat);assert.equal(d.totalExtras,extras);assert.equal(d.legalBall,legal);assert.equal(d.isFour,bat===4);assert.equal(d.isSix,bat===6);assert.equal(getDeliveryClassification(d).isBoundary,true);assert.match(generateDeliveryCommentary(d).text,pattern);console.log('PASS',type,noBallRunsType,boundary)}
+const d=calculateDelivery({type:'normal',runs:4,completedRuns:4});assert.equal(d.isFour,false);assert.equal(getDeliveryClassification(d).isBoundary,false);console.log('PASS four completed runs are not a boundary');
