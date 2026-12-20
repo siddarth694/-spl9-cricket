@@ -1,1 +1,0 @@
-function e(e,t=``){let n=e.filter(e=>!t||e.teams.some(([e])=>e===t)).map(e=>({...e,mvp:e.runs+20*e.wickets+10*(e.catches+e.stumpings+e.runOuts)})).filter(e=>e.mvp>0).sort((e,t)=>t.mvp-e.mvp||e.name.localeCompare(t.name)||e.id.localeCompare(t.id));return n.map((e,t)=>({...e,rank:n.findIndex(t=>t.mvp===e.mvp)+1}))}export{e as t};
