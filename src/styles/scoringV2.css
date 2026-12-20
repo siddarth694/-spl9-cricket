@@ -1,0 +1,1125 @@
+/* =========================================
+   SPL PREMIUM SCORING V3
+========================================= */
+
+.v3-app {
+    --v3-bg: #080e19;
+    --v3-panel: #101b2c;
+    --v3-raised: #18263a;
+    --v3-border: #29374b;
+    --v3-text: #f1f5f9;
+    --v3-muted: #94a3b8;
+    --v3-accent: #2dd4bf;
+    --v3-selected: #123c40;
+
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    width: 100%;
+    height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--v3-bg);
+    color: var(--v3-text);
+
+    padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+
+    overflow: hidden;
+    overscroll-behavior: none;
+
+    font-family: Inter, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+/* LIGHT THEME */
+
+:root[data-theme="light"] .v3-app {
+    --v3-bg: #eef2f6;
+    --v3-panel: #ffffff;
+    --v3-raised: #e2e8f0;
+    --v3-border: #cbd5e1;
+    --v3-text: #142338;
+    --v3-muted: #64748b;
+    --v3-accent: #0f766e;
+    --v3-selected: #ccfbf1;
+}
+
+.v3-app * {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.v3-app button {
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.v3-app button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.v3-app button:active:not(:disabled) {
+    filter: brightness(.9);
+}
+
+.v3-app button:focus-visible {
+    outline: 2px solid var(--v3-accent);
+    outline-offset: 2px;
+}
+
+/* =========================================
+   TOP BAR
+========================================= */
+
+.v3-topbar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    flex-shrink: 0;
+    min-height: 49px;
+    padding: 6px 12px;
+
+    background: var(--v3-panel);
+    border-bottom: 1px solid var(--v3-border);
+}
+
+.v3-icon-button,
+.v3-app .sv-icon-button {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+    background: var(--v3-raised);
+}
+
+.v3-brand {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 2px;
+}
+
+.v3-brand strong {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.v3-brand small {
+    font-size: 10px;
+    color: var(--v3-muted);
+}
+
+.v3-live {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--v3-accent);
+}
+
+.v3-live i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--v3-accent);
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.v3-content {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 560px;
+
+    flex: 1;
+    min-height: 0;
+
+    margin: 0 auto;
+    padding: 10px;
+
+    overflow: hidden;
+}
+
+.v3-main-score {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+
+    gap: 9px;
+}
+
+.v3-scoreboard {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 7px;
+}
+
+/* =========================================
+   PREMIUM SCORE HERO
+========================================= */
+
+.v3-hero {
+    padding: 13px;
+
+    border-radius: 14px;
+    background: linear-gradient(
+        125deg,
+        #142338,
+        #19344a
+    );
+
+    border: 1px solid #2b4055;
+    color: #ffffff;
+}
+
+.v3-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.v3-hero-top strong {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.v3-hero-top span {
+    font-size: 10px;
+    color: #b5c5d8;
+}
+
+.v3-score-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+
+    padding: 5px 0 7px;
+}
+
+.v3-score {
+    font-size: clamp(30px, 6.2dvh, 46px);
+    line-height: 1;
+    font-weight: 850;
+    letter-spacing: -1.6px;
+}
+
+.v3-overs {
+    font-size: 12px;
+    color: #b5c5d8;
+}
+
+.v3-rate {
+    margin-left: auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.v3-rate small {
+    color: #b5c5d8;
+    font-size: 10px;
+}
+
+.v3-rate strong {
+    color: #5eead4;
+    font-size: 18px;
+}
+
+.v3-progress {
+    height: 4px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #334155;
+}
+
+.v3-progress > div {
+    height: 100%;
+    background: #2dd4bf;
+    border-radius: inherit;
+}
+
+.v3-hero-bottom {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 7px;
+
+    font-size: 10px;
+    color: #b5c5d8;
+}
+
+.v3-target {
+    padding-top: 6px;
+    font-size: 11px;
+    color: #fde68a;
+}
+
+.v3-freehit {
+    text-align: center;
+
+    padding: 4px;
+    border-radius: 6px;
+
+    background: #facc15;
+    color: #422006;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* =========================================
+   BATTING AND BOWLING STATS
+========================================= */
+
+.v3-statistics {
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    border-radius: 11px;
+
+    padding: 5px 8px;
+}
+
+.v3-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.v3-table th,
+.v3-table td {
+    text-align: right;
+    padding: 5px 2px;
+
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.v3-table th {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--v3-muted);
+}
+
+.v3-table th:first-child,
+.v3-table td:first-child {
+    width: 33%;
+    text-align: left;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.v3-table th:last-child {
+    width: 17%;
+}
+
+.v3-table td button {
+    display: block;
+    width: 100%;
+    text-align: left;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-weight: 650;
+}
+
+.v3-striker {
+    color: var(--v3-accent);
+}
+
+.v3-bold {
+    font-weight: 800;
+}
+
+.v3-divider {
+    height: 1px;
+    background: var(--v3-border);
+    margin: 3px 0;
+}
+
+/* =========================================
+   RECENT DELIVERIES
+========================================= */
+
+.v3-recent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-shrink: 0;
+    gap: 5px;
+}
+
+.v3-recent > span {
+    color: var(--v3-muted);
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.v3-ball {
+    width: clamp(26px, 8vw, 35px);
+    aspect-ratio: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: var(--v3-raised);
+    border: 1px solid var(--v3-border);
+
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.v3-ball.four {
+    background: #115e59;
+    color: #ffffff;
+}
+
+.v3-ball.six {
+    background: #4338ca;
+    color: #ffffff;
+}
+
+.v3-ball.wicket {
+    background: #9f1239;
+    color: #ffffff;
+}
+
+/* =========================================
+   SCORING BUTTONS
+========================================= */
+
+.v3-controls {
+    margin-top: auto;
+
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.v3-extra-grid,
+.v3-run-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.v3-extra-grid button {
+    height: clamp(32px, 5.5dvh, 43px);
+
+    background: var(--v3-raised);
+    border: 1px solid var(--v3-border);
+    border-radius: 8px;
+
+    color: #fbbf24;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+:root[data-theme="light"] .v3-extra-grid button {
+    color: #92400e;
+}
+
+.v3-run-grid button {
+    height: clamp(43px, 8.8dvh, 66px);
+
+    background: var(--v3-raised);
+    border: 1px solid var(--v3-border);
+    border-radius: 11px;
+
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.v3-run-grid .v3-run-4 {
+    background: #115e59;
+    color: #ffffff;
+    border-color: #0f766e;
+}
+
+.v3-run-grid .v3-run-6 {
+    background: #4338ca;
+    color: #ffffff;
+    border-color: #6366f1;
+}
+
+.v3-run-grid .v3-wicket-run {
+    background: #9f1239;
+    color: #ffffff;
+    border-color: #be123c;
+}
+
+.v3-run-grid .v3-other-run {
+    font-size: 13px;
+}
+
+.v3-action-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.v3-action-grid button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+    min-height: 41px;
+
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* =========================================
+   BOTTOM TABS
+========================================= */
+
+.v3-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    flex-shrink: 0;
+
+    border-top: 1px solid var(--v3-border);
+    padding-top: 3px;
+}
+
+.v3-tabs button {
+    padding: 8px 2px;
+
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--v3-muted);
+}
+
+.v3-tabs .active {
+    color: var(--v3-accent);
+    font-weight: 800;
+}
+
+/* =========================================
+   STEP SCREENS
+========================================= */
+
+.v3-step {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+
+    gap: 12px;
+    overflow: hidden;
+}
+
+.v3-heading {
+    flex-shrink: 0;
+    padding: 5px 2px;
+}
+
+.v3-heading h2 {
+    margin: 0;
+
+    font-size: clamp(18px, 5vw, 24px);
+    font-weight: 800;
+    letter-spacing: -.4px;
+}
+
+.v3-heading p {
+    margin: 5px 0 0;
+
+    color: var(--v3-muted);
+    font-size: 12px;
+}
+
+.v3-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 9px;
+}
+
+.v3-choices button {
+    min-height: 48px;
+    padding: 9px;
+
+    border-radius: 10px;
+    border: 1px solid var(--v3-border);
+
+    background: var(--v3-panel);
+
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.v3-primary,
+.v3-secondary {
+    flex-shrink: 0;
+    min-height: 46px;
+
+    padding: 10px 14px;
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.v3-primary {
+    margin-top: auto;
+
+    background: #0f766e;
+    color: #ffffff !important;
+}
+
+.v3-secondary {
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+}
+
+.v3-app .v3-selected {
+    background: var(--v3-selected);
+    border-color: var(--v3-accent);
+    color: var(--v3-accent);
+}
+
+.v3-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px;
+
+    background: var(--v3-panel);
+    border-radius: 10px;
+}
+
+.v3-total strong {
+    font-size: 28px;
+    color: var(--v3-accent);
+}
+
+/* =========================================
+   PLAYER LISTS
+========================================= */
+
+.v3-player-list {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.v3-player {
+    display: flex;
+    align-items: center;
+
+    flex-shrink: 0;
+    gap: 11px;
+
+    width: 100%;
+    min-height: 59px;
+    padding: 10px;
+
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    border-radius: 11px;
+
+    text-align: left;
+}
+
+.v3-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+
+    background: var(--v3-raised);
+    border-radius: 50%;
+
+    color: var(--v3-accent);
+    font-weight: 800;
+}
+
+.v3-player-info {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    gap: 3px;
+}
+
+.v3-player-info strong {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.v3-player-info small {
+    color: var(--v3-muted);
+    font-size: 11px;
+}
+
+.v3-strike-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.v3-pending-undo {
+    flex-shrink: 0;
+    padding: 7px 10px;
+}
+
+.v3-pending-undo button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    width: 100%;
+    min-height: 40px;
+
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    border-radius: 8px;
+
+    font-size: 12px;
+}
+
+/* =========================================
+   WICKET ICONS
+========================================= */
+
+.v3-wicket-grid {
+    position: relative;
+    isolation: isolate;
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+
+    flex: 1;
+    min-height: 0;
+    max-height: 370px;
+
+    gap: 9px;
+}
+
+.v3-wicket-grid button {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    padding: 7px;
+
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    border-radius: 13px;
+
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+.v3-wicket-grid button svg {
+    color: var(--v3-accent);
+    max-height: 40px;
+    pointer-events: none;
+}
+
+.v3-wicket-grid button span {
+    font-size: 12px;
+    font-weight: 650;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* =========================================
+   RUN-OUT BATTING ENDS
+========================================= */
+
+.v3-pitch-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+}
+
+.v3-pitch-choice button {
+    width: 100%;
+    max-width: 280px;
+    min-height: 46px;
+
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    border-radius: 10px;
+
+    font-weight: 700;
+}
+
+.v3-mini-pitch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 105px;
+    flex: 1;
+
+    min-height: 70px;
+    max-height: 190px;
+
+    padding: 9px 3px;
+
+    background: #c7b28b;
+    color: #422006;
+
+    border: 6px solid #39794a;
+    border-radius: 8px;
+}
+
+/* =========================================
+   SIMPLE CRICKET GROUND
+========================================= */
+
+.v3-app .sc-ground-screen {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 5px;
+    gap: 7px;
+
+    overflow: hidden;
+}
+
+.v3-app .sc-ground-header,
+.v3-app .sc-ground-delivery,
+.v3-app .sc-hand-selector,
+.v3-app .sc-ground-help {
+    flex-shrink: 0;
+}
+
+.v3-app .sc-cricket-ground {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    max-width: 430px;
+    max-height: 100%;
+
+    min-height: 0;
+
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+.v3-app .sc-ground-help {
+    font-size: 10px;
+}
+
+/* =========================================
+   HISTORY AND SCORECARD
+========================================= */
+
+.v3-history-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    padding: 20px;
+
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    border-radius: 13px;
+}
+
+.v3-history-card > strong {
+    font-size: 42px;
+    color: var(--v3-accent);
+}
+
+.v3-history-card p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.v3-scorecard-list {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 9px;
+    border-radius: 10px;
+
+    background: var(--v3-panel);
+}
+
+.v3-scorecard-list td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+
+    border-bottom: 1px solid var(--v3-border);
+}
+
+.v3-input {
+    min-height: 43px;
+    padding: 10px;
+
+    background: var(--v3-panel);
+    color: var(--v3-text);
+
+    border: 1px solid var(--v3-border);
+    border-radius: 9px;
+
+    font-size: 16px;
+}
+
+.v3-result {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.v3-result svg {
+    color: var(--v3-accent);
+}
+
+.v3-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-shrink: 0;
+    gap: 8px;
+
+    padding: 7px 10px;
+
+    background: #be123c22;
+    color: var(--spl-danger);
+
+    font-size: 11px;
+}
+
+.v3-error button {
+    font-size: 22px;
+}
+
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
+
+@media (max-height: 740px) {
+    .v3-content {
+        padding: 8px;
+    }
+
+    .v3-main-score {
+        gap: 6px;
+    }
+
+    .v3-scoreboard {
+        gap: 5px;
+    }
+
+    .v3-hero {
+        padding: 9px 11px;
+    }
+
+    .v3-score {
+        font-size: 34px;
+    }
+
+    .v3-table th,
+    .v3-table td {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .v3-controls {
+        gap: 6px;
+    }
+
+    .v3-step {
+        gap: 9px;
+    }
+}
+
+@media (max-height: 620px) {
+    .v3-topbar {
+        min-height: 42px;
+        padding: 3px 8px;
+    }
+
+    .v3-content {
+        padding: 6px;
+    }
+
+    .v3-hero {
+        padding: 7px 9px;
+    }
+
+    .v3-score {
+        font-size: 29px;
+    }
+
+    .v3-score-line {
+        padding: 3px 0;
+    }
+
+    .v3-hero-bottom {
+        margin-top: 4px;
+    }
+
+    .v3-table th,
+    .v3-table td {
+        padding-top: 3px;
+        padding-bottom: 3px;
+        font-size: 11px;
+    }
+
+    .v3-table th {
+        font-size: 9px;
+    }
+
+    .v3-run-grid button {
+        height: 43px;
+        font-size: 23px;
+    }
+
+    .v3-extra-grid button {
+        height: 31px;
+    }
+
+    .v3-action-grid button {
+        min-height: 34px;
+    }
+
+    .v3-tabs button {
+        padding: 5px 2px;
+    }
+
+    .v3-choices button {
+        min-height: 41px;
+    }
+
+    .v3-wicket-grid button svg {
+        max-height: 31px;
+    }
+
+    .v3-wicket-grid button span {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 350px) {
+    .v3-brand strong {
+        font-size: 10px;
+    }
+
+    .v3-brand small {
+        font-size: 9px;
+    }
+
+    .v3-table th:first-child,
+    .v3-table td:first-child {
+        width: 31%;
+    }
+
+    .v3-extra-grid,
+    .v3-run-grid,
+    .v3-action-grid {
+        gap: 5px;
+    }
+}
+
+/* DESKTOP */
+
+@media (min-width: 768px) and (min-height: 760px) {
+    .v3-content {
+        padding: 18px;
+    }
+
+    .v3-hero {
+        padding: 18px;
+    }
+
+    .v3-table td {
+        font-size: 14px;
+        padding: 7px 3px;
+    }
+
+    .v3-table th {
+        font-size: 11px;
+    }
+
+    .v3-main-score {
+        gap: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .v3-app * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

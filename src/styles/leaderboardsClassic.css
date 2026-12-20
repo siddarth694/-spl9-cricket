@@ -1,0 +1,16 @@
+.lb-classic .lb-tabs{display:flex;border-bottom:1px solid var(--spl-border,#8885);margin-bottom:14px}.lb-classic .lb-tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;font-weight:700;padding:12px 4px}.lb-classic .lb-tabs button[aria-pressed=true]{border-bottom-color:#dc2626;color:#dc2626}.lb-chips{display:flex;flex-wrap:wrap;gap:6px}.lb-classic .lb-chips button{border:1px solid var(--spl-border,#8885);border-radius:20px;font-size:.8rem;padding:6px 11px}.lb-classic .lb-chips button[aria-pressed=true]{background:#b91c1c;color:white;border-color:#b91c1c}.lb-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0}.lb-filters{font-size:.85rem;margin:10px 0}.lb-filters .pa-select{margin-top:12px}.lb-hero{display:flex;flex-direction:column;align-items:center;gap:5px;padding:20px 12px;border:1px solid var(--spl-border,#8885);border-radius:10px;margin:12px 0;background:#8881;text-align:center;overflow-wrap:anywhere}.lb-hero strong{font-size:1.2rem}.lb-hero b{font-size:2rem;line-height:1.2}.lb-award{font-size:.8rem;font-weight:700;color:#b45309}.lb-team{display:block;opacity:.75;white-space:normal}.lb-preview{font-weight:600}.lb-classic button:focus-visible,.lb-classic summary:focus-visible{outline:2px solid #dc2626;outline-offset:2px}.lb-classic .pa-scroll td:last-child,.lb-classic .pa-scroll th:last-child{text-align:right}.lb-classic .pa-scroll td:nth-child(2){white-space:normal;min-width:100px}
+
+/* Shared classic analytics layout: keep tabs readable and tables scrollable. */
+.lb-classic .pa-panel { min-width:0; max-width:100%; }
+.lb-classic .pa-scroll { max-width:100%; overflow-x:auto; }
+.lb-classic .lb-tabs { flex-wrap:wrap; }
+.lb-classic .lb-tabs button { min-width:0; overflow-wrap:anywhere; }
+.lb-classic .pa-select select { max-width:100%; min-width:0; }
+@media (max-width:600px) {
+ .lb-classic .lb-tabs button { flex:1 1 28%; min-height:44px; font-size:.85rem; }
+ .lb-classic .lb-chips button { min-height:40px; }
+ .lb-classic .lb-toolbar { align-items:flex-start; }
+ .lb-classic .pa-panel { padding:12px; }
+ .lb-classic .pa-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .lb-classic .pa-metrics dd { overflow-wrap:anywhere; }
+}

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import "./styles/theme.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    min-width: 0;
+    min-height: 100dvh;
+
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+
+    background-color: var(--spl-background);
+    color: var(--spl-text);
+
+    transition:
+        background-color var(--spl-transition),
+        color var(--spl-transition);
+}
+
+#root {
+    min-height: 100dvh;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+::selection {
+    background: var(--spl-primary);
+    color: var(--spl-background);
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--spl-text-muted);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--spl-background);
+}

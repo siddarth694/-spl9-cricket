@@ -1,0 +1,71 @@
+/* SPL layout contract: document scroll in normal mode, one internal scroll in focus. */
+.spl-app, .spl-app-body, .spl-content-column, .spl-main, .spl-page { min-width: 0; }
+.spl-mobile-nav { flex: 0 0 auto; margin-top: auto; }
+.spl-mobile-nav a, .spl-mobile-nav button { min-width: 0; }
+.spl-mobile-nav span { overflow-wrap: anywhere; text-align: center; }
+/* The navigation stays in document flow, reserving its own actual height. */
+.spl-app:has(.pitch-advanced:not(.pitch-focused)) > header { position: relative; top: auto; }
+.spl-main:has(.pitch-advanced) { padding: clamp(4px, 1.5vw, 16px); }
+.v3-app.pitch-advanced:not(.pitch-focused) {
+    position: relative; inset: auto; z-index: auto;
+    height: auto; min-height: 0; max-height: none;
+    overflow: visible; overscroll-behavior: auto; padding: 0;
+    border: 1px solid var(--spl-border); border-radius: 14px;
+}
+.v3-app.pitch-advanced:not(.pitch-focused) .v3-content {
+    flex: 0 0 auto; height: auto; min-height: 0; max-height: none;
+    overflow: visible; overscroll-behavior: auto;
+}
+.v3-app.pitch-advanced .v3-content { scroll-padding: 8px; padding: clamp(5px, 1.5vw, 12px); gap: 8px; }
+.v3-app.pitch-advanced .v3-main-score { flex: 0 0 auto; min-height: 0; overflow: visible; gap: 8px; }
+.v3-app.pitch-advanced .v3-controls { position: static; bottom: auto; margin-top: 0; box-shadow: none; }
+.v3-app.pitch-advanced .v3-topbar { border-radius: 13px 13px 0 0; }
+.v3-app.pitch-advanced .v3-brand { min-width: 0; }
+.v3-app.pitch-advanced .v3-brand strong, .v3-app.pitch-advanced .v3-brand small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v3-app.pitch-advanced .v3-recent { flex-wrap: wrap; justify-content: flex-start; }
+.v3-app.pitch-advanced .v3-ball { flex: 0 1 32px; width: 32px; min-width: 22px; }
+.v3-app.pitch-advanced .v3-tabs { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.v3-app.pitch-advanced .v3-tabs button { white-space: normal; overflow-wrap: anywhere; }
+.v3-app.pitch-advanced .v3-action-grid button { min-width: 0; }
+/* Workflow panels expand into the same primary scrolling area. */
+.v3-app.pitch-advanced :is(.v3-step,.aum-screen,.ud-screen,.ud-advanced,.pr-screen,.hc-screen,.mc-screen,.cp-screen,.hc-list,.hc-scroll,.cp-scroll,.mc-feed,.v3-player-list) {
+    flex: 0 0 auto; min-height: 0; height: auto; max-height: none; overflow: visible; overscroll-behavior: auto;
+}
+.v3-app.pitch-advanced .v3-scorecard-list { max-width: 100%; overflow-x: auto; }
+/* Focus mode is the only full-screen scoring layout. */
+html.pitch-focus-mode, html.pitch-focus-mode body { overflow: hidden; }
+html.pitch-focus-mode .v3-app.pitch-focused {
+    position: fixed; inset: 0; z-index: 10000; width: 100%; max-width: none;
+    height: 100dvh; max-height: 100dvh; min-height: 0; overflow: hidden;
+    margin: 0; border: 0; border-radius: 0;
+}
+html.pitch-focus-mode .v3-app.pitch-focused .v3-content {
+    flex: 1 1 0%; min-height: 0; overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior-y: contain; max-width: 680px;
+}
+/* Keep long match setup lists accessible without nested touch scrolling. */
+.sm-setup .sm-player-list { max-height: none; overflow: visible; }
+.match-modal-header { flex-shrink: 0; }
+.match-modal-content { flex: 1 1 auto; min-height: 0; }
+@media (max-width: 480px) {
+    .v3-app.pitch-advanced .v3-topbar { gap: 4px; padding-inline: 5px; }
+    .v3-app.pitch-advanced .v3-action-grid button { gap: 3px; font-size: 11px; }
+    .v3-app.pitch-advanced .v3-action-grid svg { width: 15px; flex-shrink: 0; }
+    .v3-app.pitch-advanced .v3-tabs button { font-size: 10px; }
+    .match-modal-backdrop { padding: 8px; }
+    .match-modal { max-height: calc(100dvh - 16px); }
+    .match-modal-content, .match-modal-header { padding: 12px; }
+}
+@media (max-width: 350px) {
+    .v3-app.pitch-advanced .v3-topbar { flex-wrap: wrap; }
+    .v3-app.pitch-advanced .v3-brand { flex: 1 1 70px; }
+    .v3-app.pitch-advanced .v3-icon-button { width: 30px; height: 30px; }
+    .v3-app.pitch-advanced .v3-live { font-size: 8px; }
+    .v3-app.pitch-advanced .v3-recent > span { flex-basis: 100%; }
+    .v3-app.pitch-advanced .v3-ball { flex: 1 1 0; max-width: 32px; }
+    .spl-app > header > div > div:first-child { flex-wrap: wrap; padding-block: 4px; }
+    .spl-app > header > div > div:first-child > div:last-child { flex-wrap: wrap; flex-shrink: 1; }
+}
+@media (max-height: 500px) {
+    .spl-app > header { position: relative; top: auto; }
+}

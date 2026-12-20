@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {validateDuration,validateScheduleConflict} from "./src/utils/matchUtils.js";
+const a={id:"a",matchNumber:1,teamAId:1,teamBId:2,venue:"Ground",scheduledAt:"2026-12-19T09:00:00Z",durationMinutes:60,status:"scheduled"};
+const b={...a,id:"b",matchNumber:2,teamAId:3,teamBId:4,scheduledAt:"2026-12-19T09:30:00Z"};
+assert.throws(()=>validateScheduleConflict(b,[a]));
+assert.doesNotThrow(()=>validateScheduleConflict({...b,scheduledAt:"2026-12-19T10:00:00Z"},[a]));
+assert.doesNotThrow(()=>validateScheduleConflict({...b,venue:"Other"},[a]));
+assert.throws(()=>validateScheduleConflict({...b,venue:"Other",teamAId:1},[a]));
+assert.doesNotThrow(()=>validateScheduleConflict(b,[{...a,status:"cancelled"}]));
+assert.throws(()=>validateDuration(0));assert.throws(()=>validateDuration(721));assert.throws(()=>validateDuration(30.5));assert.equal(validateDuration("45"),45);
+console.log("9 Phase 9.2 assertions passed");

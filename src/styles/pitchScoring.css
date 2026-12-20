@@ -1,0 +1,562 @@
+
+
+/* GLOBAL SCORING THEME */
+
+:root[data-theme] .v3-app {
+    --v3-bg: var(--spl-background);
+    --v3-panel: var(--spl-surface);
+    --v3-raised: var(--spl-surface-secondary);
+    --v3-border: var(--spl-border);
+    --v3-text: var(--spl-text);
+    --v3-muted: var(--spl-text-muted);
+    --v3-accent: var(--spl-primary);
+    --v3-selected: var(--spl-primary-soft);
+
+    background: var(--v3-bg);
+    color: var(--v3-text);
+    font-family: inherit;
+}
+
+.v3-app .v3-topbar {
+    background: var(--spl-surface);
+    border-color: var(--spl-border);
+    min-height: 46px;
+    padding: 5px 10px;
+}
+
+.v3-app .v3-content {
+    padding: 8px;
+    max-width: 640px;
+    gap: 7px;
+}
+
+.v3-app .v3-main-score {
+    gap: 7px;
+}
+
+.v3-app .v3-scoreboard {
+    gap: 6px;
+}
+
+/* SCOREBOARD */
+
+.v3-app .v3-hero {
+    background: linear-gradient(
+        125deg,
+        #103e2e,
+        #167447
+    );
+
+    border: 1px solid #236e4c;
+    color: #ffffff;
+    border-radius: 11px;
+    padding: 10px 12px;
+}
+
+.v3-app .v3-hero-top span,
+.v3-app .v3-overs,
+.v3-app .v3-rate small,
+.v3-app .v3-hero-bottom {
+    color: #d5e9dd;
+}
+
+.v3-app .v3-score {
+    font-size: clamp(30px, 5.5dvh, 42px);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -1px;
+}
+
+.v3-app .v3-rate strong {
+    color: #b8f4ce;
+}
+
+.v3-app .v3-progress {
+    background: #ffffff30;
+}
+
+.v3-app .v3-progress > div {
+    background: #a7efbd;
+    transition: width .2s ease;
+}
+
+.v3-app .v3-hero-bottom {
+    margin-top: 5px;
+}
+
+.v3-app .v3-statistics {
+    border-radius: 9px;
+    padding: 4px 7px;
+}
+
+.v3-app .v3-table th,
+.v3-app .v3-table td {
+    padding: 5px 2px;
+}
+
+.v3-app .v3-table td {
+    font-size: 12px;
+}
+
+.v3-app .v3-table th {
+    font-size: 10px;
+}
+
+.v3-app .v3-recent {
+    gap: 5px;
+    padding: 3px 0;
+}
+
+.v3-app .v3-ball {
+    border-radius: 7px;
+}
+
+/* SCORING KEYPAD */
+
+.v3-app .v3-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px;
+    background: var(--spl-surface);
+    border: 1px solid var(--spl-border);
+    border-radius: 11px;
+}
+
+.v3-app .v3-extra-grid,
+.v3-app .v3-run-grid {
+    gap: 6px;
+}
+
+:root[data-theme] .v3-app .v3-extra-grid button {
+    background: var(--spl-surface-secondary);
+    color: var(--spl-text);
+    border: 1px solid var(--spl-border);
+    min-height: 42px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.v3-app .v3-run-grid button {
+    background: var(--spl-background);
+    color: var(--spl-text);
+    border: 1px solid var(--spl-border);
+    min-height: 48px;
+    border-radius: 8px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.v3-app .v3-run-grid .v3-run-4 {
+    background: #167447;
+    border-color: #167447;
+    color: #ffffff;
+}
+
+.v3-app .v3-run-grid .v3-run-6 {
+    background: #105b38;
+    border-color: #105b38;
+    color: #ffffff;
+}
+
+.v3-app .v3-run-grid .v3-wicket-run {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+
+.v3-app .v3-run-grid .v3-other-run {
+    font-size: 13px;
+}
+
+.v3-app .v3-action-grid {
+    gap: 6px;
+}
+
+.v3-app .v3-action-grid button {
+    min-height: 42px;
+    border-radius: 8px;
+    background: var(--spl-surface-secondary);
+    color: var(--spl-text);
+    border: 1px solid var(--spl-border);
+    font-size: 12px;
+}
+
+.v3-app .v3-tabs {
+    background: var(--spl-surface);
+    border-radius: 9px;
+    border-color: var(--spl-border);
+}
+
+.v3-app .v3-tabs button {
+    min-height: 42px;
+    font-size: 11px;
+}
+
+.v3-app .v3-tabs button.active {
+    color: var(--spl-primary);
+    background: var(--spl-primary-soft);
+}
+
+/* UMPIRE QUICK ACCESS */
+
+.v3-app .ps-umpire-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+
+    background: #f5d77a;
+    color: #4b350b;
+    border: 1px solid #dfbb52;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ps-umpire-button span:last-child {
+    margin-left: auto;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.v3-app .aum-screen,
+.v3-app .ud-screen,
+.v3-app .pr-screen,
+.v3-app .hc-screen,
+.v3-app .cp-screen,
+.v3-app .so-setup {
+    gap: 9px;
+    max-width: 640px;
+    color: var(--spl-text);
+}
+
+.v3-app .aum-score-card {
+    background: var(--spl-surface);
+    border: 1px solid var(--spl-border);
+    color: var(--spl-text);
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.v3-app .aum-score-main small,
+.v3-app .aum-batters small,
+.v3-app .aum-over > small {
+    color: var(--spl-text-muted);
+}
+
+.v3-app .aum-heading,
+.v3-app .ud-advanced-heading {
+    gap: 9px;
+}
+
+.v3-app .aum-heading h2,
+.v3-app .ud-advanced-heading h2,
+.v3-app .v3-heading h2 {
+    font-size: 18px;
+}
+
+.v3-app .aum-heading-icon,
+.v3-app .ud-heading-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+}
+
+.v3-app .aum-actions {
+    gap: 6px;
+}
+
+.v3-app .aum-action {
+    background: var(--spl-surface);
+    color: var(--spl-text);
+    border: 1px solid var(--spl-border);
+    border-radius: 9px;
+    min-height: 52px;
+    padding: 8px;
+}
+
+.v3-app .aum-action-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+}
+
+.v3-app .aum-action-info > strong {
+    font-size: 13px;
+    color: var(--spl-text);
+}
+
+.v3-app .aum-action-info > small {
+    font-size: 11px;
+    color: var(--spl-text-muted);
+}
+
+.v3-app .aum-action:not(:disabled):hover {
+    background: var(--spl-primary-soft);
+    border-color: var(--spl-primary);
+}
+
+.v3-app .ud-advanced {
+    padding: 6px;
+}
+
+.v3-app .ud-original {
+    background: var(--spl-surface);
+    border: 1px solid var(--spl-border);
+    color: var(--spl-text);
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.v3-app .ud-eyebrow,
+.v3-app .ud-original p {
+    color: var(--spl-text-muted);
+}
+
+.v3-app .ud-protected {
+    background: var(--spl-primary-soft);
+    color: var(--spl-primary);
+}
+
+.v3-app .ud-run-summary > div {
+    padding: 9px 5px;
+    border-radius: 8px;
+}
+
+.v3-app .ud-players button {
+    min-height: 46px;
+    padding: 7px;
+}
+
+.v3-app .ud-screen button.ud-approval {
+    background: var(--spl-surface-secondary);
+    border-color: var(--spl-border);
+    color: var(--spl-text);
+}
+
+.v3-app .ud-screen button.ud-approval.selected {
+    background: var(--spl-primary-soft);
+    border-color: var(--spl-primary);
+    color: var(--spl-primary);
+}
+
+/* COMMON FORMS AND PLAYER PICKERS */
+
+.v3-app .v3-step {
+    gap: 9px;
+}
+
+.v3-app .v3-heading {
+    margin-bottom: 4px;
+}
+
+.v3-app .v3-choices button,
+.v3-app .v3-player,
+.v3-app .v3-wicket-grid button {
+    border-radius: 9px;
+}
+
+.v3-app .v3-player {
+    padding: 8px;
+    min-height: 48px;
+}
+
+.v3-app .v3-avatar {
+    width: 34px;
+    height: 34px;
+}
+
+.v3-app .v3-primary,
+.v3-app .ud-screen button.ud-apply,
+.v3-app .so-setup button.so-primary,
+.v3-app .hc-primary {
+    background: #167447;
+    color: #ffffff;
+    border: 1px solid #167447;
+    min-height: 44px;
+    border-radius: 9px;
+}
+
+.v3-app .v3-secondary,
+.v3-app .ud-screen button.ud-back,
+.v3-app .aum-back {
+    background: var(--spl-surface-secondary);
+    color: var(--spl-text);
+    border: 1px solid var(--spl-border);
+    border-radius: 9px;
+    min-height: 42px;
+}
+
+.v3-app .v3-selected {
+    background: var(--spl-primary-soft);
+    border-color: var(--spl-primary);
+}
+
+/* RETIREMENT AND CORRECTIONS */
+
+:root[data-theme] .v3-app .pr-screen {
+    --pr-panel: var(--spl-surface);
+    --pr-text: var(--spl-text);
+    --pr-muted: var(--spl-text-muted);
+    --pr-border: var(--spl-border);
+    --pr-input: var(--spl-background);
+}
+
+:root[data-theme] .v3-app
+.pr-screen:not([data-tone]) {
+    --pr-accent: var(--spl-primary);
+    --pr-soft: var(--spl-primary-soft);
+}
+
+:root[data-theme] .v3-app .cp-screen {
+    --cp-accent: var(--spl-primary);
+}
+
+.v3-app .hc-original,
+.v3-app .hc-delivery,
+.v3-app .cp-card,
+.v3-app .pr-player-card,
+.v3-app .so-selection,
+.v3-app .so-rules,
+.v3-app .udp-panel {
+    background: var(--spl-surface);
+    border-color: var(--spl-border);
+    border-radius: 10px;
+    color: var(--spl-text);
+}
+
+.v3-app .ci-toolbar {
+    padding: 0;
+    gap: 6px;
+}
+
+.v3-app .ci-edit-button {
+    min-height: 34px;
+    font-size: 11px;
+    border-radius: 7px;
+}
+
+/* COMMENTARY */
+
+:root[data-theme] .v3-app .mc-screen {
+    --mc-bg: var(--spl-background);
+    --mc-panel: var(--spl-surface);
+    --mc-soft: var(--spl-surface-secondary);
+    --mc-border: var(--spl-border);
+    --mc-text: var(--spl-text);
+    --mc-muted: var(--spl-text-muted);
+    --mc-accent: var(--spl-primary);
+}
+
+.v3-app .mc-score {
+    background: #103e2e;
+    color: #ffffff;
+    border-color: #236e4c;
+}
+
+.v3-app .mc-score-top small,
+.v3-app .mc-score-main > span,
+.v3-app .mc-crr small {
+    color: #d5e9dd;
+}
+
+.v3-app .mc-crr b {
+    color: #b8f4ce;
+}
+
+/* CRICKET GROUND */
+
+.v3-app .sc-ground-screen {
+    background: var(--spl-background);
+    color: var(--spl-text);
+}
+
+.v3-app .sc-ground-header,
+.v3-app .sc-ground-delivery,
+.v3-app .sc-hand-selector,
+.v3-app .sc-ground-help {
+    background: var(--spl-surface);
+    border-color: var(--spl-border);
+    color: var(--spl-text);
+    border-radius: 9px;
+}
+
+/* INTERACTION FEEDBACK */
+
+.v3-app .v3-controls button,
+.v3-app .aum-action,
+.v3-app .v3-primary {
+    transition:
+        transform .12s ease,
+        background-color .15s ease,
+        border-color .15s ease;
+}
+
+.v3-app .v3-controls button:active:not(:disabled),
+.v3-app .aum-action:active:not(:disabled) {
+    transform: scale(.97);
+}
+
+@keyframes ps-ball-enter {
+    from {
+        opacity: .55;
+        transform: scale(.88);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.v3-app .v3-ball.four,
+.v3-app .v3-ball.six,
+.v3-app .v3-ball.wicket {
+    animation: ps-ball-enter .22s ease-out;
+}
+
+/* SMALL SCREEN OPTIMIZATION */
+
+@media (max-width: 480px) {
+    .v3-app .v3-content {
+        padding: 6px;
+    }
+
+    .v3-app .v3-controls {
+        padding: 6px;
+        gap: 6px;
+    }
+
+    .v3-app .v3-hero {
+        padding: 9px 10px;
+    }
+
+    .v3-app .v3-table td {
+        font-size: 11px;
+    }
+
+    .v3-app .v3-run-grid button {
+        min-height: 46px;
+    }
+}
+
+/* RESPECT ANIMATION PREFERENCES */
+
+:root[data-animations="disabled"] .v3-app *,
+:root[data-animations="disabled"] .v3-app *::before,
+:root[data-animations="disabled"] .v3-app *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .v3-app *,
+    .v3-app *::before,
+    .v3-app *::after {
+        animation-duration: 0s !important;
+        transition-duration: 0s !important;
+    }
+}

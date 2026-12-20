@@ -1,0 +1,458 @@
+
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<title>SPL Offline Scoring Integration Tests</title>
+
+<h1>SPL — Offline Scoring Integration</h1>
+<p>Local Firebase emulator only. No production data.</p>
+
+<button id="run">Run integration checks</button>
+<button id="verify" disabled>Verify UI recovery results</button>
+
+<pre id="output"></pre>
+<div id="links"></div>
+
+<script type="module">
+import {
+    db, auth, ADMIN_UID, USING_EMULATORS
+} from "/src/firebaseBase.js";
+
+import {
+    doc, getDocFromServer, setDoc, updateDoc, serverTimestamp
+} from "firebase/firestore";
+
+import {
+    signInWithEmailAndPassword,
+    setPersistence,
+    browserLocalPersistence
+} from "firebase/auth";
+
+import {
+    createDefaultTournament,
+    createMatchRulesSnapshot
+} from "/src/utils/tournamentRules.js";
+
+import { configureSeasons } from "/src/utils/season.js";
+import { replayValidatedEvents } from "/src/utils/scoringValidation.js";
+import { saveScorecard } from "/src/utils/firebaseScoring.js";
+import { createOfflineDraftStore } from "/src/utils/offlineScoringDrafts.js";
+
+import {
+    createOfflineScoreJournal,
+    classifyOfflineDraft
+} from "/src/utils/offlineScoreJournal.js";
+
+const output = document.getElementById("output");
+const run = document.getElementById("run");
+const verify = document.getElementById("verify");
+const links = document.getElementById("links");
+const store = createOfflineDraftStore();
+
+let passed = 0;
+let fixtures;
+
+function log(message) {
+    output.textContent += message + "\n";
+}
+
+function check(condition, label) {
+    if (!condition) throw new Error(label);
+    log("PASS " + (++passed) + ": " + label);
+}
+
+function guard() {
+    if (
+        !USING_EMULATORS ||
+        db.app.options.projectId !== "demo-spl-cricket" ||
+        !["localhost", "127.0.0.1"].includes(location.hostname)
+    ) {
+        throw new Error(
+            "Refusing to run outside the local demo emulator."
+        );
+    }
+}
+
+const scope = matchId => ({
+    projectId: "demo-spl-cricket",
+    season: 9,
+    matchId,
+    adminUid: ADMIN_UID
+});
+
+const stamp = () => ({
+    updatedBy: ADMIN_UID,
+    updatedAt: serverTimestamp()
+});
+
+function team(number, prefix) {
+    return {
+        teamId: number,
+        teamName: "Offline Test Team " + number,
+        captainId: prefix + "1",
+        wicketkeeperId: prefix + "3",
+        players: Array.from({ length: 11 }, (_, i) => ({
+            id: prefix + (i + 1),
+            name: "Test " + prefix + (i + 1)
+        }))
+    };
+}
+
+async function fixture(label, settingsVersion) {
+    const id =
+        "season9_offline_" + label + "_" + crypto.randomUUID();
+
+    const ref = doc(db, "matches", id);
+
+    await setDoc(ref, {
+        id,
+        season: 9,
+        tournamentId: "season9",
+        schemaVersion: 1,
+        teamAId: 1,
+        teamBId: 2,
+        matchNumber: 901,
+        scheduledAt: new Date().toISOString(),
+        venue: "Offline TEST ONLY - " + label,
+        stage: "friendly",
+        history: [],
+        status: "scheduled",
+        rulesSnapshot: null,
+        playingXI: null,
+        toss: null,
+        result: null,
+        version: 1,
+        createdAt: serverTimestamp(),
+        ...stamp()
+    });
+
+    await updateDoc(ref, {
+        status: "live",
+        version: 2,
+        setupVersion: 1,
+        scoringStatus: "not-initialized",
+        startedAt: serverTimestamp(),
+        startedBy: ADMIN_UID,
+        history: [{ action: "started" }],
+
+        rulesSnapshot: createMatchRulesSnapshot(
+            createDefaultTournament(9),
+            {},
+            settingsVersion
+        ),
+
+        playingXI: {
+            teamA: team(1, "a"),
+            teamB: team(2, "b")
+        },
+
+        toss: {
+            winnerTeamId: 1,
+            decision: "bat",
+            battingFirstTeamId: 1,
+            bowlingFirstTeamId: 2
+        },
+
+        ...stamp()
+    });
+
+    return (await getDocFromServer(ref)).data();
+}
+
+function payload(match, runs) {
+    const replay = replayValidatedEvents(match, [
+        {
+            id: crypto.randomUUID(),
+            type: "select-openers",
+            strikerId: "a1",
+            nonStrikerId: "a2",
+            bowlerId: "b1"
+        },
+        {
+            id: crypto.randomUUID(),
+            type: "delivery",
+            deliveryType: "normal",
+            runs,
+            completedRuns: runs,
+            boundary: null
+        }
+    ]);
+
+    if (!replay.success) {
+        throw new Error(replay.message);
+    }
+
+    return {
+        finalization: null,
+        regularSession: {
+            state: replay.state,
+            events: replay.events
+        },
+        superOverSession: null,
+        superOverRounds: [],
+        tieDecision: null,
+        correctionAudit: []
+    };
+}
+
+async function stage(match, runs) {
+    const journal = createOfflineScoreJournal({
+        scope: scope(match.id)
+    });
+
+    const data = payload(match, runs);
+
+    const record = await journal.stage({
+        payload: data,
+        baseCloudVersion: 0,
+        baseMatchVersion: match.version
+    });
+
+    return { journal, data, record };
+}
+
+async function official(matchId) {
+    const match = (
+        await getDocFromServer(doc(db, "matches", matchId))
+    ).data();
+
+    const score = (
+        await getDocFromServer(doc(db, "scorecards", matchId))
+    ).data();
+
+    return {
+        cloudVersion: score?.version ?? 0,
+        matchVersion: match.version,
+        matchScoringVersion: match.scoringVersion ?? 0,
+        matchStatus: match.status,
+        serverConfirmed: true,
+
+        runs: score
+            ? JSON.parse(score.sessionJson)
+                .regularSession.state.innings[0].runs
+            : 0
+    };
+}
+
+async function rejected(operation, text) {
+    try {
+        await operation();
+    } catch (error) {
+        if (error.message.includes(text)) {
+            return true;
+        }
+
+        throw error;
+    }
+
+    return false;
+}
+
+function addLink(match, label) {
+    const a = document.createElement("a");
+
+    a.href =
+        "/matches/" + match.id + "/scoring?season=9";
+
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = label;
+
+    links.append(a, document.createElement("br"));
+}
+
+run.onclick = async () => {
+    run.disabled = true;
+
+    try {
+        guard();
+
+        await setPersistence(auth, browserLocalPersistence);
+
+        await signInWithEmailAndPassword(
+            auth,
+            "admin@spl-demo.test",
+            "DemoOnly123!"
+        );
+
+        if (auth.currentUser.uid !== ADMIN_UID) {
+            throw new Error("Demo admin mismatch.");
+        }
+
+        const control = await getDocFromServer(
+            doc(db, "seasonControl", "current")
+        );
+
+        if (
+            control.exists() &&
+            control.data().active !== 9
+        ) {
+            throw new Error(
+                "Start a fresh demo emulator with SPL 9 active."
+            );
+        }
+
+        configureSeasons([], "9");
+
+        const tournament = (
+            await getDocFromServer(doc(db, "tournaments", "season9"))
+        ).data();
+
+        if (!tournament) {
+            throw new Error("Run seedDemo.cjs first.");
+        }
+
+        // Normal scoring fixture
+
+        const normal = await fixture("normal", tournament.version);
+        const first = await stage(normal, 2);
+
+        check(
+            (await store.load(scope(normal.id))).draftId ===
+                first.record.draftId,
+            "Draft durably saved before upload"
+        );
+
+        check(
+            await rejected(() => saveScorecard({
+                matchId: normal.id,
+                expectedVersion: 0,
+                expectedMatchVersion: 1,
+                payload: first.data
+            }), "Match updated on another device"),
+            "Stale match version rejected"
+        );
+
+        const version = await saveScorecard({
+            matchId: normal.id,
+            expectedVersion: 0,
+            expectedMatchVersion: 2,
+            payload: first.data
+        });
+
+        check(version === 1, "Cloud transaction succeeded");
+
+        await first.journal.confirmCloudSave(
+            first.record,
+            version
+        );
+
+        check(
+            await store.load(scope(normal.id)) === null,
+            "Confirmed draft cleared"
+        );
+
+        const saved = await official(normal.id);
+
+        check(
+            saved.runs === 2 &&
+            saved.cloudVersion === 1 &&
+            saved.matchVersion === 3 &&
+            saved.matchScoringVersion === 1,
+            "Official score and both versions verified"
+        );
+
+        // Recoverable local draft
+
+        const recovery = await fixture(
+            "recovery",
+            tournament.version
+        );
+
+        await stage(recovery, 3);
+
+        check(
+            classifyOfflineDraft(
+                await store.load(scope(recovery.id)),
+                await official(recovery.id)
+            ) === "recoverable",
+            "Recovery draft safely detected"
+        );
+
+        // Conflicting draft
+
+        const conflict = await fixture(
+            "conflict",
+            tournament.version
+        );
+
+        const pending = await stage(conflict, 3);
+
+        await saveScorecard({
+            matchId: conflict.id,
+            expectedVersion: 0,
+            expectedMatchVersion: 2,
+            payload: payload(conflict, 1)
+        });
+
+        check(
+            classifyOfflineDraft(
+                await store.load(scope(conflict.id)),
+                await official(conflict.id)
+            ) === "conflict",
+            "Competing official score detected"
+        );
+
+        check(
+            await rejected(() => saveScorecard({
+                matchId: conflict.id,
+                expectedVersion: 0,
+                expectedMatchVersion: 2,
+                payload: pending.data
+            }), "Score updated on another device"),
+            "Stale draft upload rejected"
+        );
+
+        check(
+            (await store.load(scope(conflict.id))).draftId ===
+                pending.record.draftId &&
+            (await official(conflict.id)).runs === 1,
+            "Conflicting local draft and official score both preserved"
+        );
+
+        fixtures = { normal, recovery, conflict };
+
+        addLink(normal, "1. Normal scoring (2 runs)");
+        addLink(recovery, "2. Resume saved draft (3 runs)");
+        addLink(conflict, "3. Conflict review (official 1 run, local 3 runs)");
+
+        verify.disabled = false;
+
+        log("\nAll 9 integration checks passed. Open the three test links below.");
+
+    } catch (error) {
+        log("FAIL: " + error.message);
+        run.disabled = false;
+    }
+};
+
+verify.onclick = async () => {
+    try {
+        guard();
+
+        const normal = await official(fixtures.normal.id);
+        const recovery = await official(fixtures.recovery.id);
+        const conflict = await official(fixtures.conflict.id);
+
+        if (
+            normal.cloudVersion < 2 ||
+            recovery.runs !== 3 ||
+            recovery.cloudVersion !== 1 ||
+            await store.load(scope(fixtures.recovery.id)) !== null ||
+            conflict.runs !== 1 ||
+            conflict.cloudVersion !== 1 ||
+            await store.load(scope(fixtures.conflict.id)) !== null
+        ) {
+            throw new Error(
+                "Complete all three manual UI tests first."
+            );
+        }
+
+        log("PASS: All three UI checks verified against the emulator.");
+
+    } catch (error) {
+        log("FAIL: " + error.message);
+    }
+};
+</script>
+</html>

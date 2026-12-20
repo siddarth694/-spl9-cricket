@@ -1,0 +1,21 @@
+import { readAnalyticsDocument } from "../../utils/analyticsServerRead.js";
+import {useEffect,useMemo,useState} from 'react';
+import {doc} from 'firebase/firestore';
+import {db} from '../../firebase.js';
+import {useMatches} from '../../context/MatchContext.jsx';
+import {useTournament} from '../../context/TournamentContext.jsx';
+import {SEASON_ID,SEASON_NUMBER} from '../../utils/season.js';
+import {readAnalyticsScore} from '../../utils/playerAnalytics.js';
+import {buildStandings} from '../../utils/standings.js';
+import '../../styles/playerAnalytics.css';
+export default function Standings({teams,initiallyOpen=false}){
+ const {matches,loading,isLive,syncError}=useMatches();const tournament=useTournament();const rules=tournament.tournament.pointsRules;
+ const [stage,setStage]=useState('league'),[open,setOpen]=useState(initiallyOpen),[retry,setRetry]=useState(0),[snapshot,setSnapshot]=useState(null),[zone,setZone]=useState(0);
+ const fixtures=matches.filter(m=>m.tournamentId===SEASON_ID&&m.stage===stage&&['completed','noResult','abandoned'].includes(m.status));
+ const signature=JSON.stringify(fixtures.map(m=>[m.id,m.version,m.scoringVersion,m.status,m.result]).sort((a,b)=>a[0].localeCompare(b[0])));
+ const online=!loading&&isLive&&!syncError&&tournament.isLive&&!tournament.syncError;
+ useEffect(()=>{if(!open||!online)return;let active=true;const load=async()=>{const records=[];if(rules.enableNRR)await Promise.all(fixtures.filter(m=>m.result&&m.result.nrrPolicy!=='exclude'&&(m.result.type!=='no-result'||m.result.nrrPolicy==='actual')).map(async m=>{try{const s=await readAnalyticsDocument(doc(db,'scorecards',m.id));records.push(readAnalyticsScore(m,s.data()));}catch{/* Missing scores are reported by standings engine. */}}));if(active)setSnapshot({signature,stage,records,nrr:rules.enableNRR,retry});};load();return()=>{active=false};},[open,online,signature,stage,retry,rules.enableNRR]);
+ const current=snapshot?.signature===signature&&snapshot?.stage===stage&&snapshot?.nrr===rules.enableNRR&&snapshot?.retry===retry;
+ const table=useMemo(()=>buildStandings(teams,fixtures,current?snapshot.records:[],rules,{stage,qualifiers:zone}),[teams,signature,current,snapshot,rules,stage,zone]);
+ return <details className="spl-card pa-panel" open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>Points table &amp; NRR · Season {SEASON_NUMBER}</summary><div className="pa-select"><label>Fixtures<select value={stage} onChange={e=>setStage(e.target.value)}><option value="league">Official league</option><option value="friendly">Friendly preview (not official)</option></select></label><label>Qualification zone preview<select value={zone} onChange={e=>setZone(Number(e.target.value))}><option value={0}>Off</option>{teams.slice(0,-1).map((_,i)=><option key={i} value={i+1}>Top {i+1}</option>)}</select></label></div><p>{stage==='friendly'?'Friendly preview only — excluded from official standings.':'League fixtures only. Playoffs and friendlies excluded.'} Points use each match’s saved rules; administrative points override them. NRR excludes Super Over deliveries.</p><button type="button" disabled={!online} onClick={()=>setRetry(x=>x+1)}>Refresh standings</button><p role="status">{!online?'Offline or syncing — standings are not confirmed.':!current?'Loading official scorecards…':table.complete?'Standings up to date.':`Incomplete standings: ${table.missing.length} unavailable NRR scorecards, ${table.invalid.length} invalid results. NRR ranking withheld.`}</p><div className="pa-scroll"><table><thead><tr>{['Rank','Team','P','W','L','T','NR','NRR','Pts','Form'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{table.rows.map(t=><tr key={t.id}><td>{t.rank}</td><td>{t.name}{online&&current&&t.inZone?' · Zone':''}</td><td>{t.played}</td><td>{t.won}</td><td>{t.lost}</td><td>{t.tied}</td><td>{t.noResult}</td><td>{online&&current&&t.nrr!=null?`${t.nrr>=0?'+':''}${t.nrr.toFixed(3)}`:'—'}</td><td>{t.points}</td><td>{t.form.slice(-5).join(' ')||'—'}</td></tr>)}</tbody></table></div><p>Zone is a user-selected preview, not confirmed qualification. Equal points and NRR share rank. All-out innings use allocated overs; authorized actual-NRR results use actual overs. No-result matches otherwise exclude NRR.</p></details>;
+}

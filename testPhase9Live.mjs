@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {liveAdministrativeResult as result} from './src/utils/liveAdministrativeResult.js';
+const s={status:'completed',result:{type:'no-result'},innings:[{legalBalls:6},{legalBalls:3}]};
+const i={outcome:'abandoned',teamAPoints:2,teamBPoints:1,reason:'Rain',nrrPolicy:'actual'};
+assert.equal(result(s,i).nrrPolicy,'actual');
+assert.equal(result(s,i).teamAPoints,2);
+assert.equal(result(s,i).winnerTeamId,null);
+assert.equal(result(s,{...i,nrrPolicy:'exclude'}).administrativeOutcome,'abandoned');
+assert.throws(()=>result({...s,status:'scoring'},i));
+assert.throws(()=>result({...s,innings:[{legalBalls:6}]},i));
+assert.throws(()=>result(s,{...i,teamBPoints:-1}));
+assert.throws(()=>result(s,{...i,reason:''}));
+assert.throws(()=>result(s,{...i,nrrPolicy:'fake'}));
+assert.throws(()=>result(s,{...i,outcome:'walkover'}));
+console.log('10 live administrative assertions passed');

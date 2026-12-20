@@ -1,0 +1,308 @@
+/* SPL — RESPONSIVE SCORING VIEWPORT */
+
+.v3-app.pitch-advanced {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* NORMAL MODE */
+
+.v3-app.pitch-advanced:not(.pitch-focused) {
+    position: relative;
+    inset: auto;
+    height: calc(100dvh - 180px);
+    max-height: calc(100dvh - 180px);
+    padding: 0;
+    z-index: 1;
+}
+
+/* Remove unnecessary outer spacing */
+
+.spl-main:has(.pitch-advanced) {
+    padding: 0 !important;
+}
+
+.spl-page:has(.pitch-advanced) {
+    min-width: 0;
+}
+
+.spl-content-column:has(.pitch-advanced)
+.spl-footer {
+    display: none;
+}
+
+/* HEADER */
+
+.v3-app.pitch-advanced .v3-topbar {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 3px 6px;
+    gap: 4px;
+}
+
+.v3-app.pitch-advanced .v3-icon-button {
+    width: 30px;
+    height: 30px;
+}
+
+.v3-app.pitch-advanced .pitch-focus-button {
+    min-height: 30px;
+    padding: 3px 5px;
+}
+
+.v3-app.pitch-advanced .v3-brand {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.v3-app.pitch-advanced .v3-brand strong,
+.v3-app.pitch-advanced .v3-brand small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* CONTENT */
+
+.v3-app.pitch-advanced .v3-content {
+    flex: 1 1 0%;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 680px;
+
+    padding: 5px;
+    gap: 4px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scroll-padding-top: 0;
+    scroll-padding-bottom: 8px;
+
+    overscroll-behavior: contain;
+}
+
+/* SCORE SCREEN */
+
+.v3-app.pitch-advanced .v3-main-score {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1 0 auto;
+    min-height: min-content;
+    gap: 5px;
+
+    overflow: visible;
+}
+
+.v3-app.pitch-advanced .v3-scoreboard {
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.v3-app.pitch-advanced .v3-hero {
+    flex-shrink: 0;
+    padding: 7px 9px;
+}
+
+.v3-app.pitch-advanced .v3-score {
+    font-size: 30px;
+    line-height: 1;
+}
+
+.v3-app.pitch-advanced .v3-score-line {
+    padding: 3px 0;
+}
+
+.v3-app.pitch-advanced .v3-hero-bottom {
+    margin-top: 4px;
+}
+
+.v3-app.pitch-advanced .v3-statistics {
+    padding: 3px 5px;
+}
+
+.v3-app.pitch-advanced .v3-table th,
+.v3-app.pitch-advanced .v3-table td {
+    padding: 3px 2px;
+    line-height: 1.2;
+}
+
+.v3-app.pitch-advanced .v3-table td {
+    font-size: 11px;
+}
+
+.v3-app.pitch-advanced .v3-table th {
+    font-size: 9px;
+}
+
+.v3-app.pitch-advanced .v3-divider {
+    margin: 2px 0;
+}
+
+.v3-app.pitch-advanced .v3-recent {
+    padding: 0;
+    gap: 3px;
+}
+
+.v3-app.pitch-advanced .v3-ball {
+    width: clamp(20px, 6vw, 28px);
+    font-size: 10px;
+}
+
+/* SCORING CONTROLS */
+
+.v3-app.pitch-advanced .v3-controls {
+    position: sticky;
+    bottom: 0;
+    flex-shrink: 0;
+
+    padding: 4px;
+    gap: 4px;
+
+    margin-top: auto;
+
+    background: var(--spl-surface);
+    border-color: var(--spl-border);
+}
+
+.v3-app.pitch-advanced .v3-extra-grid,
+.v3-app.pitch-advanced .v3-run-grid,
+.v3-app.pitch-advanced .v3-action-grid {
+    gap: 4px;
+}
+
+:root[data-theme]
+.v3-app.pitch-advanced .v3-extra-grid button {
+    height: 34px;
+    min-height: 34px;
+    font-size: 12px;
+}
+
+.v3-app.pitch-advanced .v3-run-grid button {
+    height: 44px;
+    min-height: 44px;
+    font-size: 22px;
+}
+
+.v3-app.pitch-advanced
+.v3-run-grid .v3-other-run {
+    font-size: 12px;
+}
+
+.v3-app.pitch-advanced .v3-action-grid button {
+    height: 34px;
+    min-height: 34px;
+    font-size: 11px;
+    gap: 3px;
+}
+
+.v3-app.pitch-advanced .ps-umpire-button {
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+/* SCORING TABS */
+
+.v3-app.pitch-advanced .v3-tabs {
+    flex-shrink: 0;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    padding-top: 0;
+}
+
+.v3-app.pitch-advanced .v3-tabs button {
+    min-height: 34px;
+    padding: 4px 1px;
+    font-size: 10px;
+}
+
+/* FOCUS MODE */
+
+html.pitch-focus-mode
+.v3-app.pitch-advanced.pitch-focused {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    max-width: none;
+
+    height: 100dvh;
+    max-height: 100dvh;
+
+    margin: 0;
+    z-index: 10000;
+
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pitch-focused .v3-content {
+    max-width: 680px;
+    margin-inline: auto;
+}
+
+/* SHORT SCREENS:
+   Prevent sticky controls covering the scoreboard */
+
+@media (max-height: 750px) {
+
+    .v3-app.pitch-advanced .v3-controls {
+        position: static;
+        bottom: auto;
+        margin-top: 0;
+    }
+
+    .v3-app.pitch-advanced .v3-main-score {
+        flex: 0 0 auto;
+    }
+}
+
+/* EXTRA NARROW SCREENS */
+
+@media (max-width: 350px) {
+
+    html:has(.pitch-advanced) body {
+        min-width: 0;
+    }
+
+    .v3-app.pitch-advanced .v3-brand strong {
+        font-size: 9px;
+    }
+
+    .v3-app.pitch-advanced .v3-brand small {
+        font-size: 8px;
+    }
+
+    .v3-app.pitch-advanced .v3-table td {
+        font-size: 10px;
+    }
+
+    .v3-app.pitch-advanced .v3-tabs button {
+        font-size: 9px;
+    }
+}
+
+/* DESKTOP */
+
+@media (min-width: 1280px) {
+
+    .v3-app.pitch-advanced:not(.pitch-focused) {
+        height: calc(100dvh - 110px);
+        max-height: calc(100dvh - 110px);
+    }
+
+    .v3-app.pitch-advanced .v3-content {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .v3-app.pitch-advanced .v3-run-grid button {
+        height: 54px;
+        min-height: 54px;
+    }
+}

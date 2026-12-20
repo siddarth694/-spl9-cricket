@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { buildProfessionalScorecard } from './src/utils/professionalScorecard.js';
+const p = (playerId,status,runs=0,balls=0) => ({playerId,name:playerId,status,runs,balls,fours:0,sixes:0,dismissal:null});
+const innings={battingTeamName:'A',runs:15,wickets:1,legalBalls:7,ballsPerOver:6,maxBalls:60,target:null,status:'scoring',extras:{wides:2,noBalls:1,byes:1,legByes:1},batting:{a:p('a','yet-to-bat'),b:p('b','out',6,4),c:p('c','batting',4,3)},battingOrder:['b','c'],strikerId:'c',bowling:{x:{playerId:'x',name:'X',balls:7,runs:13,wickets:1,maidens:0,wides:2,noBalls:1},y:{playerId:'y',name:'Y',balls:0,runs:0,wickets:0,wides:0,noBalls:0}},fielding:{},fallOfWickets:[{wicketNumber:1,score:9,playerName:'b',overs:'0.4'}]};
+const before=JSON.stringify(innings), c=buildProfessionalScorecard(innings);
+assert.equal(buildProfessionalScorecard(null),null);
+assert.deepEqual(c.batting.map(p=>p.playerId),['b','c']);
+assert.deepEqual(c.yetToBat.map(p=>p.playerId),['a']);
+assert.equal(c.batting[0].dismissalDescription,'Out');
+assert.equal(c.batting[1].dismissalDescription,'Not out');
+assert.equal(c.summary.extras,5);
+assert.equal(c.summary.overs,'1.1');
+assert.equal(c.bowling.length,1);
+assert.equal(c.bowling[0].overs,'1.1');
+assert.equal(c.fallOfWickets[0].score,9);
+assert.equal(JSON.stringify(innings),before);
+console.log('11 Phase 10A scorecard assertions passed');

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {administrativeResult as result} from './src/utils/administrativeResult.js';
+const m={status:'scheduled',teamAId:1,teamBId:2}; const i={outcome:'walkover',winnerTeamId:1,teamAPoints:3,teamBPoints:1,nrrPolicy:'exclude'};
+assert.equal(result(m,i,'Absent team').winnerTeamId,1);
+assert.equal(result(m,i,'Absent team').teamAPoints,3);
+assert.equal(result(m,{...i,outcome:'forfeiture'},'Forfeit').type,'win');
+assert.equal(result(m,{...i,outcome:'abandoned'},'Rain').winnerTeamId,null);
+assert.throws(()=>result({...m,status:'live'},i,'Rain'));
+assert.throws(()=>result(m,{...i,winnerTeamId:3},'Rain'));
+assert.throws(()=>result(m,{...i,teamAPoints:-1},'Rain'));
+assert.throws(()=>result(m,{...i,nrrPolicy:'actual'},'Rain'));
+assert.throws(()=>result(m,i,''));
+console.log('9 administrative result assertions passed');

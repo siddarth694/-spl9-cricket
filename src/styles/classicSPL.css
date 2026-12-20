@@ -1,0 +1,94 @@
+/* Classic SPL: presentation layer; existing semantic colours and controls retained. */
+:root {--spl-background:#f3f4f6;--spl-surface:#fff;--spl-surface-secondary:#f3f4f6;--spl-surface-hover:#f9fafb;--spl-text:#111827;--spl-text-secondary:#374151;--spl-text-muted:#4b5563;--spl-border:#d1d5db;--spl-primary:#b91c1c;--spl-primary-soft:#fef2f2;--spl-on-primary:#fff;--spl-radius:8px;--spl-shadow:none;--spl-transition:150ms ease;}
+:root[data-theme="dark"] {--spl-background:#111827;--spl-surface:#1f2937;--spl-surface-secondary:#18212f;--spl-surface-hover:#293548;--spl-text:#f9fafb;--spl-text-secondary:#e5e7eb;--spl-text-muted:#b6c2d2;--spl-border:#475569;--spl-primary:#fca5a5;--spl-primary-soft:#42232a;--spl-on-primary:#281015;--spl-shadow:none;}
+.spl-app {font-size:15px;line-height:1.5;}
+.spl-classic-header {box-shadow:none;}
+.spl-classic-header-row {min-height:60px;}
+.spl-sidebar-link {border-radius:6px;min-height:44px;}
+.spl-mobile-nav a,.spl-mobile-nav button {border-radius:6px;min-height:52px;}
+.spl-mobile-nav a[aria-current="page"] {box-shadow:inset 0 -3px var(--spl-primary);}
+.spl-main {padding:16px;}
+.pitch-dashboard {gap:16px;}
+.pitch-season {padding:8px 0;color:var(--spl-text);}
+.pitch-section-heading h2 {font-size:18px;font-weight:700;}
+.pitch-fixture,.sm-match-card {border-radius:8px;box-shadow:none;padding:14px;gap:10px;}
+.pitch-fixture-team,.sm-team-row {font-size:15px;}
+.pitch-fixture-meta,.pitch-fixture-footer,.sm-match-meta {font-size:13px;}
+.pitch-fixture-footer {color:var(--spl-text-secondary);}
+.classic-match-tabs,.psc-innings-tabs {display:flex;gap:6px;overflow-x:auto;padding:4px 2px;}
+.classic-match-tabs button,.psc-innings-tabs button {flex:1 0 auto;min-height:44px;padding:8px 12px;border:1px solid var(--spl-border);border-radius:6px;background:var(--spl-surface);color:var(--spl-text);font-size:14px;font-weight:600;}
+.classic-match-tabs button[aria-pressed="true"],.psc-innings-tabs button[aria-pressed="true"] {color:var(--spl-primary);background:var(--spl-primary-soft);border-color:var(--spl-primary);}
+.professional-scorecard {--psc-accent:var(--spl-primary);--psc-soft:var(--spl-primary-soft);font-size:14px;}
+.professional-scorecard .psc-summary {background:var(--spl-surface);color:var(--spl-text);border:1px solid var(--spl-border);border-left:4px solid var(--spl-primary);border-radius:6px;padding:14px;}
+.professional-scorecard .psc-summary small {color:var(--spl-text-muted);}
+.professional-scorecard .psc-summary h2 {font-size:clamp(28px,5vw,36px);letter-spacing:-.025em;}
+.professional-scorecard h3 {background:var(--spl-surface-secondary);color:var(--spl-text);border-left:0;border-radius:4px;padding:9px 10px;font-size:15px;}
+.professional-scorecard .v3-table th {font-size:12px;background:var(--spl-surface-secondary);color:var(--spl-text-secondary);}
+.professional-scorecard .v3-table td {font-size:14px;}
+.professional-scorecard .v3-table td:first-child {min-width:112px;}
+.professional-scorecard .v3-table td:nth-child(2) {font-weight:700;}
+.professional-scorecard .psc-graphics {border-radius:6px;}
+.professional-scorecard .psc-graphics summary {cursor:pointer;font-weight:650;padding:8px 0;min-height:44px;}
+.professional-scorecard .psc-graphics svg {color:var(--spl-success);}
+.professional-scorecard .psc-innings-tabs button {background:var(--spl-surface);color:var(--spl-text);}
+.professional-scorecard .psc-innings-tabs button[aria-pressed="true"] {background:var(--spl-primary-soft);color:var(--spl-primary);}
+.v3-app .v3-hero {background:#243244;border-radius:8px;}
+.v3-app .v3-score {font-variant-numeric:tabular-nums;}
+/* Legacy auction/admin screens use shared theme overrides below. */
+.spl-legacy-page {border-radius:8px;}
+.spl-legacy-page table th,.spl-legacy-page table td {font-size:14px;}
+@media(max-width:640px){.spl-main{padding:10px;}.spl-classic-header-row{flex-wrap:wrap;gap:6px;padding-block:5px;}.spl-classic-header-row>div:last-child{margin-left:auto;}.pitch-fixtures,.matches-page .match-grid{grid-template-columns:minmax(0,1fr);}.professional-scorecard .v3-table th,.professional-scorecard .v3-table td{padding:9px 6px;}.professional-scorecard .v3-table{min-width:370px;}.professional-scorecard .psc-summary{padding:12px;}.matches-page .match-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Classic SPL 10.2 — original application-wide theme, no external assets. */
+:root {--spl-background:#f5f5f5;--spl-surface:#fff;--spl-surface-secondary:#f4f4f5;--spl-surface-hover:#eaeaec;--spl-text:#202124;--spl-text-secondary:#42454a;--spl-text-muted:#60646b;--spl-border:#dedfe2;--spl-primary:#b91c1c;--spl-primary-soft:#fff0f0;--spl-on-primary:#fff;--classic-action:#b91c1c;--classic-action-hover:#991b1b;--classic-purple:#6941a5;--classic-success-soft:#e8f5ec;--classic-danger-soft:#fce9e9;--classic-info-soft:#e9f1fc;--classic-warning-soft:#fff3df;--classic-purple-soft:#f1eafa;--spl-radius:8px;--spl-shadow:none;}
+:root[data-theme="dark"] {--spl-background:#121212;--spl-surface:#1e1e1e;--spl-surface-secondary:#252525;--spl-surface-hover:#303030;--spl-text:#f5f5f5;--spl-text-secondary:#d5d5d5;--spl-text-muted:#b5b5b5;--spl-border:#414141;--spl-primary:#ff9999;--spl-primary-soft:#442426;--spl-on-primary:#fff;--classic-action:#b91c1c;--classic-action-hover:#991b1b;--classic-purple:#d0b0ff;--classic-success-soft:#193b29;--classic-danger-soft:#422426;--classic-info-soft:#20334c;--classic-warning-soft:#44351e;--classic-purple-soft:#38294b;}
+body,.v3-app {font-family:Arial,"Segoe UI",sans-serif;}
+.spl-app {font-size:15px;line-height:1.45;}
+.spl-card,.spl-button,.spl-sidebar-link,.spl-mobile-nav a,.spl-mobile-nav button {border-radius:8px;box-shadow:none;}
+.spl-classic-header,.spl-mobile-nav {background:var(--spl-surface);color:var(--spl-text);border-color:var(--spl-border);}
+.spl-legacy-page {background:transparent;color:var(--spl-text);color-scheme:inherit;padding:0;--page-purple:var(--classic-purple);--page-purple-soft:var(--classic-purple-soft);--page-success-soft:var(--classic-success-soft);--page-danger-soft:var(--classic-danger-soft);--page-info-soft:var(--classic-info-soft);--page-warning-soft:var(--classic-warning-soft);}
+.spl-legacy-page :is(.bg-slate-900,.bg-slate-800,.bg-slate-950,.bg-slate-700,.bg-slate-600) {background-color:var(--spl-surface);}
+.spl-legacy-page :is(.bg-slate-800,.bg-slate-950,.bg-slate-700,.bg-slate-600) {background-color:var(--spl-surface-secondary);}
+.spl-legacy-page :is(.bg-slate-800\/40,.bg-slate-900\/50,.bg-slate-800\/50) {background-color:var(--spl-surface-secondary);}
+.spl-legacy-page :is(.text-slate-300,.text-slate-200) {color:var(--spl-text-secondary);}
+.spl-legacy-page :is(.text-slate-400,.text-slate-500,.text-slate-600) {color:var(--spl-text-muted);}
+.spl-legacy-page :is(.border-slate-500,.border-slate-600,.border-slate-700,.border-slate-800) {border-color:var(--spl-border);}
+.spl-legacy-page :is(.rounded-xl,.rounded-2xl,.rounded-3xl,.bg-slate-900.border) {border-radius:8px;box-shadow:none;}
+.spl-legacy-page :is(.shadow-xl,.shadow-2xl,.shadow-lg) {box-shadow:none;}
+.spl-legacy-page h1 {font-size:clamp(22px,3vw,28px);line-height:1.25;letter-spacing:-.02em;}
+.spl-legacy-page h2 {line-height:1.3;}
+.spl-legacy-page :is(button,a):is(.bg-yellow-400,.bg-yellow-500) {background:var(--classic-action);color:#fff;}
+.spl-legacy-page :is(button,a):is(.bg-yellow-400,.bg-yellow-500):hover {background:var(--classic-action-hover);color:#fff;}
+.spl-legacy-page :is(button,a):is(.bg-green-500,.bg-green-600,.bg-green-700,.bg-red-500,.bg-red-600,.bg-red-700,.bg-blue-500,.bg-blue-600,.bg-blue-700,.bg-purple-500,.bg-purple-600,.bg-purple-700,.bg-orange-600,.bg-orange-700) {color:#fff;}
+.spl-legacy-page :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea) {border-radius:6px;background-color:var(--spl-surface);color:var(--spl-text);border-color:var(--spl-border);}
+.spl-legacy-page :is(input[type=checkbox],input[type=radio]) {accent-color:var(--classic-action);}
+.spl-legacy-page table {font-variant-numeric:tabular-nums;}
+.spl-legacy-page :is(th,td) {padding:10px 12px;border-bottom:1px solid var(--spl-border);}
+.spl-legacy-page th {font-size:12px;font-weight:600;}
+.spl-legacy-page td {font-size:14px;}
+.spl-legacy-page tbody tr:nth-child(even) {background:var(--spl-surface-secondary);}
+.spl-legacy-page tbody tr:hover {background:var(--spl-surface-hover);}
+.spl-legacy-page .overflow-x-auto {border-radius:6px;}
+/* Match management, setup and tournament settings. */
+.spl-app :is(.dash-hero,.matches-hero,.setup-hero,.tournament-hero) {background:var(--spl-surface);color:var(--spl-text);border:1px solid var(--spl-border);border-left:4px solid var(--classic-action);border-radius:8px;padding:18px;min-height:0;}
+.spl-app :is(.dash-hero,.matches-hero,.setup-hero,.tournament-hero) :is(h1,h2) {color:var(--spl-text);font-size:clamp(22px,3vw,30px);line-height:1.25;letter-spacing:-.02em;}
+.spl-app :is(.dash-hero-description,.setup-hero p,.matches-hero > p:last-of-type,.tournament-hero p) {color:var(--spl-text-secondary);}
+.spl-app :is(.dash-eyebrow,.setup-eyebrow,.tournament-eyebrow) {color:var(--spl-primary);letter-spacing:.05em;}
+.spl-app :is(.dash-panel,.match-card,.tournament-section,.sm-setup-panel,.sm-match-card,.pitch-fixture) {border-radius:8px;box-shadow:none;}
+.spl-app :is(.match-button.primary,.dash-hero-button:not(.secondary)) {background:var(--classic-action);color:#fff;}
+.spl-app :is(.match-button.primary,.dash-hero-button:not(.secondary)):hover {background:var(--classic-action-hover);}
+/* Scoring: preserve fixed viewport, controls, semantic ball colours and celebrations. */
+:root[data-theme] .v3-app {--v3-bg:var(--spl-background);--v3-panel:var(--spl-surface);--v3-raised:var(--spl-surface-secondary);--v3-border:var(--spl-border);--v3-text:var(--spl-text);--v3-muted:var(--spl-text-muted);--v3-accent:var(--spl-primary);--v3-selected:var(--spl-primary-soft);}
+.v3-app .v3-hero {background:#262626;color:#fff;border-radius:8px;}
+.v3-app .v3-hero :is(.v3-overs,.v3-rate small,.v3-hero-top span,.v3-target) {color:#dedede;}
+.v3-app .v3-primary {background:var(--classic-action);color:#fff!important;}
+.v3-app :is(.v3-table,.v3-statistics,.v3-history-card,.v3-scorecard-list) {border-radius:6px;box-shadow:none;}
+.v3-app .v3-table th {background:var(--spl-surface-secondary);color:var(--spl-text-secondary);font-size:12px;}
+.v3-app .v3-table td {font-size:14px;}
+.v3-app .v3-tabs .active {color:var(--spl-primary);}
+.v3-app .v3-run-grid button {border-radius:8px;}
+.professional-scorecard .psc-summary {background:var(--spl-surface);color:var(--spl-text);}
+.professional-scorecard .psc-summary h2 {color:var(--spl-text);}
+.professional-scorecard .v3-table tbody tr:nth-child(even) {background:var(--spl-surface-secondary);}
+.professional-scorecard .v3-table td {border-bottom:1px solid var(--spl-border);}
+@media(max-width:640px){.spl-legacy-page h1{font-size:22px;}.spl-legacy-page :is(.p-6,.p-8){padding:12px;}.spl-legacy-page :is(.gap-4,.gap-6){gap:10px;}.spl-legacy-page :is(th,td){padding:9px 8px;}.spl-app :is(.dash-hero,.matches-hero,.setup-hero,.tournament-hero){padding:12px;}.spl-app :is(.tournament-section,.sm-setup-panel){padding:12px;}}

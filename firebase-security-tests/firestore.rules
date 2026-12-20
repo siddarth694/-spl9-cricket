@@ -1,0 +1,982 @@
+rules_version = '2';
+
+service cloud.firestore {
+
+    match /databases/{database}/documents {
+
+        // ==========================================
+        // ADMIN AUTHENTICATION
+        // ==========================================
+
+        function isAdmin() {
+            return request.auth != null &&
+                request.auth.uid ==
+                "p382LEeJy8SgxorPsSeiluGmrWr2";
+        }
+
+
+        // The singleton control record serializes creation and activation.
+        // Legacy SPL 9 is writable until its original registry is archived.
+        function validSeason(seasonId, number) {
+            return number is int && number >= 1 &&
+                seasonId == "season" + string(number);
+        }
+        function registryPath(number) {
+            return /databases/$(database)/documents/seasons/$("season" + string(number));
+        }
+        function controlPath() {
+            return /databases/$(database)/documents/seasonControl/current;
+        }
+        function auctionPath(number) {
+            return /databases/$(database)/documents/auction/$("season" + string(number));
+        }
+        function tournamentPath(number) {
+            return /databases/$(database)/documents/tournaments/$("season" + string(number));
+        }
+        function registryIs(data, n, status) {
+            return data.number == n && data.status == status &&
+                data.keys().hasOnly(["number", "status"]);
+        }
+        function validControl(data) {
+            return data.keys().hasOnly(["active", "pending"]) &&
+                data.active is int && data.active >= 9 &&
+                data.active <= 1000000 && data.pending is int &&
+                (data.pending == 0 || data.pending == data.active + 1);
+        }
+        function seasonWritable(seasonId, number) {
+            let path = registryPath(number);
+            return validSeason(seasonId, number) &&
+                ((seasonId == "season9" && !exists(path) && !existsAfter(path)) ||
+                 (exists(path) && get(path).data.number == number &&
+                  get(path).data.status == "active" &&
+                  getAfter(path).data.status == "active"));
+        }
+        function initializingSeason(seasonId, number) {
+            let path = registryPath(number);
+            return validSeason(seasonId, number) &&
+                get(controlPath()).data.pending == number &&
+                get(path).data.status == "draft" &&
+                getAfter(path).data.status == "upcoming";
+        }
+        function registersDraft(number) {
+            let path = controlPath();
+            let after = getAfter(path).data;
+            return after.pending == number && after.active + 1 == number &&
+                ((!exists(path) && after.active == 9) ||
+                 (exists(path) && get(path).data.pending == 0 &&
+                  get(path).data.active == after.active));
+        }
+        function activates(number, archive) {
+            let before = get(controlPath()).data;
+            let after = getAfter(controlPath()).data;
+            return before.pending == before.active + 1 &&
+                after.active == before.pending && after.pending == 0 &&
+                (archive ? number == before.active : number == before.pending);
+        }
+        match /seasonControl/current {
+            allow read: if true;
+            allow create: if isAdmin() && validControl(request.resource.data) &&
+                request.resource.data.active == 9 && request.resource.data.pending == 10 &&
+                (!exists(registryPath(9)) ||
+                 registryIs(get(registryPath(9)).data, 9, "active")) &&
+                registryIs(getAfter(registryPath(9)).data, 9, "active") &&
+                !exists(registryPath(10)) &&
+                registryIs(getAfter(registryPath(10)).data, 10, "draft") &&
+                exists(auctionPath(9));
+            allow update: if isAdmin() && validControl(request.resource.data) &&
+                (
+                    // Create the next draft without changing the active season.
+                    (resource.data.pending == 0 &&
+                     request.resource.data.active == resource.data.active &&
+                     request.resource.data.pending == resource.data.active + 1 &&
+                     !exists(registryPath(request.resource.data.pending)) &&
+                     registryIs(getAfter(registryPath(request.resource.data.pending)).data,
+                                request.resource.data.pending, "draft")) ||
+                    // Advance the active pointer only with both registry changes.
+                    (resource.data.pending == resource.data.active + 1 &&
+                     request.resource.data.active == resource.data.pending &&
+                     request.resource.data.pending == 0 &&
+                     registryIs(get(registryPath(resource.data.pending)).data, resource.data.pending, "upcoming") &&
+                     registryIs(getAfter(registryPath(resource.data.active)).data, resource.data.active, "archived") &&
+                     registryIs(getAfter(registryPath(resource.data.pending)).data, resource.data.pending, "active") &&
+                     exists(auctionPath(resource.data.pending)) &&
+                     exists(tournamentPath(resource.data.pending)))
+                );
+            allow delete: if false;
+        }
+        match /seasons/{seasonId} {
+            allow read: if true;
+            allow create: if isAdmin() && validSeason(seasonId, request.resource.data.number) &&
+                (
+                    (seasonId == "season9" && registryIs(request.resource.data, 9, "active") &&
+                     !exists(controlPath()) && getAfter(controlPath()).data.active == 9 &&
+                     getAfter(controlPath()).data.pending == 10) ||
+                    (registryIs(request.resource.data, request.resource.data.number, "draft") &&
+                     registersDraft(request.resource.data.number) &&
+                     !exists(auctionPath(request.resource.data.number)) &&
+                     !exists(tournamentPath(request.resource.data.number)))
+                );
+            allow update: if isAdmin() && validSeason(seasonId, resource.data.number) &&
+                request.resource.data.number == resource.data.number &&
+                (
+                    (resource.data.status == "draft" &&
+                     registryIs(request.resource.data, resource.data.number, "upcoming") &&
+                     get(controlPath()).data.pending == resource.data.number &&
+                     !exists(auctionPath(resource.data.number)) &&
+                     !exists(tournamentPath(resource.data.number)) &&
+                     existsAfter(auctionPath(resource.data.number)) &&
+                     existsAfter(tournamentPath(resource.data.number))) ||
+                    (resource.data.status == "active" &&
+                     registryIs(request.resource.data, resource.data.number, "archived") &&
+                     activates(resource.data.number, true)) ||
+                    (resource.data.status == "upcoming" &&
+                     registryIs(request.resource.data, resource.data.number, "active") &&
+                     activates(resource.data.number, false))
+                );
+            allow delete: if false;
+        }
+
+        function isFinalStatus(status) {
+            return status in ["completed", "noResult"];
+        }
+
+        function matchPath(matchId) {
+            return /databases/$(database)/documents/matches/$(matchId);
+        }
+
+        function scorePath(matchId) {
+            return /databases/$(database)/documents/scorecards/$(matchId);
+        }
+
+        function auditPath(matchId, version) {
+            return /databases/$(database)/documents/matches/$(matchId)/lifecycle/$(version);
+        }
+
+        // ==========================================
+        // AUCTION
+        // ==========================================
+
+        function validAuctionShape(data) {
+            return data.keys().hasOnly(["settings", "teams", "players", "transactions", "version", "updatedAt"]) &&
+                data.settings is map && data.teams is list &&
+                data.players is list && data.transactions is list &&
+                data.version is int && data.version >= 1;
+        }
+
+        match /auction/{seasonId} {
+
+            allow read: if true;
+
+            allow create: if isAdmin() && validAuctionShape(request.resource.data) &&
+                request.resource.data.version == 1 &&
+                (seasonWritable(seasonId, request.resource.data.settings.season) ||
+                 (initializingSeason(seasonId, request.resource.data.settings.season) &&
+                  request.resource.data.version == 1 &&
+                  request.resource.data.players is list &&
+                  request.resource.data.teams == [] &&
+                  request.resource.data.transactions == []));
+            allow update: if isAdmin() && validAuctionShape(request.resource.data) &&
+                request.resource.data.version == resource.data.version + 1 &&
+                seasonWritable(seasonId, request.resource.data.settings.season) &&
+                request.resource.data.settings.season == resource.data.settings.season;
+
+            allow delete: if false;
+        }
+
+        // ==========================================
+        // TOURNAMENT SETTINGS
+        // ==========================================
+
+        match /tournaments/{seasonId} {
+
+            allow read: if true;
+
+            allow create: if isAdmin() &&
+                request.resource.data.version == 1 &&
+                request.resource.data.settings.id == seasonId &&
+                (seasonWritable(seasonId, request.resource.data.settings.season) ||
+                 initializingSeason(seasonId, request.resource.data.settings.season)) &&
+                request.resource.data.schemaVersion == 1;
+
+            allow update: if isAdmin() &&
+                request.resource.data.version ==
+                    resource.data.version + 1 &&
+                request.resource.data.settings.id == seasonId &&
+                seasonWritable(seasonId, request.resource.data.settings.season) &&
+                request.resource.data.schemaVersion == 1;
+
+            allow delete: if false;
+        }
+
+        // ==========================================
+        // MATCH BASE VALIDATION
+        // ==========================================
+
+        function validMatchBase(matchId) {
+
+            let data = request.resource.data;
+
+            return data.id == matchId &&
+                seasonWritable(data.tournamentId, data.season) &&
+                data.schemaVersion == 1 &&
+                data.teamAId is int &&
+                data.teamBId is int &&
+                data.teamAId != data.teamBId &&
+                data.matchNumber is int &&
+                data.matchNumber > 0 &&
+                data.scheduledAt is string &&
+                (!data.keys().hasAny(["durationMinutes"]) || (data.durationMinutes is int && data.durationMinutes >= 15 && data.durationMinutes <= 720)) &&
+                data.venue is string &&
+                data.venue.size() > 0 &&
+                data.venue.size() <= 150 &&
+
+                data.stage in [
+                    "league",
+                    "semifinal",
+                    "final",
+                    "friendly",
+                    "custom"
+                ] &&
+
+                data.history is list &&
+                data.history.size() <= 200 &&
+                data.updatedBy == request.auth.uid &&
+                data.updatedAt == request.time;
+        }
+
+        // ==========================================
+        // SCHEDULED MATCH VALIDATION
+        // ==========================================
+
+        function validReplacementLink(matchId) {
+            let d = request.resource.data;
+            let original = get(matchPath(d.replacementOf)).data;
+            return d.replacementOf is string && matchId == "replacement_" + d.replacementOf &&
+                d.source == "replacement" && original.status == "noResult" &&
+                original.result.administrativeOutcome == "abandoned" &&
+                original.season == d.season && original.tournamentId == d.tournamentId &&
+                original.teamAId == d.teamAId && original.teamBId == d.teamBId && original.stage == d.stage;
+        }
+
+        function validScheduledMatch(matchId) {
+
+            let data = request.resource.data;
+
+            return validMatchBase(matchId) &&
+
+                data.status in [
+                    "scheduled",
+                    "postponed",
+                    "cancelled"
+                ] &&
+
+                data.rulesSnapshot == null &&
+                data.playingXI == null &&
+                data.toss == null &&
+                data.result == null;
+        }
+
+        function validAdministrativeResult(matchId) {
+            let d = request.resource.data;
+            let r = d.result;
+            return validMatchBase(matchId) && validVersionUpdate() &&
+                resource.data.status in ["scheduled", "postponed"] &&
+                resource.data.result == null && resource.data.rulesSnapshot == null &&
+                resource.data.get("scoringVersion", 0) == 0 && !exists(scorePath(matchId)) &&
+                d.diff(resource.data).affectedKeys().hasOnly(["status","result","version","history","updatedAt","updatedBy"]) &&
+                r is map && r.keys().hasOnly(["type","administrativeOutcome","winnerTeamId","teamAPoints","teamBPoints","nrrPolicy","reason"]) &&
+                r.teamAPoints is int && r.teamAPoints >= 0 && r.teamAPoints <= 100 &&
+                r.teamBPoints is int && r.teamBPoints >= 0 && r.teamBPoints <= 100 &&
+                r.nrrPolicy == "exclude" && r.reason is string && r.reason.size() >= 3 && r.reason.size() <= 300 &&
+                ((d.status == "completed" && r.type == "win" && r.administrativeOutcome in ["walkover","forfeiture"] && r.winnerTeamId in [d.teamAId,d.teamBId]) ||
+                 (d.status == "noResult" && r.type == "no-result" && r.administrativeOutcome in ["abandoned","no-result"] && r.winnerTeamId == null));
+        }
+
+        function validVersionUpdate() {
+
+            return request.resource.data.version ==
+                    resource.data.version + 1 &&
+
+                request.resource.data.createdAt ==
+                    resource.data.createdAt &&
+
+                request.resource.data.history.size() ==
+                    resource.data.history.size() + 1 &&
+                request.resource.data.history == resource.data.history.concat([
+                    request.resource.data.history[resource.data.history.size()]
+                ]) &&
+                request.resource.data.history[resource.data.history.size()].updatedBy == request.auth.uid;
+        }
+
+        // ==========================================
+        // PLAYING XI VALIDATION
+        // ==========================================
+
+        function validPlayingTeam(team, teamId, count) {
+
+            return team is map &&
+                team.teamId == teamId &&
+                team.teamName is string &&
+                team.captainId is string &&
+                team.wicketkeeperId is string &&
+                team.players is list &&
+                team.players.size() == count;
+        }
+
+        // ==========================================
+        // INITIAL MATCH SETUP
+        // ==========================================
+
+        function validLiveMatch(matchId) {
+
+            let data = request.resource.data;
+            let rules = data.rulesSnapshot.matchRules;
+            let toss = data.toss;
+
+            return validMatchBase(matchId) &&
+
+                resource.data.status == "scheduled" &&
+                resource.data.rulesSnapshot == null &&
+                resource.data.playingXI == null &&
+                resource.data.toss == null &&
+
+                data.status == "live" &&
+                data.setupVersion == 1 &&
+                data.startedAt == request.time &&
+                data.startedBy == request.auth.uid &&
+                data.scoringStatus == "not-initialized" &&
+                data.result == null &&
+
+                data.rulesSnapshot is map &&
+                data.rulesSnapshot.tournamentId == data.tournamentId &&
+                data.rulesSnapshot.season == data.season &&
+                data.rulesSnapshot.schemaVersion == 1 &&
+
+                data.rulesSnapshot.settingsVersion ==
+                    get(
+                        /databases/$(database)/documents/tournaments/$(data.tournamentId)
+                    ).data.version &&
+
+                rules.overs is int &&
+                rules.overs >= 1 &&
+                rules.overs <= 50 &&
+
+                rules.playingXI is int &&
+                rules.playingXI >= 2 &&
+                rules.playingXI <= 11 &&
+
+                rules.ballsPerOver == 6 &&
+
+                rules.maxOversPerBowler is int &&
+                rules.maxOversPerBowler >= 1 &&
+                rules.maxOversPerBowler <= rules.overs &&
+
+                (rules.playingXI - 1) *
+                    rules.maxOversPerBowler >= rules.overs &&
+
+                validPlayingTeam(
+                    data.playingXI.teamA,
+                    data.teamAId,
+                    rules.playingXI
+                ) &&
+
+                validPlayingTeam(
+                    data.playingXI.teamB,
+                    data.teamBId,
+                    rules.playingXI
+                ) &&
+
+                toss.winnerTeamId in [
+                    data.teamAId,
+                    data.teamBId
+                ] &&
+
+                toss.decision in ["bat", "bowl"] &&
+
+                toss.battingFirstTeamId in [
+                    data.teamAId,
+                    data.teamBId
+                ] &&
+
+                toss.bowlingFirstTeamId in [
+                    data.teamAId,
+                    data.teamBId
+                ] &&
+
+                toss.battingFirstTeamId !=
+                    toss.bowlingFirstTeamId &&
+
+                (
+                    (
+                        toss.decision == "bat" &&
+                        toss.battingFirstTeamId ==
+                            toss.winnerTeamId
+                    ) ||
+
+                    (
+                        toss.decision == "bowl" &&
+                        toss.bowlingFirstTeamId ==
+                            toss.winnerTeamId
+                    )
+                ) &&
+
+                data.diff(resource.data)
+                    .affectedKeys()
+                    .hasOnly([
+                        "rulesSnapshot",
+                        "playingXI",
+                        "toss",
+                        "status",
+                        "version",
+                        "setupVersion",
+                        "startedAt",
+                        "startedBy",
+                        "scoringStatus",
+                        "history",
+                        "updatedAt",
+                        "updatedBy"
+                    ]);
+        }
+
+        // ==========================================
+        // LIFECYCLE AUDIT VALIDATION
+        // ==========================================
+
+        function validAuditRecord(
+            audit,
+            matchId,
+            version,
+            action,
+            result,
+            sessionJson
+        ) {
+
+            return audit.keys().hasAll([
+                    "schemaVersion",
+                    "matchId",
+                    "version",
+                    "action",
+                    "reason",
+                    "result",
+                    "sessionJson",
+                    "recordedBy",
+                    "recordedAt"
+                ]) &&
+
+                audit.keys().hasOnly([
+                    "schemaVersion",
+                    "matchId",
+                    "version",
+                    "action",
+                    "reason",
+                    "result",
+                    "sessionJson",
+                    "recordedBy",
+                    "recordedAt"
+                ]) &&
+
+                audit.schemaVersion == 1 &&
+                audit.matchId == matchId &&
+                audit.version is int &&
+                audit.version == version &&
+                audit.action == action &&
+
+                audit.reason is string &&
+                audit.reason.size() >= 3 &&
+                audit.reason.size() <= 500 &&
+                audit.reason.matches(".*[^\\s].*") &&
+
+                audit.result is map &&
+                audit.result == result &&
+
+                audit.sessionJson is string &&
+                audit.sessionJson == sessionJson &&
+                audit.sessionJson.size() > 0 &&
+                audit.sessionJson.size() <= 750000 &&
+
+                audit.recordedBy == request.auth.uid &&
+                audit.recordedAt == request.time;
+        }
+
+        // ==========================================
+        // OFFICIAL FINALIZATION
+        // ==========================================
+
+        function validFinalizationAudit(matchId, score) {
+
+            let path = auditPath(
+                matchId,
+                string(score.version)
+            );
+
+            let audit = getAfter(path).data;
+
+            return !exists(path) &&
+
+                validAuditRecord(
+                    audit,
+                    matchId,
+                    score.version,
+                    "finalize",
+                    score.result,
+                    score.sessionJson
+                );
+        }
+
+        // ==========================================
+        // COMMON SCORING UPDATE VALIDATION
+        // ==========================================
+
+        function validScoringBase(matchId) {
+
+            let data = request.resource.data;
+            let score = getAfter(scorePath(matchId)).data;
+
+            return validMatchBase(matchId) &&
+
+                resource.data.rulesSnapshot is map &&
+                resource.data.playingXI is map &&
+                resource.data.toss is map &&
+
+                data.status in [
+                    "live",
+                    "interrupted",
+                    "completed",
+                    "noResult"
+                ] &&
+
+                data.version is int &&
+                data.version == resource.data.version + 1 &&
+
+                data.scoringVersion is int &&
+
+                data.scoringVersion ==
+                    resource.data.get(
+                        "scoringVersion", 0
+                    ) + 1 &&
+
+                data.scoringStatus in [
+                    "awaiting-openers",
+                    "scoring",
+                    "awaiting-batter",
+                    "awaiting-bowler",
+                    "innings-break",
+                    "suspended",
+                    "completed",
+                    "tied"
+                ] &&
+
+                score.matchId == matchId &&
+                score.version == data.scoringVersion &&
+                score.status == data.status &&
+                score.result == data.result &&
+                score.updatedAt == request.time &&
+                score.updatedBy == request.auth.uid &&
+
+                (!data.diff(resource.data).affectedKeys().hasAny(["compactLive"]) ||
+                    data.compactLive == null || (data.compactLive is map &&
+                    data.compactLive.keys().hasOnly(["version", "json"]) &&
+                    data.compactLive.version == data.scoringVersion &&
+                    data.compactLive.json is string && data.compactLive.json.size() > 0 &&
+                    data.compactLive.json.size() <= 24000)) &&
+                data.diff(resource.data)
+                    .affectedKeys()
+                    .hasOnly([
+                        "compactLive",
+                        "status",
+                        "scoringStatus",
+                        "scoringVersion",
+                        "result",
+                        "version",
+                        "updatedAt",
+                        "updatedBy"
+                    ]);
+        }
+
+        // ==========================================
+        // NORMAL SCORING
+        // ==========================================
+
+        function validScoringUpdate(matchId) {
+
+            let data = request.resource.data;
+            let score = getAfter(scorePath(matchId)).data;
+
+            return resource.data.status in [
+                    "live",
+                    "interrupted"
+                ] &&
+
+                validScoringBase(matchId) &&
+
+                (
+                    (
+                        data.status in [
+                            "live",
+                            "interrupted"
+                        ] &&
+
+                        data.result == null
+                    ) ||
+
+                    (
+                        isFinalStatus(data.status) &&
+
+                        data.scoringStatus in [
+                            "completed",
+                            "tied"
+                        ] &&
+
+                        validFinalizationAudit(
+                            matchId,
+                            score
+                        )
+                    )
+                );
+        }
+
+        // ==========================================
+        // AUTHORIZED MATCH REOPENING
+        // ==========================================
+
+        function validReopening(matchId) {
+
+            let data = request.resource.data;
+
+            let oldScore = get(
+                scorePath(matchId)
+            ).data;
+
+            let newScore = getAfter(
+                scorePath(matchId)
+            ).data;
+
+            let path = auditPath(
+                matchId,
+                string(data.scoringVersion)
+            );
+
+            let audit = getAfter(path).data;
+
+            return isFinalStatus(resource.data.status) &&
+
+                validScoringBase(matchId) &&
+
+                oldScore.matchId == matchId &&
+                oldScore.status == resource.data.status &&
+                oldScore.result == resource.data.result &&
+                oldScore.version ==
+                    resource.data.scoringVersion &&
+
+                data.status == "live" &&
+                data.result == null &&
+
+                data.scoringStatus ==
+                    resource.data.scoringStatus &&
+
+                newScore.status == "live" &&
+                newScore.result == null &&
+                newScore.version == oldScore.version + 1 &&
+
+                !exists(path) &&
+
+                validAuditRecord(
+                    audit,
+                    matchId,
+                    newScore.version,
+                    "reopen",
+                    oldScore.result,
+                    oldScore.sessionJson
+                );
+        }
+
+        // ==========================================
+        // MATCH COLLECTION
+        // ==========================================
+
+        match /matches/{matchId} {
+
+            allow read: if true;
+
+            allow create: if isAdmin() &&
+                validScheduledMatch(matchId) &&
+                !request.resource.data.keys().hasAny(["compactLive"]) &&
+                request.resource.data.version == 1 &&
+                request.resource.data.status == "scheduled" &&
+                request.resource.data.createdAt == request.time &&
+                ((!request.resource.data.keys().hasAny(["replacementOf"]) && request.resource.data.source != "replacement") || validReplacementLink(matchId));
+
+            allow update: if isAdmin() &&
+
+                request.resource.data.tournamentId == resource.data.tournamentId &&
+                request.resource.data.season == resource.data.season &&
+                request.resource.data.get("replacementOf", null) == resource.data.get("replacementOf", null) &&
+                (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["compactLive"]) ||
+                    resource.data.status in ["live", "interrupted", "completed", "noResult"]) &&
+                seasonWritable(resource.data.tournamentId, resource.data.season) &&
+
+                (
+                    // Dispatch by lifecycle state before evaluating expensive validators.
+                    (resource.data.status in ["scheduled", "postponed"] &&
+                        (
+                            (request.resource.data.status in ["scheduled", "postponed", "cancelled"] &&
+                                validVersionUpdate() && validScheduledMatch(matchId)) ||
+                            (resource.data.status == "scheduled" && request.resource.data.status == "live" &&
+                                validVersionUpdate() && validLiveMatch(matchId)) ||
+                            (isFinalStatus(request.resource.data.status) && validAdministrativeResult(matchId))
+                        )) ||
+                    (resource.data.status in ["live", "interrupted"] &&
+                        validScoringUpdate(matchId)) ||
+                    (isFinalStatus(resource.data.status) && request.resource.data.status == "live" &&
+                        validReopening(matchId))
+                );
+
+            allow delete: if false;
+
+            // ======================================
+            // IMMUTABLE LIFECYCLE AUDIT HISTORY
+            // ======================================
+
+            match /lifecycle/{auditId} {
+
+                function validLifecycleCreation() {
+
+                    let audit = request.resource.data;
+
+                    let oldMatch = get(
+                        matchPath(matchId)
+                    ).data;
+
+                    let newMatch = getAfter(
+                        matchPath(matchId)
+                    ).data;
+
+                    let newScore = getAfter(
+                        scorePath(matchId)
+                    ).data;
+
+                    return audit.version is int &&
+
+                        auditId == string(audit.version) &&
+
+                        newMatch.id == matchId &&
+                        newMatch.tournamentId == oldMatch.tournamentId &&
+                        newMatch.season == oldMatch.season &&
+                        seasonWritable(newMatch.tournamentId, newMatch.season) &&
+
+                        newMatch.version ==
+                            oldMatch.version + 1 &&
+
+                        newMatch.scoringVersion ==
+                            oldMatch.get(
+                                "scoringVersion", 0
+                            ) + 1 &&
+
+                        newMatch.scoringVersion ==
+                            audit.version &&
+
+                        newScore.version == audit.version &&
+                        newScore.status == newMatch.status &&
+                        newScore.result == newMatch.result &&
+
+                        newMatch.updatedAt == request.time &&
+                        newScore.updatedAt == request.time &&
+
+                        newMatch.updatedBy == request.auth.uid &&
+                        newScore.updatedBy == request.auth.uid &&
+
+                        (
+                            (
+                                audit.action == "finalize" &&
+
+                                oldMatch.status in [
+                                    "live",
+                                    "interrupted"
+                                ] &&
+
+                                isFinalStatus(newMatch.status) &&
+
+                                validAuditRecord(
+                                    audit,
+                                    matchId,
+                                    newScore.version,
+                                    "finalize",
+                                    newScore.result,
+                                    newScore.sessionJson
+                                )
+                            ) ||
+
+                            (
+                                audit.action == "reopen" &&
+
+                                isFinalStatus(oldMatch.status) &&
+
+                                newMatch.status == "live" &&
+
+                                newMatch.result == null &&
+
+                                validAuditRecord(
+                                    audit,
+                                    matchId,
+                                    newScore.version,
+                                    "reopen",
+                                    oldMatch.result,
+                                    get(
+                                        scorePath(matchId)
+                                    ).data.sessionJson
+                                )
+                            )
+                        );
+                }
+
+                allow read: if isAdmin();
+
+                allow create: if isAdmin() &&
+                    validLifecycleCreation();
+
+                allow update, delete: if false;
+            }
+        }
+
+        // ==========================================
+        // SCORECARD COLLECTION
+        // ==========================================
+
+        match /scorecards/{matchId} {
+
+            function validScorecard() {
+
+                let data = request.resource.data;
+
+                let parent = getAfter(
+                    matchPath(matchId)
+                ).data;
+
+                let oldParent = get(
+                    matchPath(matchId)
+                ).data;
+
+                return isAdmin() &&
+
+                    data.keys().hasAll([
+                        "schemaVersion",
+                        "matchId",
+                        "version",
+                        "sessionJson",
+                        "status",
+                        "result",
+                        "updatedBy",
+                        "updatedAt"
+                    ]) &&
+
+                    data.keys().hasOnly([
+                        "schemaVersion",
+                        "matchId",
+                        "version",
+                        "sessionJson",
+                        "status",
+                        "result",
+                        "updatedBy",
+                        "updatedAt"
+                    ]) &&
+
+                    data.schemaVersion == 1 &&
+                    data.matchId == matchId &&
+                    data.updatedBy == request.auth.uid &&
+                    data.updatedAt == request.time &&
+
+                    data.sessionJson is string &&
+                    data.sessionJson.size() > 0 &&
+                    data.sessionJson.size() <= 750000 &&
+
+                    data.version is int &&
+                    data.version >= 1 &&
+
+                    data.status in [
+                        "live",
+                        "interrupted",
+                        "completed",
+                        "noResult"
+                    ] &&
+
+                    (
+                        (
+                            data.status in [
+                                "live",
+                                "interrupted"
+                            ] &&
+
+                            data.result == null
+                        ) ||
+
+                        (
+                            data.status == "completed" &&
+                            data.result is map &&
+
+                            data.result.type in [
+                                "win",
+                                "tie"
+                            ]
+                        ) ||
+
+                        (
+                            data.status == "noResult" &&
+                            data.result is map &&
+                            data.result.type == "no-result" &&
+                            (!data.result.keys().hasAny(["administrativeOutcome"]) || (
+                                data.result.keys().hasOnly(["type","administrativeOutcome","winnerTeamId","teamAPoints","teamBPoints","nrrPolicy","reason"]) &&
+                                data.result.administrativeOutcome in ["abandoned","no-result"] &&
+                                data.result.winnerTeamId == null &&
+                                data.result.teamAPoints is int && data.result.teamAPoints >= 0 && data.result.teamAPoints <= 100 &&
+                                data.result.teamBPoints is int && data.result.teamBPoints >= 0 && data.result.teamBPoints <= 100 &&
+                                data.result.nrrPolicy in ["exclude","actual"] &&
+                                data.result.reason is string && data.result.reason.size() >= 3 && data.result.reason.size() <= 300
+                            ))
+                        )
+                    ) &&
+
+                    parent.id == matchId &&
+                    parent.tournamentId == oldParent.tournamentId &&
+                    parent.season == oldParent.season &&
+                    seasonWritable(parent.tournamentId, parent.season) &&
+                    parent.rulesSnapshot is map &&
+                    parent.playingXI is map &&
+                    parent.toss is map &&
+
+                    parent.version ==
+                        oldParent.version + 1 &&
+
+                    parent.scoringVersion ==
+                        oldParent.get(
+                            "scoringVersion", 0
+                        ) + 1 &&
+
+                    parent.scoringVersion == data.version &&
+                    parent.status == data.status &&
+                    parent.result == data.result &&
+                    parent.updatedBy == request.auth.uid &&
+                    parent.updatedAt == request.time;
+            }
+
+            allow read: if true;
+
+            allow create: if validScorecard() &&
+                request.resource.data.version == 1;
+
+            allow update: if validScorecard() &&
+                request.resource.data.version ==
+                    resource.data.version + 1;
+
+            allow delete: if false;
+        }
+
+        // ==========================================
+        // DENY ALL OTHER COLLECTIONS
+        // ==========================================
+
+        match /{document=**} {
+
+            allow read, write: if false;
+        }
+    }
+}

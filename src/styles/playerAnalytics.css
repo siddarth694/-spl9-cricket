@@ -1,0 +1,30 @@
+.pa-panel{margin:16px 0;padding:16px;min-width:0}.pa-panel summary{cursor:pointer;font-weight:700}.pa-panel p{margin:10px 0;font-size:.875rem}.pa-panel h3,.pa-panel h4{font-weight:700;margin:16px 0 8px}.pa-panel button,.pa-panel select{border:1px solid currentColor;border-radius:6px;padding:8px 12px;background:transparent;color:inherit}.pa-panel button:disabled{opacity:.5}.pa-panel option{background:Canvas;color:CanvasText}.pa-select,.pa-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px}.pa-select label{display:grid;gap:4px;min-width:0}.pa-select select{width:100%}.pa-metrics div{border:1px solid var(--spl-border,#8885);padding:8px;border-radius:6px;overflow-wrap:anywhere}.pa-metrics dt{font-size:.8rem}.pa-metrics dd{font-weight:700;margin:4px 0}.pa-scroll{overflow:auto;max-width:100%}.pa-scroll table{border-collapse:collapse;width:100%;font-size:.85rem}.pa-scroll th,.pa-scroll td{text-align:left;padding:8px;border-bottom:1px solid var(--spl-border,#8885);white-space:nowrap}.pa-trend{margin:12px 0}.pa-bars{display:flex;gap:6px;height:120px;padding:8px 0}.pa-bars>div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;min-width:0}.pa-bars i{display:block;width:65%;background:#b91c1c;border-radius:3px}.pa-bars span,.pa-bars small{font-size:.75rem}
+
+/* Classic analytics: scoped to player/team analytics and career profiles. */
+.pa-classic,.pa-profile .pa-panel{padding:14px;border:1px solid var(--spl-border);border-radius:10px;background:var(--spl-surface);box-shadow:none}
+.pa-classic>summary{font-size:1rem;padding:4px 0;cursor:pointer}
+.pa-classic>button,.pa-profile .lb-toolbar>button{border-color:var(--spl-border);font-weight:600;background:var(--spl-surface-secondary)}
+.pa-classic p,.pa-profile .pa-panel p{color:var(--spl-text-secondary);line-height:1.5}
+.pa-classic h3,.pa-profile .pa-panel h3{font-size:1rem;border-bottom:2px solid #dc2626;padding-bottom:8px;margin-top:20px}
+.pa-classic h4{font-size:.9rem;padding:8px 0;border-bottom:1px solid var(--spl-border)}
+.pa-classic .pa-metrics,.pa-profile .pa-metrics{grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:0;border:1px solid var(--spl-border);border-radius:8px;overflow:hidden;background:var(--spl-surface-secondary)}
+.pa-classic .pa-metrics div,.pa-profile .pa-metrics div{border:0;border-bottom:1px solid var(--spl-border);border-radius:0;padding:12px;text-align:center}
+.pa-classic .pa-metrics dt,.pa-profile .pa-metrics dt{font-size:.75rem;color:var(--spl-text-secondary)}
+.pa-classic .pa-metrics dd,.pa-profile .pa-metrics dd{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.pa-classic .pa-scroll,.pa-profile .pa-scroll{border:1px solid var(--spl-border);border-radius:8px;margin:8px 0 16px}
+.pa-classic .pa-scroll th,.pa-profile .pa-scroll th{background:var(--spl-surface-secondary);color:var(--spl-text-secondary);font-size:.75rem;font-weight:600}
+.pa-classic .pa-scroll td,.pa-profile .pa-scroll td{font-variant-numeric:tabular-nums}
+.pa-classic .pa-scroll tbody tr:last-child td,.pa-profile .pa-scroll tbody tr:last-child td{border-bottom:0}
+.pa-classic .pa-filters{border:1px solid var(--spl-border);border-radius:8px;padding:10px;margin:12px 0}
+.pa-classic .pa-filters summary{font-size:.85rem;color:var(--spl-text-secondary)}
+.pa-classic .pa-select{margin-top:10px;font-size:.85rem}
+.pa-classic .pa-select select{border-color:var(--spl-border);background:var(--spl-surface)}
+.pa-classic .pa-trend{padding:12px 0;border-bottom:1px solid var(--spl-border)}
+.pa-classic .pa-bars{height:140px}
+.pa-classic .pa-bars>div{height:100%}
+.pa-classic .pa-bars i{max-height:75%;max-width:30px}
+.pa-profile .pa-profile-tabs{overflow-x:auto;margin:16px 0 12px;scrollbar-width:thin}
+.pa-profile .pa-profile-tabs button{flex:1 0 auto;white-space:nowrap;padding:12px 10px}
+.pa-profile .pa-panel>small{display:block;margin-top:16px;color:var(--spl-text-secondary);line-height:1.5}
+.pa-classic button:focus-visible,.pa-classic summary:focus-visible,.pa-classic select:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
+@media(max-width:640px){.pa-classic,.pa-profile .pa-panel{padding:10px}.pa-classic .pa-metrics,.pa-profile .pa-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.pa-classic .pa-scroll td,.pa-profile .pa-scroll td{padding:8px 6px}}

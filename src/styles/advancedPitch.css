@@ -1,0 +1,411 @@
+
+
+/* ADVANCED PITCH UI — PHASE 7.10 B.2 */
+
+.v3-app.pitch-advanced {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 680px;
+    margin-inline: auto;
+}
+
+/* ======================================
+   STICKY SCORING CONTROLS
+====================================== */
+
+.pitch-advanced .v3-main-score {
+    position: relative;
+    min-height: min-content;
+}
+
+.pitch-advanced .v3-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 12;
+
+    background: var(--spl-surface);
+    border: 1px solid var(--spl-border);
+    border-radius: 12px;
+
+    padding: 7px;
+    gap: 6px;
+
+    box-shadow: 0 -5px 18px rgba(0,0,0,.09);
+}
+
+.pitch-advanced .v3-extra-grid,
+.pitch-advanced .v3-run-grid,
+.pitch-advanced .v3-action-grid {
+    gap: 5px;
+}
+
+.pitch-advanced .v3-extra-grid button {
+    min-height: 40px;
+}
+
+.pitch-advanced .v3-run-grid button {
+    min-height: 46px;
+}
+
+.pitch-advanced .v3-action-grid button {
+    min-height: 40px;
+}
+
+.pitch-advanced .ps-umpire-button {
+    min-height: 40px;
+}
+
+.pitch-advanced .v3-content {
+    scroll-padding-bottom: 260px;
+}
+
+.pitch-advanced .pitch-workflow-content {
+    scroll-padding-bottom: 24px;
+}
+
+/* ======================================
+   DISTRACTION-FREE FOCUS MODE
+====================================== */
+
+.pitch-focus-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    flex-shrink: 0;
+
+    min-height: 36px;
+    padding: 5px 8px;
+
+    background: var(--spl-primary-soft);
+    color: var(--spl-primary);
+    border: 1px solid var(--spl-border);
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.pitch-focus-button span {
+    font-size: 19px;
+    line-height: 1;
+}
+
+html.pitch-focus-mode,
+html.pitch-focus-mode body {
+    overflow: hidden;
+}
+
+html.pitch-focus-mode #root {
+    padding-bottom: 0 !important;
+}
+
+html.pitch-focus-mode .spl-app > header,
+html.pitch-focus-mode .spl-sidebar,
+html.pitch-focus-mode .spl-footer,
+html.pitch-focus-mode nav[aria-label="Mobile navigation"] {
+    display: none !important;
+}
+
+html.pitch-focus-mode .spl-main {
+    padding: 0 !important;
+}
+
+html.pitch-focus-mode .spl-page {
+    transform: none !important;
+}
+
+html.pitch-focus-mode .pitch-focused {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    max-width: none;
+
+    height: 100dvh;
+    max-height: 100dvh;
+
+    z-index: 100;
+
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pitch-focused .v3-content {
+    width: 100%;
+    max-width: 680px;
+    margin-inline: auto;
+}
+
+.pitch-focused .v3-topbar {
+    padding-top: max(
+        6px,
+        env(safe-area-inset-top, 0px)
+    );
+}
+
+/* ======================================
+   COMPACT UMPIRE PANELS
+====================================== */
+
+.pitch-advanced .aum-screen {
+    gap: 8px;
+}
+
+.pitch-advanced .aum-heading {
+    margin-bottom: 0;
+}
+
+.pitch-advanced .aum-score-card {
+    padding: 9px;
+    border-radius: 10px;
+}
+
+.pitch-advanced .aum-batters {
+    gap: 6px;
+}
+
+.pitch-advanced .aum-section-label {
+    margin: 3px 0;
+    font-size: 11px;
+    letter-spacing: .04em;
+}
+
+.pitch-advanced .aum-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+}
+
+.pitch-advanced .aum-action {
+    padding: 8px;
+    min-height: 54px;
+    border-radius: 9px;
+}
+
+.pitch-advanced .aum-action-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+}
+
+.pitch-advanced .aum-action-info {
+    min-width: 0;
+}
+
+.pitch-advanced .aum-action-info strong {
+    font-size: 13px;
+}
+
+.pitch-advanced .aum-action-info small {
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.pitch-advanced .aum-notice {
+    padding: 8px;
+    font-size: 11px;
+    border-radius: 8px;
+}
+
+.pitch-advanced .aum-back {
+    min-height: 42px;
+}
+
+@media (min-width: 600px) {
+    .pitch-advanced .aum-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ======================================
+   WORKFLOW PANEL TRANSITIONS
+====================================== */
+
+@keyframes pitch-panel-enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pitch-advanced .pitch-workflow-content .v3-step,
+.pitch-advanced .aum-screen,
+.pitch-advanced .ud-screen,
+.pitch-advanced .pr-screen,
+.pitch-advanced .hc-screen,
+.pitch-advanced .so-setup {
+    animation: pitch-panel-enter .18s ease-out;
+}
+
+/* ======================================
+   BOUNDARY AND WICKET CELEBRATIONS
+====================================== */
+
+.pitch-celebration {
+    position: absolute;
+    inset: 0;
+    z-index: 90;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    pointer-events: none;
+
+    background: rgba(8, 48, 31, .76);
+
+    animation: pitch-celebration-fade .95s both;
+}
+
+.pitch-celebration.six {
+    background: rgba(8, 65, 39, .83);
+}
+
+.pitch-celebration.wicket {
+    background: rgba(100, 12, 28, .82);
+}
+
+.pitch-celebration-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    padding: 20px;
+
+    color: #ffffff;
+    text-align: center;
+
+    animation: pitch-celebration-pop .45s ease-out;
+}
+
+.pitch-celebration-inner small {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    color: #ffffff;
+}
+
+.pitch-celebration-inner strong {
+    font-size: clamp(56px, 15vw, 110px);
+    line-height: 1.15;
+    font-weight: 950;
+    letter-spacing: -.04em;
+
+    color: #ffffff;
+    text-shadow: 0 4px 24px rgba(0,0,0,.25);
+}
+
+.pitch-celebration.six strong {
+    color: #f5d77a;
+}
+
+.pitch-celebration-inner span {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+@keyframes pitch-celebration-fade {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes pitch-celebration-pop {
+    0% {
+        opacity: 0;
+        transform: scale(.65);
+    }
+
+    65% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ======================================
+   MOBILE OPTIMIZATION
+====================================== */
+
+@media (max-width: 480px) {
+    .pitch-advanced .v3-topbar {
+        gap: 4px;
+        padding-inline: 6px;
+    }
+
+    .pitch-advanced .v3-brand {
+        min-width: 0;
+    }
+
+    .pitch-advanced .v3-brand strong {
+        font-size: 11px;
+    }
+
+    .pitch-advanced .v3-brand small {
+        font-size: 9px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .pitch-advanced .v3-controls {
+        padding: 5px;
+        gap: 5px;
+    }
+
+    .pitch-focus-button {
+        padding-inline: 5px;
+    }
+}
+
+@media (max-height: 600px) {
+    .pitch-advanced .v3-controls {
+        position: static;
+    }
+}
+
+/* ======================================
+   ACCESSIBILITY
+====================================== */
+
+html[data-animations="disabled"] .pitch-celebration {
+    display: none;
+}
+
+html[data-animations="disabled"] .pitch-advanced *,
+html[data-animations="disabled"] .pitch-advanced *::before,
+html[data-animations="disabled"] .pitch-advanced *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pitch-celebration {
+        display: none;
+    }
+
+    .pitch-advanced *,
+    .pitch-advanced *::before,
+    .pitch-advanced *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

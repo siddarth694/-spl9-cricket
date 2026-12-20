@@ -1,0 +1,84 @@
+
+import { collection, getDocsFromServer } from "firebase/firestore";
+import { db, USING_EMULATORS } from "./firebaseBase.js";
+import { configureSeasons } from "./utils/season.js";
+
+const CACHE_KEY =
+    `SPL_VERIFIED_SEASONS_V1_${db.app.options.projectId}`;
+
+async function start() {
+
+    let records;
+    let serverVerified = false;
+
+    try {
+
+        const snapshot = await getDocsFromServer(
+            collection(db, "seasons")
+        );
+
+        records = snapshot.docs.map(d => ({
+            ...d.data(),
+            id: d.id
+        }));
+
+        serverVerified = true;
+
+    } catch (error) {
+
+        // Offline recovery is restricted to emulator testing.
+        if (
+            !USING_EMULATORS ||
+            !["unavailable", "deadline-exceeded"].includes(error.code)
+        ) {
+            throw error;
+        }
+
+        const cached = localStorage.getItem(CACHE_KEY);
+
+        if (!cached) {
+            throw new Error(
+                "No verified season registry available. Connect once before offline scoring."
+            );
+        }
+
+        records = JSON.parse(cached);
+
+        if (!Array.isArray(records)) {
+            throw new Error("Invalid cached season registry.");
+        }
+    }
+
+    // Preserve all existing season lifecycle validation.
+    configureSeasons(records);
+
+    if (serverVerified && USING_EMULATORS) {
+
+        try {
+
+            localStorage.setItem(
+                CACHE_KEY,
+                JSON.stringify(records)
+            );
+
+        } catch (error) {
+
+            console.warn(
+                "Unable to cache season registry:",
+                error
+            );
+        }
+    }
+
+    await import("./main.jsx");
+}
+
+start().catch(error => {
+
+    const root = document.getElementById("root");
+
+    root.textContent =
+        "Unable to verify season registry. " +
+        "Check your connection and reload. " +
+        error.message;
+});

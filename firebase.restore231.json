@@ -1,0 +1,1 @@
+{"firestore":{"rules":"firebase-security-tests/firestore.rules"},"emulators":{"singleProjectMode":true,"firestore":{"host":"127.0.0.1","port":8381},"ui":{"enabled":false},"hub":{"port":4581},"logging":{"port":4582}}}

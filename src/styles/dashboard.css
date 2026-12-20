@@ -1,0 +1,556 @@
+
+/* ==========================================
+   DASHBOARD THEME
+========================================== */
+
+.spl-dashboard {
+    --dash-purple: #7e22ce;
+    --dash-blue: #2563eb;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    color: var(--spl-text);
+}
+
+[data-theme="dark"] .spl-dashboard {
+    --dash-purple: #c084fc;
+    --dash-blue: #60a5fa;
+}
+
+/* ==========================================
+   HERO BANNER
+========================================== */
+
+.dash-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: clamp(20px, 4vw, 42px);
+    background: linear-gradient(
+        120deg,
+        #071d24,
+        #123d36,
+        #14532d
+    );
+    color: white;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+}
+
+.dash-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.dash-eyebrow {
+    color: #86efac;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.dash-hero h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    margin-top: 14px;
+}
+
+.dash-hero-description {
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+.dash-field {
+    position: absolute;
+    width: 370px;
+    height: 370px;
+    right: -65px;
+    bottom: -105px;
+    border: 2px solid #86efac;
+    border-radius: 50%;
+    opacity: 0.15;
+    transform: rotate(-25deg);
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0 28px,
+        rgba(134, 239, 172, 0.35) 28px 56px
+    );
+    z-index: 0;
+}
+
+.dash-pitch {
+    position: absolute;
+    width: 64px;
+    height: 160px;
+    background: #d6b98c;
+    border: 2px solid white;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.dash-pitch::before,
+.dash-pitch::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: white;
+}
+
+.dash-pitch::before {
+    top: 18px;
+}
+
+.dash-pitch::after {
+    bottom: 18px;
+}
+
+.dash-hero-trophy {
+    position: absolute;
+    right: 40px;
+    top: 35px;
+    color: #facc15;
+    opacity: 0.18;
+    pointer-events: none;
+}
+
+.dash-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.dash-hero-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    min-height: 44px;
+    border-radius: 12px;
+    background: #facc15;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 800;
+    transition: background var(--spl-transition);
+}
+
+.dash-hero-button:hover {
+    background: #fde047;
+}
+
+.dash-hero-button.secondary {
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.dash-hero-button.secondary:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* ==========================================
+   STATUS AND ALERTS
+========================================== */
+
+.dash-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--spl-border);
+    background: var(--spl-surface);
+    border-radius: 14px;
+    font-size: 13px;
+}
+
+.dash-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border: 1px solid currentColor;
+    border-radius: 14px;
+    padding: 16px;
+    background: var(--spl-surface);
+    overflow-wrap: anywhere;
+}
+
+.dash-alert p {
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.dash-empty {
+    padding: 48px 20px;
+    text-align: center;
+    background: var(--spl-surface);
+    border: 1px solid var(--spl-border);
+    border-radius: 20px;
+}
+
+/* ==========================================
+   SECTIONS AND CARDS
+========================================== */
+
+.dash-section {
+    min-width: 0;
+}
+
+.dash-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.dash-section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.dash-section-title svg {
+    color: var(--spl-primary);
+    flex-shrink: 0;
+}
+
+.dash-section-description {
+    color: var(--spl-text-muted);
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.dash-panel,
+.dash-stat {
+    min-width: 0;
+    border: 1px solid var(--spl-border);
+    background: var(--spl-surface);
+    border-radius: 18px;
+    box-shadow: var(--spl-shadow);
+}
+
+.dash-panel {
+    padding: 20px;
+}
+
+.dash-stat {
+    padding: 16px;
+    transition:
+        border-color var(--spl-transition),
+        transform var(--spl-transition);
+}
+
+.dash-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--spl-surface-secondary);
+    margin-bottom: 12px;
+}
+
+.dash-stat-value {
+    font-size: clamp(23px, 3vw, 34px);
+    font-weight: 900;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.dash-stat-label {
+    color: var(--spl-text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+/* ==========================================
+   RESPONSIVE GRIDS
+========================================== */
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 160px), 1fr)
+    );
+    gap: 14px;
+}
+
+.dash-grid-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dash-team-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 280px), 1fr)
+    );
+    gap: 16px;
+}
+
+.dash-category-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 200px), 1fr)
+    );
+    gap: 14px;
+}
+
+/* ==========================================
+   PROGRESS INDICATORS
+========================================== */
+
+.dash-progress {
+    display: flex;
+    width: 100%;
+    height: 9px;
+    background: var(--spl-surface-hover);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.dash-progress-segment {
+    height: 100%;
+    flex-shrink: 0;
+    transition: width 600ms ease;
+}
+
+.dash-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+.dash-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dash-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dash-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    padding: 9px 0;
+}
+
+.dash-detail-row > span:first-child {
+    color: var(--spl-text-muted);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dash-detail-row > strong {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-retention-slots {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.dash-retention-slot {
+    flex: 1;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--spl-surface-hover);
+}
+
+.dash-retention-slot.filled {
+    background: #a855f7;
+}
+
+/* ==========================================
+   HIGHEST BID SPOTLIGHT
+========================================== */
+
+.dash-spotlight {
+    border: 1px solid var(--spl-border);
+    border-radius: 20px;
+    padding: 24px;
+    background: linear-gradient(
+        135deg,
+        var(--spl-primary-soft),
+        var(--spl-surface)
+    );
+}
+
+.dash-spotlight-value {
+    color: var(--spl-primary);
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+/* ==========================================
+   RECENT TRANSACTIONS
+========================================== */
+
+.dash-transaction {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--spl-border);
+}
+
+.dash-transaction:last-child {
+    border-bottom: 0;
+}
+
+.dash-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--spl-surface-secondary);
+    font-size: 20px;
+}
+
+.dash-transaction-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dash-transaction-points {
+    text-align: right;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   MOBILE FIRST ADJUSTMENTS
+========================================== */
+
+@media (max-width: 767px) {
+    .spl-dashboard {
+        gap: 20px;
+    }
+
+    .dash-grid-two {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dash-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .dash-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .dash-hero {
+        min-height: 250px;
+        border-radius: 18px;
+        padding: 22px 18px;
+    }
+
+    .dash-hero-trophy {
+        right: 12px;
+        top: 20px;
+        width: 75px;
+        height: 75px;
+    }
+
+    .dash-field {
+        right: -150px;
+        opacity: 0.1;
+    }
+
+    .dash-panel,
+    .dash-stat {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .dash-section-title {
+        font-size: 17px;
+    }
+
+    .dash-spotlight {
+        padding: 18px;
+    }
+
+    .dash-transaction {
+        gap: 8px;
+    }
+
+    .dash-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dash-stat:hover {
+        transform: translateY(-3px);
+        border-color: var(--spl-primary);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash-stat,
+    .dash-progress-segment {
+        transition: none;
+    }
+
+    .dash-stat:hover {
+        transform: none;
+    }
+}
+
+[data-animations="disabled"] .dash-stat,
+[data-animations="disabled"] .dash-progress-segment {
+    transition: none;
+}
+
+[data-animations="disabled"] .dash-stat:hover {
+    transform: none;
+}

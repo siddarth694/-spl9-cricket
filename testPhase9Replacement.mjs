@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {replacementId,assertReplacementEligible} from './src/utils/replacementMatch.js';
+const m={version:3,status:'noResult',result:{administrativeOutcome:'abandoned'}};
+assert.equal(replacementId('abc'),'replacement_abc');
+assert.throws(()=>replacementId('a/b'));
+assert.throws(()=>replacementId(''));
+assert.doesNotThrow(()=>assertReplacementEligible(m,3));
+assert.throws(()=>assertReplacementEligible(m,2));
+assert.throws(()=>assertReplacementEligible({...m,status:'live'},3));
+assert.throws(()=>assertReplacementEligible({...m,result:{administrativeOutcome:'no-result'}},3));
+console.log('7 replacement assertions passed');

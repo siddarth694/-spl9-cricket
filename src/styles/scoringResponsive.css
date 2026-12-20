@@ -1,0 +1,640 @@
+
+/* ==========================================
+   SPL SCORING RESPONSIVE SYSTEM
+   D3.3.1 - MOBILE SCROLLING FIX
+========================================== */
+
+/* Fullscreen application shell */
+
+.v3-app {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Keep header and external actions visible */
+
+.v3-app .v3-topbar,
+.v3-app .v3-error,
+.v3-app .v3-pending-undo {
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   PRIMARY SCROLL CONTAINER
+========================================== */
+
+.v3-app .v3-content {
+    flex: 1 1 0%;
+    min-height: 0;
+    min-width: 0;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: thin;
+    scroll-padding-top: 12px;
+    scroll-padding-bottom: 24px;
+
+    padding-bottom: 20px;
+}
+
+/* Allow content to grow beyond the viewport */
+
+.v3-app .v3-content > * {
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+/* ==========================================
+   MAIN SCORING SCREEN
+========================================== */
+
+.v3-app .v3-main-score {
+    flex: 1 0 auto;
+    min-height: min-content;
+    overflow: visible;
+}
+
+.v3-app .v3-main-score > * {
+    flex-shrink: 0;
+}
+
+.v3-app .v3-controls {
+    flex-shrink: 0;
+}
+
+.v3-app .v3-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   SCORING WORKFLOW SCREENS
+========================================== */
+
+.v3-app .v3-step,
+.v3-app .ud-screen,
+.v3-app .ud-advanced,
+.v3-app .aum-screen,
+.v3-app .pr-screen {
+    flex: 1 0 auto;
+    min-height: min-content;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+}
+
+.v3-app .v3-step > *,
+.v3-app .ud-screen > *,
+.v3-app .aum-screen > *,
+.v3-app .pr-screen > * {
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   PLAYER LISTS AND SCORECARDS
+========================================== */
+
+.v3-app .v3-player-list {
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+}
+
+.v3-app .v3-scorecard-list {
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* ==========================================
+   CRICKET GROUND
+========================================== */
+
+.v3-app .sc-ground-screen {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: min-content;
+    max-height: none;
+    overflow: visible;
+}
+
+.v3-app .sc-ground-screen > * {
+    flex-shrink: 0;
+}
+
+.v3-app .sc-cricket-ground {
+    width: 100%;
+    height: auto;
+    max-width: 430px;
+    max-height: none;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+}
+
+/* ==========================================
+   FORMS AND LONG TEXT
+========================================== */
+
+.v3-app input,
+.v3-app textarea,
+.v3-app select {
+    min-width: 0;
+    max-width: 100%;
+    scroll-margin-block: 20px;
+}
+
+.v3-app textarea {
+    resize: vertical;
+}
+
+.v3-app .v3-player-info,
+.v3-app .ud-player-info,
+.v3-app .aum-action-info,
+.v3-app .pr-action-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Keep confirmation actions accessible */
+
+.v3-app .ud-actions,
+.v3-app .pr-actions,
+.v3-app .ud-result,
+.v3-app .ci-toolbar {
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+========================================== */
+
+@media (max-width: 480px) {
+
+    .v3-app .v3-content {
+        padding-bottom: 20px;
+    }
+
+    .v3-app .v3-brand {
+        min-width: 0;
+    }
+
+    .v3-app .v3-brand strong,
+    .v3-app .v3-brand small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Avoid automatic input zoom on iOS */
+
+    .v3-app input,
+    .v3-app textarea,
+    .v3-app select {
+        font-size: 16px;
+    }
+
+    .v3-app .v3-player {
+        min-height: 54px;
+    }
+
+    .v3-app .v3-choices button {
+        min-height: 44px;
+    }
+}
+
+/* ==========================================
+   VERY SMALL MOBILE DEVICES
+========================================== */
+
+@media (max-width: 350px) {
+
+    .v3-app .v3-topbar {
+        gap: 5px;
+        padding-inline: 6px;
+    }
+
+    .v3-app .v3-icon-button {
+        width: 32px;
+        height: 32px;
+    }
+
+    .v3-app .ud-advanced,
+    .v3-app .aum-screen {
+        padding-inline: 8px;
+    }
+
+    .v3-app .v3-tabs button {
+        font-size: 10px;
+    }
+}
+
+/* ==========================================
+   LANDSCAPE AND SHORT VIEWPORTS
+========================================== */
+
+@media (max-height: 500px) {
+
+    .v3-app .v3-content {
+        padding-bottom: 16px;
+    }
+
+    .v3-app .v3-main-score {
+        gap: 8px;
+    }
+
+    .v3-app .sc-cricket-ground {
+        max-width: 320px;
+    }
+
+    .v3-app .v3-result {
+        justify-content: flex-start;
+    }
+}
+
+/* ==========================================
+   SCROLLBAR
+========================================== */
+
+.v3-app .v3-content::-webkit-scrollbar {
+    width: 4px;
+}
+
+.v3-app .v3-content::-webkit-scrollbar-thumb {
+    background: var(--v3-border, #334155);
+    border-radius: 10px;
+}
+
+/* ==========================================
+   D3.4.1 - BUTTON VISIBILITY FIX
+========================================== */
+
+/* Primary confirmation buttons */
+
+.v3-app .ud-screen button.ud-apply {
+    background: #0f766e !important;
+    color: #ffffff !important;
+    border: 1px solid #14b8a6 !important;
+    opacity: 1 !important;
+    min-height: 48px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Final apply button */
+
+.v3-app .ud-actions button.ud-apply {
+    background: #15803d !important;
+    border-color: #22c55e !important;
+    color: #ffffff !important;
+}
+
+/* Disabled confirmation buttons */
+
+.v3-app .ud-screen button.ud-apply:disabled {
+    background: #1e293b !important;
+    color: #94a3b8 !important;
+    border: 1px solid #475569 !important;
+    opacity: 1 !important;
+    cursor: not-allowed;
+}
+
+/* Umpire approval - unselected */
+
+.v3-app .ud-screen button.ud-approval {
+    background: #142338 !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #64748b !important;
+    opacity: 1 !important;
+    min-height: 52px;
+}
+
+/* Umpire approval - selected */
+
+.v3-app .ud-screen button.ud-approval.selected {
+    background: #123b38 !important;
+    color: #5eead4 !important;
+    border: 2px solid #2dd4bf !important;
+}
+
+/* Cancel and back buttons */
+
+.v3-app .ud-screen button.ud-back {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid #64748b !important;
+    opacity: 1 !important;
+    min-height: 48px;
+}
+
+/* Ensure nested labels and icons remain visible */
+
+.v3-app .ud-screen button.ud-apply span,
+.v3-app .ud-screen button.ud-approval span,
+.v3-app .ud-screen button.ud-back span {
+    color: inherit !important;
+}
+
+.v3-app .ud-screen button.ud-apply svg,
+.v3-app .ud-screen button.ud-approval svg,
+.v3-app .ud-screen button.ud-back svg {
+    color: inherit !important;
+    stroke: currentColor;
+    flex-shrink: 0;
+}
+
+/* Selected choices */
+
+.v3-app .ud-screen .ud-players button.selected,
+.v3-app .ud-screen .ud-reasons button.selected,
+.v3-app .ud-screen .ud-runs button.selected {
+    background: #123b38 !important;
+    color: #5eead4 !important;
+    border-color: #2dd4bf !important;
+}
+
+.v3-app .ud-screen button.selected strong {
+    color: inherit !important;
+}
+
+.v3-app .ud-screen button.selected small {
+    color: #cbd5e1 !important;
+}
+
+/* Keyboard accessibility */
+
+.v3-app .ud-screen button:focus-visible {
+    outline: 2px solid #5eead4;
+    outline-offset: 3px;
+}
+
+/* Prevent button text clipping */
+
+.v3-app .ud-screen button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+.v3-app .ud-actions > button {
+    min-width: 0;
+    padding: 12px 8px;
+}
+
+/* ==========================================
+   D3.5 - UNIFIED UMPIRE DECISION PREVIEW
+========================================== */
+
+.v3-app .udp-review {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    flex-shrink: 0;
+    overflow: visible;
+    padding: 14px;
+    background: #0b1728;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    color: #f8fafc;
+}
+
+.udp-review > * {
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+.udp-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 8px;
+}
+
+.udp-heading > svg {
+    color: #2dd4bf;
+    flex-shrink: 0;
+}
+
+.udp-heading h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #f8fafc;
+}
+
+.udp-heading p {
+    margin: 4px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.udp-review h4 {
+    margin: 4px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.udp-score {
+    padding: 14px 8px;
+    background: #142338;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+.udp-score > div {
+    min-width: 0;
+    flex: 1;
+}
+
+.udp-score strong {
+    font-size: clamp(22px, 6vw, 32px);
+}
+
+.udp-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px;
+    background: #142338;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+.udp-impact-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr)
+                           minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+}
+
+.udp-impact-row + .udp-impact-row {
+    border-top: 1px solid #334155;
+}
+
+.udp-impact-row > span {
+    font-size: 12px;
+    color: #cbd5e1;
+    overflow-wrap: anywhere;
+}
+
+.udp-impact-value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    text-align: right;
+    min-width: 0;
+}
+
+.udp-impact-value strong {
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.udp-impact-value small {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.udp-changed {
+    color: #5eead4;
+    font-weight: 600;
+}
+
+.udp-unchanged {
+    color: #94a3b8;
+}
+
+.udp-player-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #334155;
+}
+
+.udp-player-heading strong {
+    color: #f8fafc;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.udp-player-heading small {
+    color: #5eead4;
+    font-size: 11px;
+    background: #123b38;
+    border-radius: 6px;
+    padding: 5px 8px;
+}
+
+.udp-empty,
+.udp-description {
+    color: #cbd5e1;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.udp-warning {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #d97706;
+    border-radius: 12px;
+    background: #422b12;
+    color: #fde68a;
+}
+
+.udp-warning svg {
+    flex-shrink: 0;
+}
+
+.udp-warning p {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.udp-reason {
+    gap: 8px;
+}
+
+.udp-reason small {
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.udp-reason p {
+    margin: 0 0 6px;
+    color: #e2e8f0;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.v3-app .udp-review .udp-confirm {
+    width: 100%;
+    min-height: 56px;
+}
+
+.v3-app .udp-review .udp-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr)
+                           minmax(0, 1.4fr);
+    gap: 10px;
+    position: static;
+}
+
+.v3-app .udp-review .udp-actions button {
+    min-height: 50px;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.v3-app .udp-review button:disabled {
+    opacity: 1 !important;
+    background: #1e293b !important;
+    color: #94a3b8 !important;
+    border-color: #475569 !important;
+}
+
+@media (max-width: 380px) {
+
+    .v3-app .udp-review {
+        padding: 10px;
+    }
+
+    .udp-panel {
+        padding: 10px;
+    }
+
+    .v3-app .udp-review .udp-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .udp-impact-row {
+        gap: 6px;
+    }
+}

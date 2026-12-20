@@ -1,0 +1,352 @@
+
+.aum-screen {
+    width: 100%;
+    min-width: 0;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #f8fafc;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.aum-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.aum-heading-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: rgba(45, 212, 191, .12);
+    color: #2dd4bf;
+    border: 1px solid rgba(45, 212, 191, .2);
+}
+
+.aum-heading h2 {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.aum-heading p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.aum-score-card {
+    padding: 15px;
+    border: 1px solid #2a3c50;
+    border-radius: 18px;
+    background: linear-gradient(
+        135deg,
+        #162b40,
+        #111c2e
+    );
+}
+
+.aum-score-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+    font-weight: 700;
+}
+
+.aum-score-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 0;
+}
+
+.aum-score-main > strong {
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.aum-score-main > div {
+    text-align: right;
+}
+
+.aum-score-main > div strong {
+    display: block;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.aum-score-main small,
+.aum-batters small,
+.aum-over > small {
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+.aum-target,
+.aum-freehit {
+    padding: 8px;
+    border-radius: 8px;
+    margin: 8px 0;
+    font-size: 12px;
+    background: rgba(45, 212, 191, .08);
+    color: #5eead4;
+}
+
+.aum-freehit {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, .1);
+    font-weight: 800;
+}
+
+.aum-batters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid #2a3c50;
+    border-bottom: 1px solid #2a3c50;
+}
+
+.aum-batters > div {
+    min-width: 0;
+}
+
+.aum-batters strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.aum-batters > div:first-child strong {
+    color: #5eead4;
+}
+
+.aum-over {
+    padding-top: 10px;
+}
+
+.aum-balls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+}
+
+.aum-balls > span {
+    min-width: 31px;
+    height: 31px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #26374a;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.aum-balls > span[data-kind="boundary"] {
+    color: #99f6e4;
+    background: #115e59;
+}
+
+.aum-balls > span[data-kind="wicket"] {
+    color: #fecaca;
+    background: #7f1d1d;
+}
+
+.aum-section-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    color: #94a3b8;
+    padding: 3px 1px;
+}
+
+.aum-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.aum-action {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #26374a;
+    border-radius: 14px;
+    background: #142338;
+    color: #f8fafc;
+    transition:
+        background .18s ease,
+        border-color .18s ease,
+        transform .18s ease;
+}
+
+.aum-action:not(:disabled):hover {
+    background: #1b3045;
+    border-color: #2dd4bf;
+}
+
+.aum-action:not(:disabled):active {
+    transform: scale(.985);
+}
+
+.aum-action:disabled {
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+.aum-action-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: #5eead4;
+    background: rgba(45, 212, 191, .12);
+}
+
+.aum-action[data-tone="amber"] .aum-action-icon {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, .12);
+}
+
+.aum-action[data-tone="red"] .aum-action-icon {
+    color: #f87171;
+    background: rgba(248, 113, 113, .12);
+}
+
+.aum-action[data-tone="blue"] .aum-action-icon {
+    color: #60a5fa;
+    background: rgba(96, 165, 250, .12);
+}
+
+.aum-action[data-tone="purple"] .aum-action-icon {
+    color: #c084fc;
+    background: rgba(192, 132, 252, .12);
+}
+
+.aum-action-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.aum-action-info > strong {
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.aum-action-info > small {
+    font-size: 11px;
+    color: #a7b6ca;
+    line-height: 1.4;
+}
+
+.aum-unavailable {
+    color: #fbbf24;
+    font-size: 10px;
+}
+
+.aum-chevron {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.aum-notice {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px;
+    border: 1px solid rgba(45, 212, 191, .15);
+    background: rgba(45, 212, 191, .05);
+    border-radius: 11px;
+    color: #99f6e4;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.aum-notice svg {
+    flex-shrink: 0;
+}
+
+.aum-back {
+    min-height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    background: #172438;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.aum-action:focus-visible,
+.aum-back:focus-visible {
+    outline: 2px solid #2dd4bf;
+    outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+    .aum-screen {
+        padding: 10px;
+        gap: 9px;
+    }
+
+    .aum-action {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .aum-action-icon {
+        width: 37px;
+        height: 37px;
+    }
+
+    .aum-heading h2 {
+        font-size: 18px;
+    }
+
+    .aum-score-main > strong {
+        font-size: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aum-action {
+        transition: none;
+    }
+}
+
+:root[data-animations="disabled"] .aum-action {
+    transition: none;
+}

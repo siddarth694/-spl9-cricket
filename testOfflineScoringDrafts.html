@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>SPL Phase 8.1 Tests</title>
+</head>
+
+<body>
+
+<main style="
+    max-width:780px;
+    margin:2rem auto;
+    padding:1rem;
+    font-family:system-ui;
+">
+
+    <h1>Phase 8.1 — Offline Scoring Draft Tests</h1>
+
+    <p>
+        Uses an isolated browser test database.
+        No Firebase requests or production data.
+    </p>
+
+    <strong id="status" role="status">
+        Running...
+    </strong>
+
+    <ol id="results"></ol>
+
+</main>
+
+<script type="module">
+
+import {
+    createOfflineDraftStore,
+    draftToken,
+    OfflineDraftConflict,
+    MAX_DRAFT_BYTES
+} from "./src/utils/offlineScoringDrafts.js";
+
+const results = document.getElementById("results");
+const status = document.getElementById("status");
+
+let count = 0;
+
+function assert(value, message = "Assertion failed") {
+
+    if (!value) {
+        throw new Error(message);
+    }
+}
+
+async function test(name, action) {
+
+    await action();
+
+    count++;
+
+    const item = document.createElement("li");
+
+    item.textContent = "PASS — " + name;
+
+    item.style.color = "green";
+    item.style.marginBottom = "10px";
+
+    results.append(item);
+}
+
+async function rejects(action, type) {
+
+    let rejected = false;
+
+    try {
+
+        await action();
+
+    } catch (err) {
+
+        rejected = true;
+
+        if (type) {
+            assert(err instanceof type, String(err));
+        }
+    }
+
+    assert(rejected, "Expected operation to fail");
+}
+
+// ISOLATED TEST DATABASE
+
+const store = createOfflineDraftStore({
+    dbName: "SPL_PHASE8_1_TEST_ONLY"
+});
+
+const freshStore = createOfflineDraftStore({
+    dbName: "SPL_PHASE8_1_TEST_ONLY"
+});
+
+const scope = {
+
+    projectId: "local-test",
+
+    season: 10,
+
+    matchId: "match-" + crypto.randomUUID(),
+
+    adminUid: "demo-admin"
+};
+
+const other = {
+    ...scope,
+    season: 11
+};
+
+// SAMPLE SCORING PAYLOAD
+
+const payload = (runs = 0) => ({
+
+    regularSession: {
+
+        state: {
+
+            matchId: scope.matchId,
+
+            innings: [{ runs }]
+        },
+
+        events: [{
+            id: "evt1",
+            type: "delivery",
+            runs
+        }]
+    },
+
+    superOverSession: null,
+
+    superOverRounds: [],
+
+    tieDecision: null,
+
+    correctionAudit: [],
+
+    finalization: null
+});
+
+const args = (token, runs = 0) => ({
+
+    expectedToken: token,
+
+    baseCloudVersion: 3,
+
+    baseMatchVersion: 5,
+
+    payload: payload(runs)
+});
+
+let record;
+
+try {
+
+    // TEST 1
+
+    await test(
+        "Empty match has no draft",
+        async () => {
+
+            assert(await store.load(scope) === null);
+        }
+    );
+
+    // TEST 2
+
+    await test(
+        "Initial draft committed with exact base versions",
+        async () => {
+
+            record = await store.save(
+                scope,
+                args(null, 4)
+            );
+
+            assert(
+                record.revision === 1 &&
+                record.baseCloudVersion === 3 &&
+                record.baseMatchVersion === 5
+            );
+        }
+    );
+
+    // TEST 3
+
+    await test(
+        "New storage connection restores exact event history",
+        async () => {
+
+            const restored = await freshStore.load(scope);
+
+            assert(
+                JSON.stringify(restored) ===
+                JSON.stringify(record)
+            );
+        }
+    );
+
+    // TEST 4
+
+    await test(
+        "Season, match, admin and Firebase project isolation",
+        async () => {
+
+            const scopes = [
+
+                other,
+
+                {
+                    ...scope,
+                    matchId: scope.matchId + "-other"
+                },
+
+                {
+                    ...scope,
+                    adminUid: "another"
+                },
+
+                {
+                    ...scope,
+                    projectId: "another"
+                }
+            ];
+
+            for (const s of scopes) {
+
+                assert(
+                    await store.load(s) === null
+                );
+            }
+        }
+    );
+
+    // TEST 5
+
+    await test(
+        "Duplicate draft creation rejected",
+        async () => {
+
+            await rejects(
+
+                () => store.save(scope, args(null, 6)),
+
+                OfflineDraftConflict
+            );
+        }
+    );
+
+    // TEST 6
+
+    await test(
+        "Simultaneous draft edits are protected",
+        async () => {
+
+            const token = draftToken(record);
+
+            const outcomes = await Promise.allSettled([
+
+                store.save(
+                    scope,
+                    args(token, 8)
+                ),
+
+                freshStore.save(
+                    scope,
+                    args(token, 10)
+                )
+            ]);
+
+            assert(
+                outcomes.filter(
+                    item => item.status === "fulfilled"
+                ).length === 1
+            );
+
+            assert(
+
+                outcomes.some(
+
+                    item =>
+                        item.status === "rejected" &&
+                        item.reason instanceof OfflineDraftConflict
+                )
+            );
+
+            record = await store.load(scope);
+
+            assert(record.revision === 2);
+        }
+    );
+
+    // TEST 7
+
+    await test(
+        "Wrong cloud base version cannot overwrite draft",
+        async () => {
+
+            await rejects(
+
+                () => store.save(scope, {
+
+                    ...args(draftToken(record)),
+
+                    baseCloudVersion: 4
+                }),
+
+                OfflineDraftConflict
+            );
+
+            assert(
+                (await store.load(scope)).revision === 2
+            );
+        }
+    );
+
+    // TEST 8
+
+    await test(
+        "Wrong match payload rejected",
+        async () => {
+
+            const wrong = payload();
+
+            wrong.regularSession.state.matchId =
+                "different";
+
+            await rejects(
+
+                () => store.save(scope, {
+
+                    ...args(draftToken(record)),
+
+                    payload: wrong
+                })
+            );
+        }
+    );
+
+    // TEST 9
+
+    await test(
+        "Invalid Super Over parent rejected",
+        async () => {
+
+            const bad = payload();
+
+            bad.superOverSession = {
+
+                parentMatchId: "different",
+
+                state: {
+                    innings: []
+                },
+
+                events: []
+            };
+
+            await rejects(
+
+                () => store.save(scope, {
+
+                    ...args(draftToken(record)),
+
+                    payload: bad
+                })
+            );
+        }
+    );
+
+    // TEST 10
+
+    await test(
+        "Regular scoring, Super Overs and corrections persist together",
+        async () => {
+
+            const full = payload(20);
+
+            full.superOverSession = {
+
+                parentMatchId: scope.matchId,
+
+                state: {
+
+                    matchId: "super",
+
+                    innings: [{ runs: 5 }]
+                },
+
+                events: [{ id: "super1" }]
+            };
+
+            full.superOverRounds = [{
+
+                round: 1,
+
+                session: full.superOverSession
+            }];
+
+            full.correctionAudit = [{
+
+                reason: "corrected demo ball"
+            }];
+
+            record = await store.save(scope, {
+
+                ...args(draftToken(record)),
+
+                payload: full
+            });
+
+            const restored = await freshStore.load(scope);
+
+            assert(
+
+                JSON.stringify(restored.payload) ===
+
+                JSON.stringify(full)
+            );
+        }
+    );
+
+    // TEST 11
+
+    await test(
+        "Oversized draft cannot overwrite existing data",
+        async () => {
+
+            const large = payload();
+
+            large.extra = "x".repeat(
+                MAX_DRAFT_BYTES + 1
+            );
+
+            await rejects(
+
+                () => store.save(scope, {
+
+                    ...args(draftToken(record)),
+
+                    payload: large
+                })
+            );
+
+            assert(
+
+                JSON.stringify(await store.load(scope)) ===
+
+                JSON.stringify(record)
+            );
+        }
+    );
+
+    // TEST 12
+
+    await test(
+        "Stale revision cannot delete newer draft",
+        async () => {
+
+            await rejects(
+
+                () => store.remove(scope, {
+
+                    ...draftToken(record),
+
+                    revision: record.revision - 1
+                }),
+
+                OfflineDraftConflict
+            );
+
+            assert(
+
+                (await store.load(scope)).revision ===
+
+                record.revision
+            );
+        }
+    );
+
+    // TEST 13
+
+    await test(
+        "Exact draft token permits removal",
+        async () => {
+
+            await store.remove(
+                scope,
+                draftToken(record)
+            );
+
+            assert(
+                await store.load(scope) === null
+            );
+        }
+    );
+
+    // TEST 14
+
+    await test(
+        "Old token cannot delete a recreated draft",
+        async () => {
+
+            const oldToken = draftToken(record);
+
+            record = await store.save(
+                scope,
+                args(null, 12)
+            );
+
+            await rejects(
+
+                () => store.remove(scope, {
+
+                    draftId: oldToken.draftId,
+
+                    revision: 1
+                }),
+
+                OfflineDraftConflict
+            );
+
+            assert(
+
+                (await store.load(scope)).draftId ===
+
+                record.draftId
+            );
+        }
+    );
+
+    // TEST 15
+
+    await test(
+        "Unavailable storage produces an explicit error",
+        async () => {
+
+            await rejects(
+
+                () => createOfflineDraftStore({
+
+                    indexedDB: null
+
+                }).load(scope)
+            );
+        }
+    );
+
+    status.textContent = `${count}/15 tests passed`;
+
+    status.style.color = "green";
+
+    status.dataset.result = "pass";
+
+} catch (err) {
+
+    status.textContent = "FAILED — " + err.message;
+
+    status.style.color = "red";
+
+    status.dataset.result = "fail";
+
+    console.error(err);
+
+} finally {
+
+    const pending = await store
+        .load(scope)
+        .catch(() => null);
+
+    if (pending) {
+
+        await store
+            .remove(scope, draftToken(pending))
+            .catch(() => {});
+    }
+}
+
+</script>
+
+</body>
+</html>

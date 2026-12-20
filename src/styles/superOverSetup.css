@@ -1,0 +1,527 @@
+
+.v3-app .so-setup {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    gap: 16px;
+    min-width: 0;
+    width: 100%;
+    padding: 16px;
+    color: #f1f5f9;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.so-setup * {
+    box-sizing: border-box;
+}
+
+.so-heading {
+    text-align: center;
+    padding: 14px 0;
+}
+
+.so-trophy {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    background: #3b301c;
+    border: 1px solid #a16207;
+    border-radius: 20px;
+    color: #fbbf24;
+}
+
+.so-heading h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #f8fafc;
+}
+
+.so-heading p {
+    margin: 7px 0 0;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.so-score-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.so-score-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    background: #142338;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.so-score-card span {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.so-score-card strong {
+    font-size: 30px;
+    font-weight: 900;
+    color: #f8fafc;
+}
+
+.so-score-card small {
+    font-size: 11px;
+    color: #5eead4;
+}
+
+.so-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    background: #123b38;
+    border: 1px solid #0f766e;
+    border-radius: 12px;
+    color: #5eead4;
+}
+
+.so-information svg {
+    flex-shrink: 0;
+}
+
+.so-information strong,
+.so-information small {
+    display: block;
+}
+
+.so-information small {
+    margin-top: 5px;
+    line-height: 1.5;
+    color: #a7f3d0;
+}
+
+.so-progress {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.so-progress > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 4px;
+    border-bottom: 2px solid #334155;
+    color: #94a3b8;
+}
+
+.so-progress > div > span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #1e293b;
+    font-weight: 800;
+}
+
+.so-progress > div.active,
+.so-progress > div.complete {
+    color: #5eead4;
+    border-color: #14b8a6;
+}
+
+.so-progress > div.active > span,
+.so-progress > div.complete > span {
+    background: #0f766e;
+    color: #fff;
+}
+
+.so-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.so-section-heading h3,
+.so-selection h3,
+.so-rules h3 {
+    margin: 0;
+    color: #f8fafc;
+    font-size: 17px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.so-section-heading p {
+    margin: 5px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.so-count {
+    flex-shrink: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #123b38;
+    color: #5eead4;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.so-player-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.so-player {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 10px;
+    background: #142338;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+.so-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #293950;
+    color: #cbd5e1;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.so-player-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.so-player-info strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.so-player-info small {
+    display: block;
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.v3-app .so-setup button.so-role-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+    min-height: 44px;
+    min-width: 58px;
+    padding: 8px;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #64748b;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.v3-app .so-setup button.so-role-button.selected {
+    background: #0f766e;
+    border-color: #2dd4bf;
+    color: #fff;
+}
+
+.v3-app .so-setup button:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.v3-app .so-setup button.so-role-button:disabled {
+    background: #1e293b;
+    color: #94a3b8;
+    border-color: #334155;
+}
+
+.so-player.unavailable {
+    border-style: dashed;
+}
+
+.so-selection,
+.so-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #142338;
+    border: 1px solid #334155;
+    border-radius: 14px;
+}
+
+.so-selection h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.so-selection-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #293950;
+    font-size: 13px;
+}
+
+.so-selection-row:last-child {
+    border-bottom: 0;
+}
+
+.so-selection-row span {
+    flex-shrink: 0;
+    color: #94a3b8;
+}
+
+.so-selection-row strong {
+    text-align: right;
+    color: #f1f5f9;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.so-review-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.so-review-heading small {
+    color: #5eead4;
+    font-size: 12px;
+}
+
+.v3-app .so-setup button.so-edit {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid #0f766e;
+    border-radius: 8px;
+    background: #123b38;
+    color: #5eead4;
+    font-weight: 700;
+}
+
+.so-rules > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #cbd5e1;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.so-rules svg {
+    color: #2dd4bf;
+    flex-shrink: 0;
+}
+
+.v3-app .so-setup button.so-approval {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 58px;
+    padding: 14px;
+    text-align: left;
+    background: #142338;
+    color: #e2e8f0;
+    border: 1px solid #64748b;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.so-approval span {
+    flex: 1;
+}
+
+.so-approval svg {
+    flex-shrink: 0;
+}
+
+.v3-app .so-setup button.so-approval.approved {
+    background: #123b38;
+    color: #5eead4;
+    border-color: #2dd4bf;
+}
+
+.so-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+}
+
+.v3-app .so-setup button.so-primary,
+.v3-app .so-setup button.so-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.v3-app .so-setup button.so-primary {
+    background: #0f766e;
+    border: 1px solid #14b8a6;
+    color: #fff;
+}
+
+.v3-app .so-setup button.so-secondary {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #e2e8f0;
+}
+
+.v3-app .so-setup button.so-primary:disabled {
+    background: #1e293b;
+    border-color: #475569;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.so-error {
+    padding: 12px;
+    background: #451a1a;
+    color: #fecaca;
+    border: 1px solid #991b1b;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.v3-app .so-setup button:focus-visible {
+    outline: 2px solid #5eead4;
+    outline-offset: 3px;
+}
+
+@media (max-width: 380px) {
+    .v3-app .so-setup {
+        padding: 10px;
+        gap: 12px;
+    }
+
+    .so-player {
+        padding: 8px;
+        gap: 6px;
+    }
+
+    .so-avatar {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    .v3-app .so-setup button.so-role-button {
+        min-width: 48px;
+        padding: 6px;
+        font-size: 10px;
+    }
+
+    .so-player-info strong {
+        font-size: 12px;
+    }
+
+    .so-selection,
+    .so-rules {
+        padding: 12px;
+    }
+}
+
+/* SUPER OVER SCORING D1 */
+
+.v3-app .so-mode-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 7px;
+    margin: 12px;
+    padding: 14px;
+    min-width: 0;
+    background: #123b38;
+    border: 1px solid #0f766e;
+    border-radius: 14px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.so-mode-banner > strong {
+    color: #5eead4;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.so-mode-banner > span {
+    color: #f1f5f9;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.so-mode-banner > small {
+    color: #99f6e4;
+    font-size: 11px;
+}
+
+.v3-app .so-mode-banner button {
+    min-height: 38px;
+    padding: 8px 14px;
+    margin-top: 4px;
+    background: #142338;
+    color: #e2e8f0;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.v3-app .so-mode-banner button:focus-visible {
+    outline: 2px solid #5eead4;
+    outline-offset: 3px;
+}
+
+@media (max-width: 380px) {
+    .v3-app .so-mode-banner {
+        margin: 8px;
+        padding: 10px;
+    }
+}

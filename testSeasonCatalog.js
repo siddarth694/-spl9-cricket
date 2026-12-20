@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {configureSeasons,SEASON_ID,SEASON_WRITABLE,SEASON_CATALOG} from './src/utils/season.js';
+configureSeasons([]);assert.equal(SEASON_ID,'season9');
+const records=[{id:'season9',number:9,status:'archived'},{id:'season10',number:10,status:'active'}];
+configureSeasons(records,'9');assert.equal(SEASON_ID,'season9');assert.equal(SEASON_WRITABLE,false);
+configureSeasons(records,'10');assert.equal(SEASON_ID,'season10');assert.equal(SEASON_WRITABLE,true);assert.equal(SEASON_CATALOG.length,2);
+assert.throws(()=>configureSeasons([{id:'season10',number:10,status:'active'}]));
+assert.throws(()=>configureSeasons(records.map(r=>({...r,status:'active'}))));
+assert.throws(()=>configureSeasons([{id:'wrong',number:9,status:'active'}]));
+console.log('Season catalog assertions passed');
