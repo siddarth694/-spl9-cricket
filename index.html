@@ -1,13 +1,54 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/-spl9-cricket/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>spl9</title>
-    <script type="module" crossorigin src="/-spl9-cricket/assets/index-DSDEjgZJ.js"></script>
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/-spl9-cricket/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPL | Suraiahpally Premier League</title>
+  <style>#spl-launch[hidden]{display:none!important}#spl-launch{z-index:2147483647;color:#fff;text-align:center;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:radial-gradient(at 50% 32%,#19724e,#063d2c 65%);font-family:Arial,sans-serif;position:fixed;inset:0;overflow:auto}#spl-launch *{box-sizing:border-box}#spl-launch .launch-inner{min-height:100%;padding:max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));isolation:isolate;flex-direction:column;justify-content:center;align-items:center;display:flex;position:relative}#spl-launch .launch-field{z-index:-1;opacity:.19;pointer-events:none;width:100%;height:100%;position:absolute;inset:0}#spl-launch .launch-crest{width:clamp(110px,24vh,180px);height:auto;animation:1s ease-out both spl-launch-in;display:block}#spl-launch .launch-name{letter-spacing:2px;color:#fff;margin:16px 0 0;font-size:18px;font-weight:800}#spl-launch .launch-league{letter-spacing:3px;color:#e4c478;margin:7px 0 0;font-size:12px}#spl-launch .launch-quote{color:#fff;margin:25px 0 12px;font-size:clamp(22px,6vw,30px);font-weight:800;line-height:1.35;animation:1.5s ease-out both spl-launch-in}#spl-launch .launch-gold{color:#e4c478}#spl-launch .launch-copy{color:#d5ebde;max-width:340px;margin:0;font-size:14px;line-height:1.6}#spl-launch .launch-track{background:#ffffff30;border-radius:8px;width:min(72%,280px);height:4px;margin:30px 0 14px;overflow:hidden}#spl-launch .launch-fill{background:#e4c478;height:100%;animation:3s linear both spl-launch-progress}#spl-launch .launch-status{color:#e4c478;letter-spacing:.5px;margin:0;font-size:13px}#spl-launch .launch-footer{color:#c3dbce;margin:32px 0 0;font-size:12px}@keyframes spl-launch-in{0%{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes spl-launch-progress{0%{width:0}to{width:100%}}@media (prefers-reduced-motion:reduce){#spl-launch .launch-crest,#spl-launch .launch-quote,#spl-launch .launch-fill{animation:none}#spl-launch .launch-fill{width:100%}}@media (height<=560px){#spl-launch .launch-crest{width:95px}#spl-launch .launch-quote{margin-top:12px}#spl-launch .launch-track,#spl-launch .launch-footer{margin-top:16px}}</style>
+  <script type="module" crossorigin src="/-spl9-cricket/assets/index-CM5Ps09B.js"></script>
+</head>
+<body>
+  <div id="spl-launch" hidden role="status" aria-label="Taking you to the game">
+    <div class="launch-inner">
+      <svg class="launch-field" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#d5ebde" stroke-width="1.5"><ellipse cx="200" cy="530" rx="195" ry="110"/><ellipse cx="200" cy="530" rx="140" ry="78"/><rect x="185" y="480" width="30" height="100"/><path d="M25 340V125H65V145H25 M375 340V125H335V145H375 M25 145L150 500 M375 145L250 500"/></g></svg>
+      <img class="launch-crest" src="/-spl9-cricket/spl-launch-crest.svg" alt="SPL" width="200" height="220" />
+      <p class="launch-name">SURAIAHPALLY</p>
+      <p class="launch-league">PREMIER LEAGUE</p>
+      <p class="launch-quote">One Village. One Passion.<br/><span class="launch-gold">One League.</span></p>
+      <p class="launch-copy">Where local talent meets the spirit of cricket.</p>
+      <div class="launch-track" aria-hidden="true"><div class="launch-fill"></div></div>
+      <p class="launch-status">Taking you to the game...</p>
+      <p class="launch-footer">Built for our village. Powered by our passion.</p>
+    </div>
+  </div>
+  <div id="root"></div>
+  <script>
+    (() => {
+      const splash = document.getElementById('spl-launch');
+      const root = document.getElementById('root');
+      const base = '/-spl9-cricket/';
+      const isHome = () => {
+        const path = location.pathname;
+        const homePath = path === base || path === base.replace(/\/$/, '') || path === base + 'index.html';
+        const hash = location.hash;
+        return homePath && (!hash || hash === '#' || hash === '#/' || hash.startsWith('#/?'));
+      };
+      if (!isHome()) return;
+      splash.hidden = false;
+      root.inert = true;
+      const finish = () => {
+        splash.hidden = true;
+        root.inert = false;
+        clearTimeout(timer);
+        window.removeEventListener('hashchange', onRouteChange);
+        window.removeEventListener('popstate', onRouteChange);
+      };
+      const onRouteChange = () => { if (!isHome()) finish(); };
+      const timer = setTimeout(finish, 3000);
+      window.addEventListener('hashchange', onRouteChange);
+      window.addEventListener('popstate', onRouteChange);
+    })();
+  </script>
+</body>
 </html>
