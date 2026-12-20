@@ -2,7 +2,7 @@ name = "spl-score-relay"
 main = "worker.mjs"
 compatibility_date = "2026-12-20"
 [vars]
-FIREBASE_PROJECT = "not-configured"
+FIREBASE_PROJECT = "spl-cricket-dev"
 SEASON_ID = "season9"
 MATCH_IDS = ""
 [[durable_objects.bindings]]
