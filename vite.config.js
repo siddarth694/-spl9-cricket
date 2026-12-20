@@ -43,7 +43,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => ({
-  base: mode === "github" ? "/spl9-cricket/" : "/",
+  base: mode === "github" ? "/-spl9-cricket/" : "/",
 
   plugins: [
     react(),
