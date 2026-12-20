@@ -1,0 +1,62 @@
+/* Approved SPL mobile design: shared shell, typography and touch targets. */
+:root {--spl-radius:12px;--spl-success:#08734f;--spl-danger:#bc3038;--spl-shadow:none;}
+:root[data-theme=dark] {--spl-success:#78d9ad;--spl-danger:#ff9299;}
+.spl-app {font-size:15px;line-height:1.45;}
+.spl-app .spl-classic-header {background:#075b40;color:white;}
+.spl-classic-header .spl-muted,.spl-classic-header h1 {color:white!important;}
+.spl-classic-header .spl-button {background:#ffffff18;color:white;border-color:#ffffff55;min-height:40px;}
+.spl-classic-header .spl-button svg {color:white!important;}
+.spl-classic-header-row {min-height:68px;flex-wrap:wrap;padding-block:8px;}
+.spl-classic-header-row h1 {font-size:24px;}
+.spl-app .spl-card {border-radius:12px;box-shadow:none;}
+.spl-app .spl-main {padding:14px;}
+.spl-page h1 {font-size:24px;line-height:1.25;}
+.spl-page h2 {line-height:1.3;}
+.spl-page :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea) {font-size:16px;min-height:44px;max-width:100%;}
+.spl-page :is(.spl-button,.match-button,.dash-hero-button) {min-height:48px;border-radius:8px;}
+.spl-page :is(button,a):is(.bg-green-500,.bg-green-600,.bg-green-700,.bg-yellow-400,.bg-yellow-500) {background:#08734f;color:white;}
+.spl-page :is(button,a):is(.bg-red-500,.bg-red-600,.bg-red-700) {background:#bc3038;color:white;}
+.spl-page table td {font-size:14px;}
+.spl-page table th {font-size:12px;}
+.spl-mobile-nav :is(a,button) {min-height:58px;border-radius:8px;}
+.spl-mobile-nav svg {width:24px;height:24px;}
+.spl-mobile-nav span {font-size:11px;line-height:1.15;overflow-wrap:normal;}
+.spl-app .v3-app.pitch-advanced .v3-hero {background:#075b40;color:white;border-radius:12px;padding:16px;}
+.spl-app .v3-app.pitch-advanced .v3-score {font-size:42px;line-height:1.1;}
+.spl-app .v3-app.pitch-advanced .v3-content {padding:12px;gap:12px;}
+.spl-app .v3-app.pitch-advanced .v3-main-score {gap:12px;}
+.spl-app .v3-app.pitch-advanced .v3-statistics {padding:10px;}
+.spl-app .v3-app.pitch-advanced .v3-table td {font-size:14px;padding:9px 3px;}
+.spl-app .v3-app.pitch-advanced .v3-table th {font-size:12px;padding:8px 3px;}
+.spl-app .v3-app.pitch-advanced .v3-controls {padding:10px;gap:8px;border-radius:12px;}
+.spl-app .v3-app.pitch-advanced :is(.v3-run-grid,.v3-extra-grid,.v3-action-grid) {gap:8px;}
+.spl-app .v3-app.pitch-advanced .v3-run-grid button {min-height:56px;height:auto;font-size:22px;border-radius:8px;}
+.spl-app .v3-app.pitch-advanced .v3-run-grid .v3-other-run {font-size:14px;}
+.spl-app .v3-app.pitch-advanced .v3-run-grid :is(.v3-run-4,.v3-run-6) {background:#08734f;color:white;}
+.spl-app .v3-app.pitch-advanced .v3-run-grid .v3-wicket-run {background:#bc3038;color:white;}
+.spl-app .v3-app.pitch-advanced :is(.v3-extra-grid,.v3-action-grid,.v3-tabs) button {min-height:44px;height:auto;font-size:13px;}
+.spl-app .v3-app.pitch-advanced .v3-ball {min-width:30px;width:32px;height:32px;font-size:13px;}
+.spl-app .v3-app.pitch-advanced .v3-topbar {min-height:48px;padding:8px;}
+.spl-app .v3-app.pitch-advanced .v3-icon-button {width:44px;height:44px;}
+.spl-app .v3-app.pitch-advanced .v3-brand strong {font-size:15px;}
+.spl-app .v3-app.pitch-advanced .v3-brand small {font-size:12px;}
+.spl-app .spectator-page {width:100%;padding:12px;gap:12px;}
+.spl-app .spectator-page > header {background:#075b40;color:white;border-radius:12px;padding:16px;}
+.spl-app .spectator-page > header .spectator-line strong {font-size:24px;}
+.spl-app .spectator-page > header .spectator-line:first-child strong {font-size:13px;}
+.spl-app .spectator-page > header .spectator-line {border-color:#ffffff44;}
+.spl-app .spectator-page > header .spectator-result {color:white;}
+.spl-app .spectator-panel {border-radius:12px;}
+.spl-app .spectator-tabs {background:var(--spl-surface);border-radius:8px;}
+.spl-app .spectator-tabs button {min-height:48px;font-size:14px;}
+@media(max-width:767px) {
+ .spl-app .spl-main {width:100%;max-width:none;padding:12px;}
+ .spl-app .spl-main:has(.pitch-advanced) {padding:0!important;}
+ .spl-app .v3-app.pitch-advanced:not(.pitch-focused) {height:auto;max-height:none;overflow:visible;border:0;}
+ .spl-app .v3-app.pitch-advanced:not(.pitch-focused) .v3-content {width:100%;max-width:none;height:auto;overflow:visible;}
+ .spl-app .v3-app.pitch-advanced:not(.pitch-focused) .v3-controls {position:static;}
+ .spl-app .v3-app.pitch-advanced .v3-statistics {overflow-x:auto;}
+ .spl-app .v3-app.pitch-advanced .v3-topbar {flex-wrap:wrap;}
+ .spl-app .spl-page .overflow-x-auto {max-width:100%;}
+ .spl-app .spectator-page {max-width:none;}
+}

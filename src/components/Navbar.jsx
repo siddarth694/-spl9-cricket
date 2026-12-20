@@ -216,14 +216,14 @@ export default function Navbar() {
         icon: CalendarDays
     },
     {
-        to: "/teams",
-        label: "Teams",
-        icon: Shield
+        to: "/points-table",
+        label: "Points Table",
+        icon: ListOrdered
     },
     {
-        to: "/tournament",
-        label: "Tournament",
-        icon: Settings2
+        to: "/leaderboards",
+        label: "Leaders",
+        icon: Trophy
     }
 ];
 
@@ -234,8 +234,8 @@ export default function Navbar() {
    ;
 
 const secondaryLinks = [
-    { to: "/points-table", label: "Points Table", icon: ListOrdered },
-        { to: "/leaderboards", label: "Leaderboards", icon: ListOrdered },
+    { to: "/teams", label: "Teams", icon: Shield },
+        { to: "/tournament", label: "Tournament", icon: Settings2 },
         { to: "/historical-analytics", label: "Historical Analytics", icon: ListOrdered },
         { to: "/reports", label: "Reports", icon: ListOrdered },
     {
@@ -356,9 +356,9 @@ if (isAdmin && !authLoading) {
             <header
                 className="spl-classic-header sticky top-0 z-40"
                 style={{
-                    background: "var(--spl-surface)",
+                    background: "#075b40",
                     borderBottom: "1px solid var(--spl-border)",
-                    color: "var(--spl-text)"
+                    color: "#fff"
                 }}
             >
 

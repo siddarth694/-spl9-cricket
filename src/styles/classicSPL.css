@@ -1,6 +1,4 @@
 /* Classic SPL: presentation layer; existing semantic colours and controls retained. */
-:root {--spl-background:#f3f4f6;--spl-surface:#fff;--spl-surface-secondary:#f3f4f6;--spl-surface-hover:#f9fafb;--spl-text:#111827;--spl-text-secondary:#374151;--spl-text-muted:#4b5563;--spl-border:#d1d5db;--spl-primary:#b91c1c;--spl-primary-soft:#fef2f2;--spl-on-primary:#fff;--spl-radius:8px;--spl-shadow:none;--spl-transition:150ms ease;}
-:root[data-theme="dark"] {--spl-background:#111827;--spl-surface:#1f2937;--spl-surface-secondary:#18212f;--spl-surface-hover:#293548;--spl-text:#f9fafb;--spl-text-secondary:#e5e7eb;--spl-text-muted:#b6c2d2;--spl-border:#475569;--spl-primary:#fca5a5;--spl-primary-soft:#42232a;--spl-on-primary:#281015;--spl-shadow:none;}
 .spl-app {font-size:15px;line-height:1.5;}
 .spl-classic-header {box-shadow:none;}
 .spl-classic-header-row {min-height:60px;}
@@ -32,7 +30,7 @@
 .professional-scorecard .psc-graphics svg {color:var(--spl-success);}
 .professional-scorecard .psc-innings-tabs button {background:var(--spl-surface);color:var(--spl-text);}
 .professional-scorecard .psc-innings-tabs button[aria-pressed="true"] {background:var(--spl-primary-soft);color:var(--spl-primary);}
-.v3-app .v3-hero {background:#243244;border-radius:8px;}
+.v3-app .v3-hero {background:#075b40;border-radius:8px;}
 .v3-app .v3-score {font-variant-numeric:tabular-nums;}
 /* Legacy auction/admin screens use shared theme overrides below. */
 .spl-legacy-page {border-radius:8px;}
@@ -40,8 +38,8 @@
 @media(max-width:640px){.spl-main{padding:10px;}.spl-classic-header-row{flex-wrap:wrap;gap:6px;padding-block:5px;}.spl-classic-header-row>div:last-child{margin-left:auto;}.pitch-fixtures,.matches-page .match-grid{grid-template-columns:minmax(0,1fr);}.professional-scorecard .v3-table th,.professional-scorecard .v3-table td{padding:9px 6px;}.professional-scorecard .v3-table{min-width:370px;}.professional-scorecard .psc-summary{padding:12px;}.matches-page .match-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
 /* Classic SPL 10.2 — original application-wide theme, no external assets. */
-:root {--spl-background:#f5f5f5;--spl-surface:#fff;--spl-surface-secondary:#f4f4f5;--spl-surface-hover:#eaeaec;--spl-text:#202124;--spl-text-secondary:#42454a;--spl-text-muted:#60646b;--spl-border:#dedfe2;--spl-primary:#b91c1c;--spl-primary-soft:#fff0f0;--spl-on-primary:#fff;--classic-action:#b91c1c;--classic-action-hover:#991b1b;--classic-purple:#6941a5;--classic-success-soft:#e8f5ec;--classic-danger-soft:#fce9e9;--classic-info-soft:#e9f1fc;--classic-warning-soft:#fff3df;--classic-purple-soft:#f1eafa;--spl-radius:8px;--spl-shadow:none;}
-:root[data-theme="dark"] {--spl-background:#121212;--spl-surface:#1e1e1e;--spl-surface-secondary:#252525;--spl-surface-hover:#303030;--spl-text:#f5f5f5;--spl-text-secondary:#d5d5d5;--spl-text-muted:#b5b5b5;--spl-border:#414141;--spl-primary:#ff9999;--spl-primary-soft:#442426;--spl-on-primary:#fff;--classic-action:#b91c1c;--classic-action-hover:#991b1b;--classic-purple:#d0b0ff;--classic-success-soft:#193b29;--classic-danger-soft:#422426;--classic-info-soft:#20334c;--classic-warning-soft:#44351e;--classic-purple-soft:#38294b;}
+:root {--spl-background:#f2f5f3;--spl-surface:#fff;--spl-surface-secondary:#edf2ef;--spl-surface-hover:#e0f2e9;--spl-text:#192721;--spl-text-secondary:#43534a;--spl-text-muted:#59665e;--spl-border:#dce5df;--spl-primary:#08734f;--spl-primary-soft:#e0f2e9;--spl-on-primary:#fff;--classic-action:#08734f;--classic-action-hover:#075b40;--classic-purple:#6941a5;--classic-success-soft:#e8f5ec;--classic-danger-soft:#fce9e9;--classic-info-soft:#e9f1fc;--classic-warning-soft:#fff3df;--classic-purple-soft:#f1eafa;--spl-radius:8px;--spl-shadow:none;}
+:root[data-theme="dark"] {--spl-background:#111c19;--spl-surface:#1d2c26;--spl-surface-secondary:#23352d;--spl-surface-hover:#30453a;--spl-text:#f2f5f3;--spl-text-secondary:#d5d5d5;--spl-text-muted:#b0c2b8;--spl-border:#40564a;--spl-primary:#78d9ad;--spl-primary-soft:#254638;--spl-on-primary:#fff;--classic-action:#08734f;--classic-action-hover:#075b40;--classic-purple:#d0b0ff;--classic-success-soft:#193b29;--classic-danger-soft:#422426;--classic-info-soft:#20334c;--classic-warning-soft:#44351e;--classic-purple-soft:#38294b;}
 body,.v3-app {font-family:Arial,"Segoe UI",sans-serif;}
 .spl-app {font-size:15px;line-height:1.45;}
 .spl-card,.spl-button,.spl-sidebar-link,.spl-mobile-nav a,.spl-mobile-nav button {border-radius:8px;box-shadow:none;}
@@ -79,7 +77,7 @@ body,.v3-app {font-family:Arial,"Segoe UI",sans-serif;}
 .spl-app :is(.match-button.primary,.dash-hero-button:not(.secondary)):hover {background:var(--classic-action-hover);}
 /* Scoring: preserve fixed viewport, controls, semantic ball colours and celebrations. */
 :root[data-theme] .v3-app {--v3-bg:var(--spl-background);--v3-panel:var(--spl-surface);--v3-raised:var(--spl-surface-secondary);--v3-border:var(--spl-border);--v3-text:var(--spl-text);--v3-muted:var(--spl-text-muted);--v3-accent:var(--spl-primary);--v3-selected:var(--spl-primary-soft);}
-.v3-app .v3-hero {background:#262626;color:#fff;border-radius:8px;}
+.v3-app .v3-hero {background:#075b40;color:#fff;border-radius:8px;}
 .v3-app .v3-hero :is(.v3-overs,.v3-rate small,.v3-hero-top span,.v3-target) {color:#dedede;}
 .v3-app .v3-primary {background:var(--classic-action);color:#fff!important;}
 .v3-app :is(.v3-table,.v3-statistics,.v3-history-card,.v3-scorecard-list) {border-radius:6px;box-shadow:none;}

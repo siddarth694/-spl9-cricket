@@ -27,6 +27,7 @@ import App from "./App";
 import "./index.css";
 import "./styles/responsiveLayout.css";
 import "./styles/classicSPL.css";
+import "./styles/mobileDesign.css";
 
 // Only the isolated emulator preview registers this test worker.
 if (import.meta.env.MODE === "offline-test" && "serviceWorker" in navigator) {
