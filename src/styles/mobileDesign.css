@@ -95,3 +95,36 @@
 
 
 .sm-card-body .sm-teams{flex:1}.sm-team-name{flex:1;min-width:0;overflow-wrap:normal!important}.sm-inline-score,.pitch-inline-score{margin-left:auto;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.sm-inline-score small,.pitch-inline-score small{font-weight:400;color:var(--spl-text-secondary)}.spl-nrr-toggle{margin:12px 0;padding:12px}.spl-nrr-toggle>summary{cursor:pointer;font-weight:700}.spl-nrr-toggle .spl-nrr{margin:8px 0 0}.mc-single-filter{display:flex;justify-content:flex-end;margin:6px 0}.mc-single-filter select{max-width:100%;min-height:36px;background:var(--spl-surface-secondary);color:var(--spl-text);border:1px solid var(--spl-border);border-radius:6px;padding:5px 8px}
+
+/* Post-deployment mobile navbar overlap fix */
+@media (max-width: 767px) {
+    .spl-app .spl-classic-header-row {
+        flex-wrap: wrap !important;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-block: 8px;
+    }
+
+    .spl-classic-header-row > a:first-child {
+        flex: 1 0 auto;
+        min-width: max-content;
+    }
+
+    .spl-classic-header-row > a:first-child p {
+        white-space: nowrap;
+    }
+
+    .spl-classic-header-row > select {
+        flex-shrink: 0;
+        min-width: 88px;
+        max-width: 120px;
+    }
+
+    .spl-classic-header-row > div:last-child {
+        flex: 1 1 100%;
+        justify-content: flex-end;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+}
