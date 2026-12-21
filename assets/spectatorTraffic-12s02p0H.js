@@ -1,0 +1,1 @@
+function e({visibility:e,subscribe:t,onData:n,onError:r,onPause:i}){let a=null,o=0,s=!1;function c(){if(!s){if(e.hidden)a&&=(o++,a(),null),i();else if(!a){let e=++o;a=t(t=>{!s&&e===o&&n(t)},t=>{!s&&e===o&&r(t)})}}}return e.addEventListener(`visibilitychange`,c),c(),()=>{s=!0,o++,e.removeEventListener(`visibilitychange`,c),a?.(),a=null}}export{e as t};
