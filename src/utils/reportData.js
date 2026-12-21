@@ -8,8 +8,14 @@ import {spectatorInnings} from './spectatorView.js';
 export const section=(title,headers,rows)=>({title,headers,rows});
 export function csvCell(v){let s=String(v??'');if(typeof v==='string'&&/^[\s\uFEFF]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
 export const toCSV=s=>[s.headers,...s.rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+// Resolve legacy ID-only fixtures against the selected season's team registry.
+export function reportTeamName(teams,id,snapshot) {
+ const saved=typeof snapshot==='string'?snapshot.trim():'';
+ if(saved && saved!==String(id) && !/^\d+$/.test(saved)) return saved;
+ return teams.find(t=>String(t.id)===String(id))?.name || 'Unknown team';
+}
 export function makeReports({season,scope,auction,matches,records,payloads={},rules}){
- const ms=matches.filter(m=>eligibleHistory(m,scope));const ids=new Set(ms.map(m=>m.id));const rs=records.filter(r=>ids.has(r.match.id));
+ const ms=matches.filter(m=>eligibleHistory(m,scope)).map(m=>({...m,teamAName:reportTeamName(auction.teams,m.teamAId,m.teamAName),teamBName:reportTeamName(auction.teams,m.teamBId,m.teamBName)}));const ids=new Set(ms.map(m=>m.id));const rs=records.filter(r=>ids.has(r.match.id));
  const h=historicalAnalytics(ms,rs,[season]);const teams=auction.teams,players=auction.players,tx=auction.transactions;
  const name=(list,id)=>list.find(p=>String(p.id)===String(id))?.name??String(id??'');
  const result=m=>m.result?.type==='win'?`${String(m.result.winnerTeamId)===String(m.teamAId)?m.teamAName??m.teamAId:m.teamBName??m.teamBId} won`:m.result?.type??m.status;

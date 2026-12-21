@@ -256,6 +256,7 @@ const secondaryLinks = [
 ];
 
 if (isAdmin && !authLoading) {
+    secondaryLinks.push({ to: "/seasons", label: "Create Season", icon: CalendarDays });
     secondaryLinks.push({ to: "/tournament", label: "Tournament Rules", icon: Settings2 });
     secondaryLinks.push({
         to: "/settings",
@@ -409,15 +410,15 @@ if (isAdmin && !authLoading) {
 
                         </Link>
 
-                        {!location.pathname.startsWith("/matches/") && <Link to="/seasons" className="spl-season-shortcut rounded-lg border p-2 text-xs">Seasons</Link>}
-                        {seasons.filter(item => item.status !== "draft").length > 1 && <select disabled={saving || loggingOut || location.pathname.startsWith("/matches/")} aria-label="Select SPL season" value={season.number} onChange={event => {
-                            if (!window.confirm("Switch season? Finish and save any current work first.")) return;
+                        {isAdmin && !authLoading && !location.pathname.startsWith("/matches/") && <Link to="/seasons" className="spl-season-shortcut rounded-lg border p-2 text-xs">Create Season</Link>}
+                        {<select disabled={saving || loggingOut || location.pathname.startsWith("/matches/")} aria-label="Select SPL season" value={season.number} onChange={event => {
+                            if (isAdmin && !window.confirm("Switch season? Finish and save any current work first.")) { event.target.value = String(season.number); return; }
                             const url = new URL(window.location.href);
                             url.searchParams.set("season", event.target.value);
                             if (url.hash.startsWith("#/")) url.hash = "#/";
                             else url.pathname = "/";
                             window.location.assign(url.toString());
-                        }} className="rounded-lg border p-2 text-xs" style={{background:"var(--spl-surface)",color:"var(--spl-text)"}}>
+                        }} className="rounded-lg border p-2 text-xs shrink-0" style={{background:"var(--spl-surface)",color:"var(--spl-text)"}}>
                             {seasons.filter(item => item.status !== "draft").map(item => <option key={item.number} value={item.number}>SPL {item.number}</option>)}
                         </select>}
                         {/* DESKTOP TITLE */}
