@@ -202,7 +202,7 @@ function DeliveryCard({ item }) {
 export default function MatchCommentary({
     match,
     session,
-    onBack
+    onBack, embedded = false, hideBack = false
 }) {
 
     const [filter, setFilter] = useState("all");
@@ -261,7 +261,7 @@ export default function MatchCommentary({
     }
 
     return (
-        <section className="mc-screen">
+        <section className={"mc-screen"+(embedded?" mc-embedded":"")}>
 
             <div className="mc-heading">
 
@@ -368,6 +368,7 @@ export default function MatchCommentary({
 
             </div>
 
+            {embedded ? <div className="mc-single-filter"><select aria-label="Filter commentary" value={filter} onChange={e=>changeFilter(e.target.value)}>{[...filters,...extraFilters.filter(([v])=>v!=="extras")].map(([v,l])=><option key={v} value={v}>{v==="all"?"Filter · All":l}</option>)}</select></div> : <>
             <div className="mc-filters">
 
                 {filters.map(([value, label]) => (
@@ -400,6 +401,7 @@ export default function MatchCommentary({
                 </div>
             )}
 
+            </>}
             {!result.success && (
                 <div className="mc-error" role="alert">
                     Commentary replay stopped:
@@ -469,12 +471,12 @@ export default function MatchCommentary({
 
             </div>
 
-            <button
+            {!embedded && !hideBack && <button
                 className="mc-back"
                 onClick={onBack}
             >
                 Return to scoring
-            </button>
+            </button>}
 
         </section>
     );

@@ -1,3 +1,7 @@
+import TeamShield from "../components/TeamShield.jsx";
+import {dlsResultText} from "../utils/dlsDisplay.js";
+import {useMatchCardPayload} from "../utils/useMatchCardPayload.js";
+import {matchCardScore} from "../utils/matchCardScore.js";
 import { SEASON_NUMBER } from "../utils/season.js";
 
 import { Link } from "react-router-dom";
@@ -18,19 +22,113 @@ import {
     formatMatchTime
 } from "../utils/matchUtils";
 
-function TeamLogo({ team }) {
-    return (
-        <span
-            className="pitch-team-logo"
-            style={{
-                backgroundColor:
-                    team?.color || "#167447"
-            }}
-        >
-            <Shield size={22} />
-        </span>
-    );
-}
+function TeamLogo({team}) {return <TeamShield team={team} size={36}/>;}
+    function MatchRow({ match, teams }) {
+
+        const teamById=id=>teams.find(t=>String(t.id)===String(id));
+        const a = teamById(match.teamAId);
+        const b = teamById(match.teamBId);
+
+        const hasSetup = Boolean(
+            match.rulesSnapshot &&
+            match.playingXI &&
+            match.toss
+        );
+
+        const live = match.status === "live";
+        const interrupted =
+            match.status === "interrupted";
+
+        const destination = `/matches/${encodeURIComponent(match.id)}/live`;
+
+        const payload=useMatchCardPayload(match);
+        const {scoreFor,summary,situation:chase}=matchCardScore(match,payload);
+        const scoreA=scoreFor(match.teamAId),scoreB=scoreFor(match.teamBId);
+        const tossName=teamById(match.toss?.winnerTeamId)?.name;
+        return (
+            <Link
+                to={destination}
+                className="pitch-fixture"
+            >
+                <div className="pitch-fixture-meta">
+                    <span>
+                        Match {match.matchNumber}
+                    </span>
+
+                    {live ? (
+                        <span className="pitch-live">
+                            <i /> LIVE
+                        </span>
+                    ) : interrupted ? (
+                        <span>Interrupted</span>
+                    ) : (
+                        <span>
+                            {formatMatchDate(
+                                match.scheduledAt
+                            )}
+                        </span>
+                    )}
+                </div>
+
+                <div className="pitch-fixture-team">
+                    <TeamLogo team={a} />
+                    <strong>
+                        {a?.name ||
+                         match.playingXI?.teamA?.teamName ||
+                         "Team " + match.teamAId}
+                    </strong>{scoreA&&<span className="pitch-inline-score">{scoreA.runs}/{scoreA.wickets} <small>({scoreA.overs})</small></span>}
+                </div>
+
+                <div className="pitch-fixture-team">
+                    <TeamLogo team={b} />
+                    <strong>
+                        {b?.name ||
+                         match.playingXI?.teamB?.teamName ||
+                         "Team " + match.teamBId}
+                    </strong>{scoreB&&<span className="pitch-inline-score">{scoreB.runs}/{scoreB.wickets} <small>({scoreB.overs})</small></span>}
+                </div>
+
+                {(live||interrupted)&&tossName&&match.toss?.decision&&<small>{tossName} elected to {match.toss.decision}</small>}
+                <div className="pitch-fixture-footer">
+                    <span>
+                        {dlsResultText(match.result) ?? (match.result?.winnerTeamName
+                            ? match.result.winnerTeamName +
+                              " won"
+                            : match.status === "noResult"
+                            ? "No result"
+                            : live
+                            ? (chase || (summary ? "Live score" : "Waiting for live score…"))
+                            : interrupted
+                            ? (chase || "Match interrupted")
+                            : formatMatchTime(
+                                match.scheduledAt
+                              ))}
+                    </span>
+
+                    <ChevronRight size={17} />
+                </div>
+            </Link>
+        );
+    }
+
+    function Section({ title, to, children }) {
+        return (
+            <section className="pitch-section">
+                <div className="pitch-section-heading">
+                    <h2>{title}</h2>
+
+                    {to && (
+                        <Link to={to}>
+                            View all
+                            <ChevronRight size={15} />
+                        </Link>
+                    )}
+                </div>
+
+                {children}
+            </section>
+        );
+    }
 
 export default function Dashboard() {
 
@@ -64,108 +162,8 @@ export default function Dashboard() {
         );
     }
 
-    function MatchRow({ match }) {
 
-        const a = teamById(match.teamAId);
-        const b = teamById(match.teamBId);
 
-        const hasSetup = Boolean(
-            match.rulesSnapshot &&
-            match.playingXI &&
-            match.toss
-        );
-
-        const live = match.status === "live";
-        const interrupted =
-            match.status === "interrupted";
-
-        const destination = hasSetup
-            ? "/matches/" + match.id + "/scoring"
-            : "/matches";
-
-        return (
-            <Link
-                to={destination}
-                className="pitch-fixture"
-            >
-                <div className="pitch-fixture-meta">
-                    <span>
-                        Match {match.matchNumber}
-                    </span>
-
-                    {live ? (
-                        <span className="pitch-live">
-                            <i /> LIVE
-                        </span>
-                    ) : interrupted ? (
-                        <span>Interrupted</span>
-                    ) : (
-                        <span>
-                            {formatMatchDate(
-                                match.scheduledAt
-                            )}
-                        </span>
-                    )}
-                </div>
-
-                <div className="pitch-fixture-team">
-                    <TeamLogo team={a} />
-                    <strong>
-                        {a?.name ||
-                         match.playingXI?.teamA?.teamName ||
-                         "Team " + match.teamAId}
-                    </strong>
-                </div>
-
-                <div className="pitch-fixture-team">
-                    <TeamLogo team={b} />
-                    <strong>
-                        {b?.name ||
-                         match.playingXI?.teamB?.teamName ||
-                         "Team " + match.teamBId}
-                    </strong>
-                </div>
-
-                <div className="pitch-fixture-footer">
-                    <span>
-                        {match.result?.winnerTeamName
-                            ? match.result.winnerTeamName +
-                              " won"
-                            : match.status === "noResult"
-                            ? "No result"
-                            : live
-                            ? "View live score"
-                            : interrupted
-                            ? "View interrupted match"
-                            : formatMatchTime(
-                                match.scheduledAt
-                              )}
-                    </span>
-
-                    <ChevronRight size={17} />
-                </div>
-            </Link>
-        );
-    }
-
-    function Section({ title, to, children }) {
-        return (
-            <section className="pitch-section">
-                <div className="pitch-section-heading">
-                    <h2>{title}</h2>
-
-                    {to && (
-                        <Link to={to}>
-                            View all
-                            <ChevronRight size={15} />
-                        </Link>
-                    )}
-                </div>
-
-                {children}
-            </section>
-        );
-    }
 
     return (
         <div className="pitch-dashboard">
@@ -211,7 +209,7 @@ export default function Dashboard() {
                 >
                     <div className="pitch-fixtures">
                         {liveMatches.map(match => (
-                            <MatchRow
+                            <MatchRow teams={teams}
                                 key={match.id}
                                 match={match}
                             />
@@ -278,7 +276,7 @@ export default function Dashboard() {
 
                     <div className="pitch-fixtures">
                         {upcoming.map(match => (
-                            <MatchRow
+                            <MatchRow teams={teams}
                                 key={match.id}
                                 match={match}
                             />
@@ -301,7 +299,7 @@ export default function Dashboard() {
                 >
                     <div className="pitch-fixtures">
                         {completed.map(match => (
-                            <MatchRow
+                            <MatchRow teams={teams}
                                 key={match.id}
                                 match={match}
                             />

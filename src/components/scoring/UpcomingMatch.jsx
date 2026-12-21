@@ -1,0 +1,52 @@
+import TeamShield from "../TeamShield.jsx";
+import '../../styles/approvedClassic.css';
+import '../../styles/spectator.css';
+import '../../styles/fivePages.css';
+import {buildStandings} from '../../utils/standings.js';
+import {readAnalyticsScore} from '../../utils/playerAnalytics.js';
+import {readAnalyticsDocument} from '../../utils/analyticsServerRead.js';
+import {dlsResultSuffix} from '../../utils/dlsDisplay.js';
+import {useState,useEffect} from 'react';
+import {collection,doc,getDocFromServer,getDocsFromServer,query,where} from 'firebase/firestore';
+import {db} from '../../firebaseBase.js';
+import {Shield, CalendarDays, MapPin, UserRound, ChevronRight} from 'lucide-react';
+import {Link} from 'react-router-dom';
+import {buildPlayerAnalytics} from '../../utils/playerAnalytics.js';
+import '../../styles/upcomingClassic.css';
+import {formatMatchDate,formatMatchTime} from '../../utils/matchUtils.js';
+import {eligibleHistory} from '../../utils/historicalAnalytics.js';
+export default function UpcomingMatch({match}){
+ const [tab,setTab]=useState('Info'),[side,setSide]=useState('teamA'),[auction,setAuction]=useState(null),[history,setHistory]=useState(null),[rules,setRules]=useState(null),[error,setError]=useState(''),[pointsRules,setPointsRules]=useState(null),[standings,setStandings]=useState(null),[fixtures,setFixtures]=useState(null),[records,setRecords]=useState([]);
+ useEffect(()=>{let active=true;setAuction(null);setRules(null);setError('');Promise.all([getDocFromServer(doc(db,'auction',match.tournamentId)),getDocFromServer(doc(db,'tournaments',match.tournamentId))]).then(([a,t])=>{if(active){setAuction(a.data()??{});setRules(t.data()?.settings?.matchRules??null);setPointsRules(t.data()?.settings?.pointsRules??null)}}).catch(()=>{if(active)setError('Squad or tournament details unavailable.')});return()=>{active=false}},[match.tournamentId]);
+ useEffect(()=>{let active=true;setFixtures(null);getDocsFromServer(query(collection(db,'matches'),where('tournamentId','==',match.tournamentId))).then(s=>{if(active)setFixtures(s.docs.map(d=>({...d.data(),id:d.id})).filter(m=>eligibleHistory(m,'official')))}).catch(()=>{if(active)setFixtures(false)});return()=>{active=false}},[match.tournamentId]);
+ useEffect(()=>{if(!auction||!pointsRules||!Array.isArray(fixtures))return;let active=true;setStandings(null);(async()=>{const records=[];for(const m of fixtures.filter(m=>m.status==='completed'&&m.scoringVersion>0)){try{const score=await readAnalyticsDocument(doc(db,'scorecards',m.id));records.push(readAnalyticsScore(m,score.data()))}catch{}}if(active){setRecords(records);setStandings(buildStandings(auction.teams??[],fixtures,records,pointsRules))}})().catch(()=>{if(active)setStandings(false)});return()=>{active=false}},[auction,pointsRules,fixtures]);
+ useEffect(()=>{setHistory(Array.isArray(fixtures)?fixtures.filter(m=>[m.teamAId,m.teamBId].map(String).sort().join('|')===[match.teamAId,match.teamBId].map(String).sort().join('|')):fixtures)},[fixtures,match.teamAId,match.teamBId]);
+ const id=k=>match[k+'Id'];const team=k=>auction?.teams?.find(t=>String(t.id)===String(id(k)));const name=k=>match.playingXI?.[k]?.teamName??match[k+'Name']??team(k)?.name??(k==='teamA'?'Team A':'Team B');
+ const xi=match.playingXI?.[side]?.players;const squad=xi??(auction?.players??[]).filter(p=>(auction?.transactions??[]).some(t=>String(t.playerId)===String(p.id)&&String(t.teamId)===String(id(side))&&['Sold','Retained'].includes(t.type)));
+ const overs=match.rulesSnapshot?.matchRules?.overs??rules?.overs;
+ const sides=['teamA','teamB'];
+ const rows=standings?.rows?.filter(r=>sides.some(k=>String(id(k))===r.id))??[];
+ const meetings=Array.isArray(history)?[...history].sort((a,b)=>String(b.scheduledAt??'').localeCompare(String(a.scheduledAt??''))):[];
+ const wins=k=>meetings.filter(m=>m.result?.type==='win'&&String(m.result.winnerTeamId)===String(id(k))).length;
+ const members=new Set((auction?.transactions??[]).filter(t=>sides.some(k=>String(id(k))===String(t.teamId))&&['Sold','Retained'].includes(t.type)).map(t=>String(t.playerId)));
+ const stats=buildPlayerAnalytics(records).filter(p=>members.has(p.id));
+ const batter=[...stats].filter(p=>p.bat.runs>0).sort((a,b)=>b.bat.runs-a.bat.runs)[0];
+ const bowler=[...stats].filter(p=>p.bowl.wickets>0).sort((a,b)=>b.bowl.wickets-a.bowl.wickets)[0];
+ const watchComplete=Array.isArray(fixtures)&&fixtures.filter(m=>m.status==='completed'&&m.scoringVersion>0).length===records.length;
+ const teamOf=p=>{const t=(auction?.transactions??[]).find(t=>String(t.playerId)===p.id&&['Sold','Retained'].includes(t.type));return sides.find(k=>String(id(k))===String(t?.teamId))};
+ const titleCase=v=>v?String(v).replace(/^./,c=>c.toUpperCase()):'Match';
+ const score=(m,k)=>{const i=records.find(r=>r.match.id===m.id)?.innings.find(i=>String(i.battingTeamId)===String(id(k)));return i?`${i.runs}/${i.wickets}`:'—'};
+ return <main className="up-classic">
+ <section className="up-hero"><div className="up-meta"><small>{titleCase(match.stage)}{match.matchNumber!=null?` · Match ${match.matchNumber}`:''}</small><span className="up-status">{match.status==='postponed'?'Postponed':'Upcoming'}</span></div>
+ <div className="up-versus">{sides.map((k,i)=><div className="up-team" key={k} style={{gridColumn:i===0?1:3}}><TeamShield team={{...team(k),name:name(k)}} size={68}/><strong>{name(k)}</strong></div>)}<div className="up-vs"><small>VS</small><small>{overs?`${overs} overs`:''}</small></div></div>
+ <div className="up-start"><strong>{match.status==='postponed'?'Match postponed':'Match yet to start'}</strong><small><CalendarDays size={14}/>{match.scheduledAt?`${formatMatchDate(match.scheduledAt)} · ${formatMatchTime(match.scheduledAt)}`:'Schedule to be announced'}</small><small><MapPin size={14}/>{match.venue||'Venue to be announced'}</small></div></section>
+ <nav className="up-tabs" aria-label="Match information">{['Info','Squads','Head-to-head'].map(t=><button type="button" key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</nav>
+ {error&&<p className="up-notice" role="alert">{error}</p>}
+ {tab==='Info'&&<><section className="up-section"><h2>Match details</h2>{[['Tournament','SPL Season '+String(match.tournamentId??'').replace(/^season/, '')],['Stage',titleCase(match.stage)],['Format',overs?`${overs} overs per side`:null],['Toss',match.toss?`${String(match.toss.winnerTeamId)===String(id('teamA'))?name('teamA'):name('teamB')} elected to ${match.toss.decision}`:'Yet to take place']].map(([k,v])=><div className="up-line" key={k}><small>{k}</small><span>{v??'To be announced'}</span></div>)}{match.notes&&<p>{match.notes}</p>}</section>
+ <section className="up-section"><h2>Team form</h2><small>Recent league matches · Latest on the right</small>{sides.map(k=>{const r=rows.find(r=>r.id===String(id(k)));return <div className="up-line" key={k}><strong>{name(k)}</strong><div className="up-form">{r?.form.length?r.form.slice(-5).map((v,i)=><span key={i} className={'up-form-'+v}>{v}</span>):<small>No results yet</small>}</div></div>})}</section>
+ <section className="up-section"><h2>Current standings</h2>{rows.length?<table className="up-table"><thead><tr>{['#','Team','P','W','Pts','NRR'].map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.id}><td>{standings.complete?r.rank:'—'}</td><td>{r.name}</td><td>{r.played}</td><td>{r.won}</td><td><strong>{r.points}</strong></td><td>{r.nrr==null?'—':`${r.nrr>0?'+':''}${r.nrr.toFixed(3)}`}</td></tr>)}</tbody></table>:<small>Standings not available yet.</small>}{standings?.complete===false&&<small>Incomplete records; NRR withheld.</small>}</section>
+ <section className="up-section"><h2>Players to watch</h2>{watchComplete&&(batter||bowler)?<div className="up-watch">{[[batter,'Runs',batter?.bat.runs],[bowler,'Wickets',bowler?.bowl.wickets]].filter(([p])=>p).map(([p,label,value])=><Link key={label} to={'/players/'+encodeURIComponent(p.id)} className="up-watch-card"><UserRound size={24}/><strong>{p.name}</strong><small>{name(teamOf(p))}</small><div><b>{value}</b> <small>{label}</small></div></Link>)}</div>:<small>Player highlights appear when official scorecards are available.</small>}</section></>}
+ {tab==='Squads'&&<section className="up-section"><div className="up-switch">{sides.map(k=><button key={k} aria-pressed={side===k} onClick={()=>setSide(k)}>{name(k)}</button>)}</div><div className="up-line"><h2>{xi?'Playing XI':'Registered squad'}</h2><small>{xi?'Confirmed':'Playing XI pending'}</small></div>{squad.map((p,i)=>{const pid=p.playerId??p.id;const content=<><span className="up-avatar"><UserRound size={20}/></span><span className="up-player"><strong>{p.name??p.playerName??String(p)}</strong><small>{p.role??auction?.players?.find(x=>String(x.id)===String(pid))?.role}</small></span>{pid!=null&&<ChevronRight size={16}/>}</>;return pid!=null?<Link className="up-squad-row" key={pid} to={'/players/'+encodeURIComponent(pid)}>{content}</Link>:<div className="up-squad-row" key={i}>{content}</div>})}{!squad.length&&<small>{auction?'No squad recorded.':'Loading squad details…'}</small>}</section>}
+ {tab==='Head-to-head'&&<section className="up-section"><h2>Head-to-head record</h2><small className="up-center">{meetings.length} previous meetings · This season</small>{meetings.length>0?<><div className="up-h2h">{sides.map(k=><div key={k}><b>{wins(k)}</b><small>{name(k)} wins</small></div>)}<div><b>{meetings.length-wins('teamA')-wins('teamB')}</b><small>Other results</small></div></div><div className="up-bar">{sides.map(k=><span key={k} style={{width:`${100*wins(k)/meetings.length}%`,background:team(k)?.color??'#08734f'}}/>)}</div><h2>Previous meetings</h2>{meetings.map(m=><Link className="up-meeting" key={m.id} to={'/matches/'+encodeURIComponent(m.id)+'/live'}><small>{titleCase(m.stage)} · {m.scheduledAt?formatMatchDate(m.scheduledAt):''}</small>{sides.map(k=><div className="up-line" key={k}><span>{name(k)}</span><strong>{score(m,k)}</strong></div>)}<strong className="up-result">{m.result?.type==='win'?(String(m.result.winnerTeamId)===String(id('teamA'))?name('teamA'):name('teamB'))+' won':m.result?.type??m.status}{m.result?.margin!=null&&m.result?.marginType?` by ${m.result.margin} ${m.result.marginType}`:''}{dlsResultSuffix(m.result)}</strong></Link>)}</>:<small>{history===null?'Loading previous meetings…':history===false?'Previous meetings unavailable.':'No recorded previous meetings this season.'}</small>}</section>}
+ </main>
+}

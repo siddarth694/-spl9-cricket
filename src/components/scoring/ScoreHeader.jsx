@@ -69,8 +69,7 @@ export default function ScoreHeader({
 
                     <span>
                         ({summary.overs}/{
-                            innings.maxBalls /
-                            innings.ballsPerOver
+                            `${Math.floor(innings.maxBalls / innings.ballsPerOver)}.${innings.maxBalls % innings.ballsPerOver}`
                         })
                     </span>
 
@@ -91,7 +90,7 @@ export default function ScoreHeader({
 
                 {innings.target != null && (
                     <div className="sv-chase">
-                        Need {summary.runsRequired} from{" "}
+                        {innings.dls?.kind === "revised" && `DLS target ${innings.target} · `}Need {summary.runsRequired} from{" "}
                         {summary.ballsRemaining} balls
                         {" · "}
                         RRR {summary.requiredRunRate ?? "—"}

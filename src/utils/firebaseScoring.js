@@ -1,3 +1,4 @@
+import {automaticAwardResult} from './matchAward.js';
 import { makeCompactLive } from './compactLive.js';
 import { liveAdministrativeResult } from "./liveAdministrativeResult.js";
 import { SEASON_ID, SEASON_WRITABLE, assertSeason } from "./season.js";
@@ -292,6 +293,7 @@ if (expectedMatchVersion !== undefined) {
 
                 result = {
                     ...superState.result,
+                    ...(regularState.result?.dls ? {dls: regularState.result.dls} : {}),
                     decidedBy: "super-over",
                     round: superSession.round
                 };
@@ -303,6 +305,7 @@ if (expectedMatchVersion !== undefined) {
 
                 result = {
                     type: "tie",
+                    ...(regularState.result?.dls ? {dls: regularState.result.dls} : {}),
                     decidedBy: "super-over"
                 };
 
@@ -335,11 +338,12 @@ if (expectedMatchVersion !== undefined) {
                     );
                 }
 
+                result = automaticAwardResult(regularSession, provisionalResult);
                 cleanPayload.finalization = {
                     confirmed: true,
                     confirmedAt: new Date().toISOString(),
                     confirmedBy: auth.currentUser.uid,
-                    result: provisionalResult
+                    result
                 };
 
             } else {

@@ -165,12 +165,6 @@ export default function Sidebar({
             to: "/history",
             label: "History",
             icon: History
-        },
-
-        {
-            to: "/tournament",
-            label: "Tournament",
-            icon: Settings2
         }
     ];
 
@@ -181,6 +175,7 @@ export default function Sidebar({
     const adminLinks = [];
 
     if (isAdmin && !authLoading) {
+        adminLinks.push({ to: "/tournament", label: "Tournament Rules", icon: Settings2 });
 
         adminLinks.push({
 

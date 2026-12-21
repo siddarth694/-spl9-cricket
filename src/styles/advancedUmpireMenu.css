@@ -350,3 +350,18 @@
 :root[data-animations="disabled"] .aum-action {
     transition: none;
 }
+
+.aum-dls {display:grid;gap:8px;min-width:0}
+.aum-dls-body {display:grid;gap:12px;padding:14px;border:1px solid #64748b;border-radius:14px;background:rgba(100,116,139,.08);color:inherit}
+.aum-dls-body p {margin:0;font-size:13px}
+.aum-dls-body small {font-size:12px;opacity:.85}
+.aum-dls-metrics,.aum-dls-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aum-dls-metrics>div {display:grid;gap:4px;padding:10px;border:1px solid #64748b;border-radius:10px}
+.aum-dls-metrics strong {font-size:24px;font-variant-numeric:tabular-nums}
+.aum-dls-body button,.aum-dls-body select {min-height:44px;border:1px solid #64748b;border-radius:9px;padding:8px;font:inherit;color:inherit;background:transparent;white-space:normal}
+.aum-dls-body select {width:100%;color:CanvasText;background:Canvas;margin-top:6px}
+.aum-dls-body .aum-dls-primary,.aum-dls-options button[aria-pressed=true] {background:#08734f;color:white;border-color:#08734f;font-weight:700}
+.aum-dls-body button:disabled {opacity:.45}
+.aum-dls-check {display:flex;align-items:center;gap:8px;min-height:36px}
+.aum-dls-check input {width:20px;height:20px;accent-color:#08734f}
+.aum-dls-body .aum-dls-remove {border-color:#bc3038;color:inherit;font-weight:600}

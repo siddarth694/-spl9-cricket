@@ -1,3 +1,4 @@
+import {dlsNrrInputs} from './dlsNrr.js';
 // Read-only standings. Aggregate overs as fractions, never cricket decimal notation.
 export function inningsRateInput(i, actual=false){
  if(!Number.isFinite(i.runs)||i.runs<0||!Number.isInteger(i.legalBalls)||i.legalBalls<0||!Number.isInteger(i.maxBalls)||i.maxBalls<=0||i.legalBalls>i.maxBalls||!Number.isInteger(i.ballsPerOver)||i.ballsPerOver<=0)throw Error('Invalid innings');
@@ -18,12 +19,13 @@ export function buildStandings(teams,matches,records,rules,{stage='league',quali
  if(r.administrativeOutcome)points=[r.teamAPoints,r.teamBPoints];
  if(points.some(x=>!Number.isFinite(x)||x<0)){invalid.push(m.id);continue;}
  [a,b].forEach((t,j)=>{t.played++;t[outcomes[j]]++;t.points+=points[j];t.form.push({won:'W',lost:'L',tied:'T',noResult:'NR'}[outcomes[j]]);});
- if(!rules.enableNRR||r.nrrPolicy==='exclude'||(r.type==='no-result'&&r.nrrPolicy!=='actual'))continue;
+ if(!rules.enableNRR||r.nrrPolicy==='exclude'||r.type==='no-result')continue;
  const rec=scores.get(m.id);try{
  if(!rec||rec.match.scoringVersion!==m.scoringVersion||rec.innings.length!==2)throw Error('Missing score');
  const ia=rec.innings.find(i=>String(i.battingTeamId)===a.id),ib=rec.innings.find(i=>String(i.battingTeamId)===b.id);
  if(!ia||!ib||String(ia.bowlingTeamId)!==b.id||String(ib.bowlingTeamId)!==a.id)throw Error('Team mismatch');
- const x=inningsRateInput(ia,r.nrrPolicy==='actual'),y=inningsRateInput(ib,r.nrrPolicy==='actual');
+ let x,y;
+ if(r.dls){const [first,second]=rec.innings;const adjusted=dlsNrrInputs(first,second,r.dls,inningsRateInput);[x,y]=String(first.battingTeamId)===a.id?adjusted:[adjusted[1],adjusted[0]];}else{x=inningsRateInput(ia);y=inningsRateInput(ib);}
  for(const [t,f,g] of [[a,x,y],[b,y,x]]){t.runsFor+=f.runs;t.oversFor+=f.overs;t.runsAgainst+=g.runs;t.oversAgainst+=g.overs;}
  }catch{missing.push(m.id);}
  }

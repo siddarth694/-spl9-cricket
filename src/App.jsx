@@ -555,7 +555,7 @@ export default function App() {
 
                                 <Route
                                     path="/tournament"
-                                    element={<TournamentSettings />}
+                                    element={<AdminRoute><TournamentSettings /></AdminRoute>}
                                 />
 
                                 {/* REGISTERED PLAYERS */}

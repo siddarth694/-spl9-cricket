@@ -1,3 +1,4 @@
+import { automaticDls, dlsMinimumOvers } from "./automaticDls.js";
 import {
     calculateDelivery,
     prepareRunOut,
@@ -808,7 +809,8 @@ function finishInnings(state, innings, reason) {
 
     const first = state.innings[0];
 
-    if (innings.runs > first.runs) {
+    const par = innings.target - 1;
+    if (innings.runs > par) {
         state.result = {
             type: "win",
 
@@ -824,7 +826,7 @@ function finishInnings(state, innings, reason) {
 
         state.status = "completed";
 
-    } else if (innings.runs < first.runs) {
+    } else if (innings.runs < par) {
         state.result = {
             type: "win",
 
@@ -832,7 +834,7 @@ function finishInnings(state, innings, reason) {
 
             winnerTeamName: first.battingTeamName,
 
-            margin: first.runs - innings.runs,
+            margin: par - innings.runs,
 
             marginType: "runs"
         };
@@ -850,6 +852,7 @@ function finishInnings(state, innings, reason) {
 
         state.status = "tied";
     }
+    if (innings.dls) state.result.dls = { ...innings.dls };
 }
 
 function checkInningsEnd(state, innings) {
@@ -1915,6 +1918,60 @@ export function applyScoringEvent(
     }
 
     switch (event.type) {
+        case "set-dls-minimum": {
+            requireCondition(!match.superOver && innings.number === 2 && !innings.dls && ["scoring", "awaiting-openers", "awaiting-batter", "awaiting-bowler"].includes(state.status) && event.umpireApproved === true, "Set minimum overs before applying a DLS revision.");
+            requireCondition(Number.isSafeInteger(event.minimumOvers) && event.minimumOvers >= 1 && event.minimumOvers * innings.ballsPerOver <= innings.maxBalls, "Invalid minimum overs.");
+            innings.dlsMinimumOvers = event.minimumOvers;
+            break;
+        }
+        case "remove-dls": {
+            requireCondition(!match.superOver && innings.number === 2 && innings.dls?.kind === "revised" && event.umpireApproved === true && ["scoring", "awaiting-openers", "awaiting-batter", "awaiting-bowler"].includes(state.status), "Only an active revised chase can return to normal scoring.");
+            requireCondition(event.atBalls === innings.legalBalls && event.previousMaxBalls === innings.maxBalls && event.previousTarget === innings.target, "DLS decision changed; reopen the panel.");
+            const original = innings.dls.originalMaxBalls ?? state.innings[0].maxBalls;
+            requireCondition(Number.isSafeInteger(original) && original >= innings.legalBalls && original >= innings.maxBalls, "Original allocation unavailable.");
+            innings.maxBalls = original;
+            innings.target = state.innings[0].runs + 1;
+            delete innings.dls;
+            break;
+        }
+        case "verified-dls": {
+            requireCondition(!match.superOver && innings.number === 2 &&
+                ["scoring", "awaiting-openers", "awaiting-batter", "awaiting-bowler"].includes(state.status),
+                "DLS revision requires an active regular chase.");
+            requireCondition(event.umpireApproved === true && typeof event.source === "string" &&
+                event.source.trim().length >= 3 && event.source.length <= 200,
+                "Enter the verified calculator reference and confirm umpire approval.");
+            requireCondition(event.atBalls === innings.legalBalls && event.atRuns === innings.runs &&
+                event.atWickets === innings.wickets && event.previousMaxBalls === innings.maxBalls &&
+                event.previousTarget === innings.target && event.firstRuns === state.innings[0].runs &&
+                event.firstBalls === state.innings[0].legalBalls && event.firstWickets === state.innings[0].wickets,
+                "DLS figures are stale after a scoring correction; remove and re-enter the revision.");
+            const auto = event.automatic ? automaticDls(state.innings[0], innings, event.kind === "revised" ? event.allocatedBalls : innings.maxBalls) : null;
+            if(auto) requireCondition(event.kind === "revised" ? event.target === auto.target : event.parScore === auto.par, "Automatic DLS figures mismatch.");
+            const minBalls = dlsMinimumOvers(innings) * innings.ballsPerOver;
+            if (event.kind === "abandoned") {
+                requireCondition(innings.legalBalls >= minBalls && Number.isSafeInteger(event.parScore) && event.parScore >= 0,
+                    "DLS termination requires the minimum overs and a verified par score.");
+                innings.dls = {kind: "abandoned", parScore: event.parScore, ...(auto ? {resourceUnits:auto.resourceUnits} : {})};
+                innings.target = event.parScore + 1;
+                finishInnings(state, innings, "dls-termination");
+                if (state.result.marginType === "wickets") {
+                    state.result.marginType = "runs";
+                    state.result.margin = innings.runs - event.parScore;
+                }
+            } else {
+                requireCondition(event.kind === "revised" && Number.isSafeInteger(event.allocatedBalls) &&
+                    event.allocatedBalls >= minBalls && event.allocatedBalls >= innings.legalBalls &&
+                    event.allocatedBalls <= innings.maxBalls && Number.isSafeInteger(event.target) && event.target > 0,
+                    "Invalid revised allocation or verified target.");
+                const originalMaxBalls = innings.dls?.originalMaxBalls ?? innings.maxBalls;
+                innings.maxBalls = event.allocatedBalls;
+                innings.target = event.target;
+                innings.dls = {kind: "revised", target: event.target, allocatedBalls: event.allocatedBalls, originalMaxBalls, ...(auto ? {resourceUnits:auto.resourceUnits} : {})};
+                checkInningsEnd(state, innings);
+            }
+            break;
+        }
         case "select-openers":
             selectOpeners(
                 match,

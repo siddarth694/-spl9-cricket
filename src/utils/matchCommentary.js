@@ -240,6 +240,12 @@ export function generateEventAnnouncement(
     );
 
     switch (event.type) {
+        case "set-dls-minimum":
+            return {category:"decision", title:"DLS minimum overs", badge:"DLS", text:`Umpire set minimum overs to ${event.minimumOvers}.`};
+        case "remove-dls":
+            return {category:"decision", title:"DLS cancelled", badge:"DLS", text:"Umpire cancelled the DLS revision. Original target and allocation restored."};
+        case "verified-dls":
+            return {category:"decision", title:"DLS decision", badge:"DLS", text:event.kind === "revised" ? `Revised target: ${event.target} from ${event.allocatedBalls} legal balls.` : `Match stopped. Verified DLS par score: ${event.parScore}.`};
 
         case "select-openers":
 

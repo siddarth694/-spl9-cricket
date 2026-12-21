@@ -1,3 +1,5 @@
+import TeamShield from "../components/TeamShield.jsx";
+import {dlsResultText} from "../utils/dlsDisplay.js";
 import {
     useEffect,
     useMemo,
@@ -53,6 +55,8 @@ import {
     createMatchDraft
 } from "../utils/matchUtils";
 
+import {useMatchCardPayload} from "../utils/useMatchCardPayload.js";
+import {matchCardScore} from "../utils/matchCardScore.js";
 import "../styles/matches.css";
 import "../styles/simpleMatches.css";
 
@@ -255,18 +259,7 @@ function TeamDisplay({ team, fallback }) {
 
         <div className="match-team">
 
-            <div
-                className="match-team-logo"
-                style={{
-                    background:
-                        team?.color || "#475569"
-                }}
-            >
-
-                <Shield size={26} />
-
-            </div>
-
+            <TeamShield team={{...team,name:team?.name||fallback}} size={38}/>
             <strong>
 
                 {team?.name || fallback}
@@ -555,8 +548,8 @@ function MatchCard({
     const navigate = useNavigate();
     const [opened, setOpened] = useState(false);
 
-    const teamA = teams.find(t => t.id === match.teamAId);
-    const teamB = teams.find(t => t.id === match.teamBId);
+    const teamA = teams.find(t => String(t.id) === String(match.teamAId));
+    const teamB = teams.find(t => String(t.id) === String(match.teamBId));
 
     const nameA = match.playingXI?.teamA?.teamName ||
         teamA?.name || "Team A";
@@ -622,20 +615,16 @@ function MatchCard({
         }
     }
 
-    function teamRow(team, name) {
-        return (
-            <div className="sm-team-row">
-                <span
-                    className="sm-team-logo"
-                    style={{
-                        background: team?.color || "#167447"
-                    }}
-                >
-                    <Shield size={17} />
-                </span>
-                <strong>{name}</strong>
-            </div>
-        );
+    const payload = useMatchCardPayload(match);
+    const {scoreFor,situation:liveSituation}=matchCardScore(match,payload);
+    const tossName = String(match.toss?.winnerTeamId) === String(match.teamAId) ? nameA : String(match.toss?.winnerTeamId) === String(match.teamBId) ? nameB : null;
+    const tossText = tossName && ['bat','bowl'].includes(match.toss?.decision) ? `${tossName} elected to ${match.toss.decision}` : null;
+    const result = match.result;
+    const active = ['live','interrupted'].includes(match.status);
+    const situation = dlsResultText(result) ?? (result?.winnerTeamName ? `${result.winnerTeamName} won${result.margin != null && result.marginType ? ` by ${result.margin} ${result.marginType}` : ''}` : result?.type === 'tie' ? 'Match tied' : liveSituation);
+    function teamRow(team, name, id) {
+        const score = scoreFor(id);
+        return <div className="sm-team-row"><TeamShield team={{...team,name}} size={28}/><strong className="sm-team-name">{name}</strong>{score && <span className="sm-inline-score">{score.runs}/{score.wickets} <small>({score.overs})</small></span>}</div>;
     }
 
     function action(type, label) {
@@ -679,8 +668,8 @@ function MatchCard({
 
                 <div className="sm-card-body">
                     <div className="sm-teams">
-                        {teamRow(teamA, nameA)}
-                        {teamRow(teamB, nameB)}
+                        {teamRow(teamA, nameA, match.teamAId)}
+                        {teamRow(teamB, nameB, match.teamBId)}
                     </div>
 
                     <ArrowRight size={18} />
@@ -700,11 +689,10 @@ function MatchCard({
 
                 {match.replacementOf && <span className="sm-result">Replacement fixture</span>}
                 {match.result?.administrativeOutcome && <span className="sm-result">{match.result.administrativeOutcome} · {match.result.teamAPoints}–{match.result.teamBPoints} points</span>}
-                {match.result?.winnerTeamName && (
-                    <span className="sm-result">
-                        {match.result.winnerTeamName} won
-                    </span>
-                )}
+                {situation && <span className="sm-result">{situation}</span>}
+                {tossText && <span className="sm-match-meta">{tossText}</span>}
+                {scheduled && !tossText && <span className="sm-match-meta">Not started</span>}
+                {active && !payload && <span className="sm-match-meta">Waiting for live score…</span>}
             </button>
 
             {opened && (
@@ -1550,8 +1538,8 @@ export default function Matches() {
 
         venue: "",
 
-        gapMinutes: "90",
-        durationMinutes: "90",
+        gapMinutes: "180",
+        durationMinutes: "180",
 
         matchesPerDay: "2"
     });
@@ -2616,7 +2604,7 @@ export default function Matches() {
                                             }
                                         />
 
-                                        <Field label="Match duration (minutes)" type="number" min={15} max={720} required value={draft.durationMinutes} onChange={value => updateDraft("durationMinutes", value)} />
+                                        <Field label="Estimated match duration (minutes)" type="number" min={15} max={720} required value={draft.durationMinutes} onChange={value => updateDraft("durationMinutes", value)} />
 
                                         <Field
                                             label="Venue"
@@ -2800,7 +2788,7 @@ export default function Matches() {
 
                                         <div className="match-form-grid">
 
-                                            <Field label="Match duration (minutes)" type="number" min={15} max={720} required value={generator.durationMinutes} onChange={value => updateGenerator("durationMinutes", value)} />
+                                            <Field label="Estimated match duration (minutes)" type="number" min={15} max={720} required value={generator.durationMinutes} onChange={value => updateGenerator("durationMinutes", value)} />
                                             <Field
                                                 label="Gap Between Matches (minutes)"
                                                 type="number"

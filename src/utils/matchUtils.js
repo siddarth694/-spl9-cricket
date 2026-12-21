@@ -115,7 +115,7 @@ export function formatMatchTime(isoDate) {
     }).format(date) + " IST";
 }
 
-export function validateDuration(value = 90) {
+export function validateDuration(value = 180) {
     const minutes = Number(value);
     if (!Number.isInteger(minutes) || minutes < 15 || minutes > 720) throw new Error("Match duration must be 15–720 minutes.");
     return minutes;
@@ -133,7 +133,7 @@ export function createMatchDraft(matches = []) {
             new Date(Date.now() + 60 * 60 * 1000).toISOString()
         ),
         venue: "",
-        durationMinutes: 90,
+        durationMinutes: 180,
         notes: ""
     };
 }

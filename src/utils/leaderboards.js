@@ -12,7 +12,15 @@ export function leaderboardPlayers(records){
 export function rankPlayers(players,key,{team='',minBat=12,minBowl=12}={}){
  if(!categories.some(c=>c[0]===key))return [];
  const lower=['bowlAvg','economy','bowlSR'].includes(key);
- const compare=(a,b)=>key==='best'?b.best.wickets-a.best.wickets||a.best.runs-b.best.runs:lower?a[key]-b[key]:b[key]-a[key];
+ const primary=(a,b)=>key==='best'?b.best.wickets-a.best.wickets||a.best.runs-b.best.runs:lower?a[key]-b[key]:b[key]-a[key];
+ const award=key==='runs'||key==='wickets';
+ const compare=(a,b)=>primary(a,b)||(key==='runs'?compareBat(a,b):key==='wickets'?compareBowl(a,b):0);
  const eligible=players.filter(p=>(!team||p.teams.some(([id])=>id===team))&&p[key]!=null&&(key==='best'?p.best.wickets>0:lower?p[key]>=0:p[key]>0)&&(!['batAvg','batSR'].includes(key)||p.batBalls>=minBat)&&(!lower||p.bowlBalls>=minBowl)&&(key!=='allround'||p.runs>0&&p.wickets>0));
- return eligible.sort((a,b)=>compare(a,b)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id)).map((p,i,arr)=>({...p,rank:i===0?1:compare(arr[i-1],p)===0?arr.findIndex(x=>compare(x,p)===0)+1:i+1}));
+ return eligible.sort((a,b)=>compare(a,b)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id)).map((p,i,arr)=>({...p,rank:award?i+1:i===0?1:compare(arr[i-1],p)===0?arr.findIndex(x=>compare(x,p)===0)+1:i+1}));
 }
+
+const higher=(a,b)=>a===b?0:a==null?1:b==null?-1:a>b?-1:1;
+const lower=(a,b)=>higher(b,a)*(a==null||b==null?-1:1);
+const battingAverage=p=>p.outs===0&&p.runs>0?Infinity:p.batAvg;
+export const compareBat=(a,b)=>higher(battingAverage(a),battingAverage(b))||higher(a.batSR,b.batSR);
+export const compareBowl=(a,b)=>lower(a.economy,b.economy)||lower(a.bowlAvg,b.bowlAvg);

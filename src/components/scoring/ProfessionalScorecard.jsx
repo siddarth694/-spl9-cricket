@@ -1,3 +1,4 @@
+import {dlsResultText} from "../../utils/dlsDisplay.js";
 import {getCommentaryBadge} from '../../utils/commentaryEngine.js';
 import {Link} from "react-router-dom";
 import ShotAnalytics from './ShotAnalytics.jsx';
@@ -8,7 +9,7 @@ import '../../styles/professionalScorecard.css';
 
 const extraLabels = { wides: 'Wd', noBalls: 'Nb', byes: 'B', legByes: 'Lb', penaltyRuns: 'Penalty' };
 const format = n => Number.isFinite(n) ? n.toFixed(2) : '—';
-export default function ProfessionalScorecard({ innings: initialInnings, entries = [], result = null }) {
+export default function ProfessionalScorecard({ innings: initialInnings, entries = [], result = null, hideSummary = false }) {
     const chartId = useId();
     const [selected, setSelected] = useState(null);
     const entry = entries.find(e => e.id === selected) ?? entries.find(e => e.innings === initialInnings) ?? entries[0];
@@ -24,8 +25,11 @@ export default function ProfessionalScorecard({ innings: initialInnings, entries
     const path = points.map((r,i) => `${12 + i / Math.max(1, points.length - 1) * 296},${108 - r / max * 88}`).join(' ');
     return <div className="v3-scorecard-list professional-scorecard">
         {entries.length > 1 && <div className="psc-innings-tabs" role="group" aria-label="Select innings">{entries.map(e => <button type="button" key={e.id} aria-pressed={entry?.id === e.id} onClick={() => setSelected(e.id)}>{e.label}</button>)}</div>}
+        {dlsResultText(result) && <p className="psc-line"><strong>{dlsResultText(result)}</strong></p>}
         {result?.administrativeOutcome && <section className="psc-summary"><strong>{result.administrativeOutcome.replaceAll('-', ' ')}</strong><p>Points: {result.teamAPoints} – {result.teamBPoints} · NRR: {result.nrrPolicy}</p><p>{result.reason}</p></section>}
-        <header className="psc-summary"><strong>{card.team}</strong><h2 key={`${entry?.id}-${summary.runs}-${summary.wickets}`} className="psc-score-pop">{summary.runs}/{summary.wickets}</h2><p>{summary.overs} overs · CRR {format(summary.runRate)}</p><small>{summary.status?.replaceAll('-', ' ')}{card.endReason ? ` · ${String(card.endReason).replaceAll('-', ' ')}` : ''}</small></header>
+        {!hideSummary && <header className="psc-summary"><strong>{card.team}</strong><h2 key={`${entry?.id}-${summary.runs}-${summary.wickets}`} className="psc-score-pop">{summary.runs}/{summary.wickets}</h2><p>{summary.overs} overs · CRR {format(summary.runRate)}</p><small>{summary.status?.replaceAll('-', ' ')}{card.endReason ? ` · ${String(card.endReason).replaceAll('-', ' ')}` : ''}</small></header>}
+        {innings.dls?.kind === "abandoned" && <p className="psc-line"><strong>DLS par score: {innings.dls.parScore}</strong></p>}
+        {innings.dls?.kind === "revised" && <p className="psc-line"><strong>DLS revised target: {innings.target}</strong><span>{Math.floor(innings.maxBalls/innings.ballsPerOver)}.{innings.maxBalls%innings.ballsPerOver} overs</span></p>}
         <h3>Batting</h3>
         <div className="psc-scroll"><table className="v3-table"><thead><tr>{['Batter','R','B','4s','6s','SR'].map(h => <th scope="col" key={h}>{h}</th>)}</tr></thead><tbody>
             {batting.map(p => <tr key={p.playerId} className={p.isStriker && summary.status !== 'completed' ? 'psc-active' : ''}><td><strong><Link to={`/players/${encodeURIComponent(p.playerId)}`}>{p.name}</Link>{p.isStriker && summary.status !== 'completed' ? ' *' : ''}</strong><small className="v3-dismissal-text">{p.dismissalDescription}</small></td><td>{p.runs}</td><td>{p.balls}</td><td>{p.fours}</td><td>{p.sixes}</td><td>{p.balls ? format(p.strikeRate) : '—'}</td></tr>)}

@@ -51,8 +51,8 @@ function SquadTable({ players, retained = false }) {
 
     return (
 
-        <div className="overflow-x-auto">
-
+        <div className="spl-squad-table overflow-x-auto">
+            <div className="spl-squad-mobile">{players.map(p=><div className="spl-squad-row" key={p.id}><div><Link to={`/players/${encodeURIComponent(p.id)}`}>{p.name}</Link><small>{p.role}{retained?` · ${p.soldPoints===0?"Direct":"Paid"} retention`:""}</small></div><strong>{formatPoints(p.soldPoints)} pts</strong></div>)}{!players.length&&<p>No players yet</p>}</div>
             <table className="w-full text-left">
 
                 <thead className="bg-slate-800">
@@ -1098,7 +1098,7 @@ function Teams() {
 
                 </div>
 
-                <div className={sectionClass}>
+                <div className={sectionClass} hidden={!highestPaidRetention}>
 
                     <h2 className="text-xl font-bold flex items-center gap-2">
 

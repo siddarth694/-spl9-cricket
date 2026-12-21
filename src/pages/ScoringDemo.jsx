@@ -1,4 +1,7 @@
+import SpectatorScorecard from "../components/scoring/SpectatorScorecard.jsx";
+import {automaticAwardResult} from '../utils/matchAward.js';
 import { scorecardInnings } from "../utils/scorecardHistory.js";
+import { dlsResultSuffix } from "../utils/dlsDisplay.js";
 import ProfessionalScorecard from "../components/scoring/ProfessionalScorecard";
 import { liveAdministrativeResult } from "../utils/liveAdministrativeResult.js";
 import "../styles/advancedPitch.css";
@@ -90,6 +93,7 @@ import {
     applyValidatedEvent,
     replayValidatedEvents
 } from "../utils/scoringValidation";
+import { undoDeliveryHistory } from "../utils/undoDeliveryHistory.js";
 
 import {
     WICKET_TYPES,
@@ -409,8 +413,7 @@ function Scoreboard({ innings, onStrike }) {
                             innings.ballsPerOver
                         )}
                         {" / "}
-                        {innings.maxBalls /
-                            innings.ballsPerOver}
+                        {formatOvers(innings.maxBalls, innings.ballsPerOver)}
                     </span>
 
                     <div className="v3-rate">
@@ -456,7 +459,7 @@ function Scoreboard({ innings, onStrike }) {
                 {innings.target != null && (
                     <div className="v3-target">
 
-                        Target {innings.target}
+                        {innings.dls?.kind === "revised" ? "DLS revised target" : "Target"} {innings.target}
                         {" · "}
                         Need {summary.runsRequired}
                         {" from "}
@@ -1051,6 +1054,8 @@ export default function ScoringDemo({
     const [screen, setScreen] =
         useState("score");
 
+    const [pendingBowler, setPendingBowler] = useState(null);
+
     const [exceptionAction, setExceptionAction] =
         useState("");
 
@@ -1455,12 +1460,14 @@ export default function ScoringDemo({
         superOverSession?.state.status === "completed"
             ? {
                 ...superOverSession.state.result,
+                ...(regularSession.state.result?.dls ? {dls: regularSession.state.result.dls} : {}),
                 decidedBy: "super-over",
                 round: superOverSession.round
             }
             : tieDecision?.action === "declare-tie"
                 ? {
                     type: "tie",
+                    ...(regularSession.state.result?.dls ? {dls: regularSession.state.result.dls} : {}),
                     decidedBy: "super-over"
                 }
                 : null;
@@ -1516,6 +1523,7 @@ export default function ScoringDemo({
             try { selectedResult = liveAdministrativeResult(regularSession.state, administrative); }
             catch (error) { setError(error.message); return; }
         }
+        selectedResult = automaticAwardResult(regularSession, selectedResult);
         const confirmed = window.confirm(
             "Officially end this match? " +
             "The result will be locked."
@@ -1627,7 +1635,7 @@ export default function ScoringDemo({
                         ? provisionalResult.winnerTeamName + " won"
                         : provisionalResult.type === "tie"
                             ? "Match tied"
-                            : "No result"}
+                            : "No result"}{dlsResultSuffix(provisionalResult)}
                 </strong>
 
                 {provisionalResult.margin != null && (
@@ -1799,10 +1807,11 @@ export default function ScoringDemo({
     );
 
     const canOpenUmpire = Boolean(
-        !state.exceptionalHistory?.length &&
+        (!state.exceptionalHistory?.length || (!isSuperOver && state.innings.length === 2)) &&
         !activeLocked &&
         umpireStatusSupported &&
         (
+            (!isSuperOver && state.innings.length === 2 && ["awaiting-batter", "awaiting-bowler"].includes(state.status)) ||
             canScore ||
             canCorrect ||
             canDeadBall ||
@@ -2395,7 +2404,7 @@ export default function ScoringDemo({
             return null;
         }
 
-        if (correctionActive || umpireActive || superOverActive || activeLocked) {
+        if (correctionActive || (umpireActive && !(screen === "umpire-menu" && ["verified-dls", "remove-dls", "set-dls-minimum"].includes(event.type))) || superOverActive || activeLocked) {
             return null;
         }
 
@@ -2442,7 +2451,8 @@ export default function ScoringDemo({
                 result.event
             );
 
-            go("score");
+            if (event.type !== "set-dls-minimum") go("score");
+            else setError("");
 
             return result.state;
 
@@ -2542,7 +2552,7 @@ export default function ScoringDemo({
 
             const result = replayValidatedEvents(
                 activeMatch,
-                events.slice(0, index)
+                undoDeliveryHistory(events, index, activeMatch)
             );
 
             if (!result.success) {
@@ -3471,6 +3481,7 @@ export default function ScoringDemo({
                     regularState={state}
                     onConfirm={confirmSuperOverSetup}
                     onBack={() => go("score")}
+                    hideBack
                 />
             );
         }
@@ -3600,6 +3611,7 @@ export default function ScoringDemo({
                     onOverthrow={openOverthrowDecision}
                     onCorrection={openRunCorrection}
                     onStrike={changeStrikerOnly}
+                    onDls={!isSuperOver && !activeLocked ? record : null}
                     onBack={() => go("score")}
                 />
             );
@@ -4017,8 +4029,9 @@ export default function ScoringDemo({
         // NEXT BOWLER
 
         if (state.status === "awaiting-bowler") {
-
+            const bowlerSelectionKey = `${activeMatch.id}:${innings.number}:${innings.legalBalls}:${events.length}`;
             return (
+                <>
                 <Players
                     title="Next bowler"
                     subtitle="Over completed"
@@ -4040,10 +4053,17 @@ export default function ScoringDemo({
                             ` · ${remaining} balls available`
                         );
                     }}
-                    onSelect={selectNextBowler}
+                    selected={pendingBowler?.key === bowlerSelectionKey ? pendingBowler.id : null}
+                    onSelect={id => setPendingBowler({key: bowlerSelectionKey, id})}
                     onSkip={() => go("retirement-menu")}
                     skipLabel="Retirement options"
                 />
+                <button type="button" className="v3-primary"
+                    disabled={pendingBowler?.key !== bowlerSelectionKey || !bowlers.some(p => playerId(p) === pendingBowler?.id)}
+                    onClick={() => { const id = pendingBowler.id; setPendingBowler(null); selectNextBowler(id); }}>
+                    Confirm next bowler
+                </button>
+                </>
             );
         }
 
@@ -4100,7 +4120,7 @@ export default function ScoringDemo({
                         subtitle={
                             `${state.result?.margin ?? ""} ${
                                 state.result?.marginType ?? ""
-                            }`
+                            }${dlsResultSuffix(state.result)}`
                         }
                     />
 
@@ -5218,7 +5238,7 @@ export default function ScoringDemo({
                 <section className="v3-step">
 
                     <Heading title="Professional scorecard" />
-                    <ProfessionalScorecard innings={innings} entries={scorecardInnings(regularSession, superOverRounds, superOverSession)} result={finalization?.confirmed ? finalization.result : null} />
+                    <ProfessionalScorecard innings={innings} entries={scorecardInnings(regularSession, superOverRounds, superOverSession)} result={finalization?.confirmed ? finalization.result : provisionalResult} />
 
                     <button
                         className="v3-primary"
@@ -5542,6 +5562,7 @@ export default function ScoringDemo({
         return () => window.removeEventListener("popstate", onBack, true);
     }, []);
 
+    if (officiallyEnded && liveMatch && liveMatch.status === 'completed') return <><SpectatorScorecard match={{...liveMatch,result:liveMatch.result??finalization.result}} payload={persistentPayload} live={cloudEnabled} ready={true}/><section className="cm-admin spectator-panel"><h2>Match management</h2>{renderFinalization()}{cloudError&&<p role="alert">{cloudError}</p>}</section></>;
     return (
         <main
             className={
@@ -5610,27 +5631,6 @@ export default function ScoringDemo({
             <header className="v3-topbar">
 
                 <button
-                    type="button"
-                    className="pitch-focus-button"
-                    aria-pressed={pitchFocus}
-                    title={
-                        pitchFocus
-                            ? "Exit focus mode"
-                            : "Enter focus mode"
-                    }
-                    onClick={() =>
-                        setPitchFocus(previous => !previous)
-                    }
-                >
-                    <span aria-hidden="true">
-                        {pitchFocus ? "⊟" : "⛶"}
-                    </span>
-
-                    {pitchFocus ? "Exit" : "Focus"}
-
-                </button>
-
-                <button
                     className="v3-icon-button"
                     onClick={handleBack}
                     aria-label="Back"
@@ -5654,36 +5654,7 @@ export default function ScoringDemo({
 
                 </div>
 
-                <button
-                    type="button"
-                    className="v3-icon-button"
-                    aria-label="Open match commentary"
-                    title="Commentary"
-                    onClick={() => go("commentary")}
-                    disabled={
-                        screen !== "score" &&
-                        screen !== "commentary"
-                    }
-                >
-                    <span style={{
-                        fontSize: 17,
-                        fontWeight: 800
-                    }}>☰</span>
-                </button>
-
-                <span className="v3-live">
-                    <i /> DEMO
-                </span>
-
-                <button
-                    className="v3-icon-button"
-                    onClick={resetDemo}
-                    aria-label="Reset demo"
-                >
-                    <RotateCcw size={18} />
-                </button>
-
-            </header>
+</header>
 
             {error && (
 
@@ -5880,6 +5851,7 @@ export default function ScoringDemo({
 
             </div>
 
+            {["scorecard","commentary","history"].includes(screen) && <div className="spl-return-dock"><button className="v3-primary" onClick={()=>go("score")}>Return to scoring</button></div>}
             {screen !== "commentary" && [
                 "awaiting-batter",
                 "awaiting-bowler"

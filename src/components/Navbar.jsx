@@ -235,7 +235,7 @@ export default function Navbar() {
 
 const secondaryLinks = [
     { to: "/teams", label: "Teams", icon: Shield },
-        { to: "/tournament", label: "Tournament", icon: Settings2 },
+
         { to: "/historical-analytics", label: "Historical Analytics", icon: ListOrdered },
         { to: "/reports", label: "Reports", icon: ListOrdered },
     {
@@ -256,6 +256,7 @@ const secondaryLinks = [
 ];
 
 if (isAdmin && !authLoading) {
+    secondaryLinks.push({ to: "/tournament", label: "Tournament Rules", icon: Settings2 });
     secondaryLinks.push({
         to: "/settings",
         label: "Settings",

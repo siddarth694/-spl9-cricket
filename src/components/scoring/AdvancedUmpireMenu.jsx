@@ -1,7 +1,9 @@
+import { automaticDls, dlsMinimumOvers } from "../../utils/automaticDls.js";
+import { useState } from "react";
 // D36_UMPIRE_INTEGRATION
 
 import {
-    ShieldCheck,
+    ShieldCheck, CloudRain,
     MinusCircle,
     Ban,
     CircleStop,
@@ -31,10 +33,33 @@ export default function AdvancedUmpireMenu({
     onOverthrow,
     onCorrection,
     onStrike,
+    onDls,
     onBack
 }) {
     const innings = getCurrentInnings(session.state);
     const summary = getInningsSummary(innings);
+    const [showDls, setShowDls] = useState(false);
+    const [kind, setKind] = useState("revised");
+    const [allocation, setAllocation] = useState(String(innings.maxBalls));
+
+    const minimum = dlsMinimumOvers(innings);
+    const [minimumChoice, setMinimumChoice] = useState(String(minimum));
+    const [minimumSaved, setMinimumSaved] = useState(false);
+    const [approved, setApproved] = useState(false);
+    const [confirmRemove, setConfirmRemove] = useState(false);
+    const first = session.state.innings[0];
+    const dlsAvailable = onDls && innings.number === 2 && ["scoring", "awaiting-batter", "awaiting-bowler", "awaiting-openers"].includes(session.state.status);
+    let calculated, dlsError;
+    if(dlsAvailable) try { calculated=automaticDls(first,innings,kind === "revised" ? Number(allocation) : innings.maxBalls); } catch(e){dlsError=e.message;}
+    function submitDls(e) {
+        e.preventDefault();
+        if (!dlsAvailable || !approved || !calculated || (kind === "abandoned" && !calculated.eligible)) return;
+        onDls({type:"verified-dls", kind, source:"ICC Standard Edition automatic", automatic:true, umpireApproved:true,
+            atBalls:innings.legalBalls, atRuns:innings.runs, atWickets:innings.wickets,
+            previousMaxBalls:innings.maxBalls, previousTarget:innings.target,
+            firstRuns:first.runs, firstBalls:first.legalBalls, firstWickets:first.wickets,
+            ...(kind === "revised" ? {allocatedBalls:Number(allocation), target:calculated.target} : {parScore:calculated.par})});
+    }
 
     const canScore = session.state.status === "scoring";
 
@@ -128,14 +153,14 @@ export default function AdvancedUmpireMenu({
                     </strong>
 
                     <div>
-                        <strong>{summary.overs}</strong>
+                        <strong>{summary.overs}{innings.dls?.kind === "revised" ? `/${Math.floor(innings.maxBalls/innings.ballsPerOver)}.${innings.maxBalls%innings.ballsPerOver}` : ""}</strong>
                         <small>OVERS</small>
                     </div>
                 </div>
 
                 {innings.target != null && (
                     <div className="aum-target">
-                        Target {innings.target}
+                        {innings.dls?.kind === "revised" ? "DLS revised target" : "Target"} {innings.target}
                         {" · Need "}
                         {summary.runsRequired}
                         {" from "}
@@ -205,6 +230,24 @@ export default function AdvancedUmpireMenu({
                 SELECT DECISION
             </div>
 
+            {dlsAvailable && <section className="aum-dls">
+                <button type="button" className="aum-action" data-tone="teal" aria-expanded={showDls} onClick={() => setShowDls(v => !v)}><div className="aum-action-icon"><CloudRain size={23}/></div><div className="aum-action-info"><strong>Rain interruption / DLS</strong><small>{innings.dls ? "Revision active" : "Par score and revised target"}</small></div><ChevronRight size={19}/></button>
+                {showDls && <form className="aum-dls-body" onSubmit={submitDls}>
+                    <small>Standard Edition · automatic</small>
+                    <label>Minimum overs for DLS result<select value={minimumChoice} disabled={Boolean(innings.dls)} onChange={e=>{setMinimumChoice(e.target.value);setApproved(false);setMinimumSaved(false);}}>{Array.from({length:Math.floor((innings.dls?.originalMaxBalls ?? innings.maxBalls)/innings.ballsPerOver)},(_,i)=><option key={i+1} value={i+1}>{i+1} overs</option>)}</select></label>
+                    {Number(minimumChoice)!==minimum && !innings.dls && <button type="button" className="aum-dls-primary" onClick={()=>{const next=onDls({type:"set-dls-minimum",minimumOvers:Number(minimumChoice),umpireApproved:true});if(next){setMinimumSaved(true);setApproved(false);}}}>Confirm minimum overs (umpire approval)</button>}
+                    <small role="status">{minimumSaved && Number(minimumChoice)===minimum ? `Minimum saved: ${minimum} overs. Continue with DLS below.` : `Current minimum: ${minimum} overs. Confirm changes before applying DLS.`}</small>
+                    <div className="aum-dls-metrics"><div><small>Current score</small><strong>{innings.runs}/{innings.wickets}</strong></div><div><small>Par score</small><strong>{calculated?.par ?? "—"}</strong></div></div>
+                    {calculated && <strong className="aum-dls-margin">{calculated.margin===0?'Level':`${Math.abs(calculated.margin)} runs ${calculated.margin>0?'ahead':'behind'}`}</strong>}
+                    <div className="aum-dls-options">{[["revised","Revise overs"],["abandoned","End match"]].map(([value,label])=><button type="button" key={value} aria-pressed={kind===value} onClick={()=>{setKind(value);setApproved(false);setConfirmRemove(false);}}>{label}</button>)}</div>
+                    {kind === "revised" && <><label>New total overs<select value={allocation} onChange={e=>{setAllocation(e.target.value);setApproved(false);}}>{Array.from({length:Math.max(0,innings.maxBalls-Math.max(innings.legalBalls,minimum*innings.ballsPerOver)+1)},(_,i)=>innings.maxBalls-i).map(b=><option key={b} value={b}>{Math.floor(b/6)}.{b%6} overs ({b} balls)</option>)}</select></label><div className="aum-dls-metrics"><div><small>Revised target</small><strong>{calculated?.target ?? "—"}</strong></div><div><small>Balls remaining</small><strong>{Number(allocation)-innings.legalBalls}</strong></div></div></>}
+                    {dlsError && <p role="alert">{dlsError}</p>}
+                    {calculated && !calculated.eligible && <small>Provisional only. Minimum {minimum} overs required for a rain-stopped result.</small>}
+                    <label className="aum-dls-check"><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/> Umpire approved</label>
+                    <button type="submit" className="aum-dls-primary" disabled={Number(minimumChoice)!==minimum||!approved||!calculated||(kind==='abandoned'&&!calculated.eligible)||(kind==='revised'&&Number(allocation)>=innings.maxBalls)}> {kind==='revised'?'Apply revised target':'Declare DLS result'}</button>
+                    {innings.dls?.kind==='revised' && <><button type="button" className="aum-dls-remove" onClick={()=>setConfirmRemove(v=>!v)}>Remove DLS / return to normal scoring</button>{confirmRemove && <><p>Restore the original target and overs? All recorded deliveries will be kept.</p><button type="button" className="aum-dls-remove" onClick={()=>onDls({type:"remove-dls",umpireApproved:true,atBalls:innings.legalBalls,previousMaxBalls:innings.maxBalls,previousTarget:innings.target})}>Confirm umpire cancellation</button></>}</>}
+                </form>}
+            </section>}
             <div className="aum-actions">
 
                 {actions.map(action => {

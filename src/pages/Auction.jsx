@@ -1,3 +1,4 @@
+import '../styles/fivePages.css';
 import { SEASON_NUMBER } from "../utils/season.js";
 import { useState, useEffect } from "react";
 
@@ -567,11 +568,11 @@ function Auction() {
 
     return (
 
-        <div className="p-2 sm:p-6 max-w-[1600px] mx-auto">
+        <div className="spl-auction-five p-2 sm:p-6 max-w-[1600px] mx-auto min-w-0">
 
             {/* PAGE HEADER */}
 
-            <h1 className="text-3xl font-bold flex items-center gap-3">
+            <h1 className="text-xl sm:text-3xl font-bold flex items-center gap-2">
 
                 <Gavel className="text-yellow-400" />
 
@@ -753,7 +754,7 @@ function Auction() {
 
             {highestSale && highestPlayer && highestTeam && (
 
-                <div className="mt-6 bg-yellow-500/5 border border-yellow-500/40 rounded-xl p-5">
+                <div className="mt-4 bg-yellow-500/5 border border-yellow-500/40 rounded-xl p-3 sm:p-5">
 
                     <div className="flex items-center gap-3">
 
@@ -765,10 +766,10 @@ function Auction() {
                         <div>
 
                             <p className="text-yellow-400 font-bold">
-                                Highest Auction Purchase
+                                Highest Bid
                             </p>
 
-                            <h2 className="text-2xl font-bold mt-2">
+                            <h2 className="text-lg sm:text-2xl font-bold mt-2">
                                 {highestPlayer.name}
                             </h2>
 
@@ -1662,7 +1663,7 @@ function Auction() {
 
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="five-auction-mobile">{auctionResults.map(result=><article className="spl-card p-3" key={result.id}><div className="five-line"><div><strong>{result.player.name}</strong><small>{result.player.role}</small><small>{result.team.name}</small></div><div className="text-right"><strong>{result.points.toLocaleString('en-IN')} pts</strong><small>{result.type==='Retained'?(result.points===0?'Direct retention':'Paid retention'):'Sold'}</small></div></div><small>{new Date(result.date).toLocaleString('en-IN')}</small></article>)}{!auctionResults.length&&<p>{databaseReady?'No matching auction results':'Waiting for auction data'}</p>}</div><div className="overflow-x-auto five-auction-desktop">
 
                     <table className="w-full text-left whitespace-nowrap">
 

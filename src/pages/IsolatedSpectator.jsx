@@ -1,3 +1,8 @@
+import {watchVisibleScore} from '../utils/spectatorTraffic.js';
+import ResultPoster from "../components/ResultPoster.jsx";
+import UpcomingMatch from '../components/scoring/UpcomingMatch.jsx';
+import '../styles/leaderboardsClassic.css';
+import {Trophy, ChevronLeft, Moon, Sun, Share2} from 'lucide-react';
 import {watchRelay} from '../utils/relaySpectator.js';
 import {readCompactLive} from '../utils/compactLive.js';
 import {useEffect,useState,useMemo} from 'react';
@@ -21,7 +26,9 @@ export default function IsolatedSpectator({matchId}) {
     const [live,setLive]=useState(false), [ready,setReady]=useState(false), [error,setError]=useState(''), [retry,setRetry]=useState(0);
     const [names,setNames]=useState({});
     const [detailWanted,setDetailWanted]=useState(false), [detail,setDetail]=useState(null), [detailError,setDetailError]=useState('');
-    const {setTheme}=useTheme();
+    const {setTheme,isDark}=useTheme();
+    const [shareStatus,setShareStatus]=useState('');
+    async function shareMatch(){try{if(navigator.share){await navigator.share({title:'SPL Match Centre',url:window.location.href});}else if(navigator.clipboard){await navigator.clipboard.writeText(window.location.href);setShareStatus('Match link copied');}else{setShareStatus(window.location.href);}}catch(e){if(e.name!=='AbortError')setShareStatus('Unable to share. Copy the address from your browser.');}}
     useEffect(()=>{
         let active=true;
         const directSubscribe=(onData,onError)=>{
@@ -68,7 +75,7 @@ export default function IsolatedSpectator({matchId}) {
             }});
             return ()=>{closed=true;stopRelay?.();direct?.();};
         };
-        const stop=shareSpectator({key,subscribe,onData:value=>{
+        const stop=watchVisibleScore({visibility:document,subscribe:(onData,onError)=>shareSpectator({key,subscribe,onData,onError}),onPause:()=>setLive(false),onData:value=>{
             if(!active)return;
             setPair(value);setReady(true);setLive(value.live);setError('');
             if(value.live&&['completed','cancelled','noResult'].includes(value.match.status)){
@@ -81,12 +88,12 @@ export default function IsolatedSpectator({matchId}) {
     const compact=useMemo(()=>readCompactLive(match),[match]);
     const hasCompact=!!compact;
     useEffect(()=>{
-        if(!detailWanted||!hasCompact)return;
+        if(pair?.relay||(!detailWanted&&match?.status!=='completed')||!hasCompact)return;
         let active=true;setDetailError('');metrics.start();
         const stop=onSnapshot(doc(db,'scorecards',matchId),{includeMetadataChanges:true},snap=>{if(!active)return;const data=snap.exists()?snap.data():null;const confirmed=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;metrics.record(data,confirmed);setDetail({data,confirmed});},e=>{if(active)setDetailError(e.message);});
         return ()=>{active=false;stop();setDetail(null);};
-    },[detailWanted,hasCompact,matchId,retry]);
-    const fullScore=hasCompact?(detail?.data&&coherentScore(match,detail.data)?detail.data:null):pair?.score;
+    },[detailWanted,hasCompact,matchId,retry,match?.status,pair?.relay]);
+    const fullScore=pair?.relay?(coherentScore(match,pair.score)?pair.score:null):hasCompact?(detail?.data&&coherentScore(match,detail.data)?detail.data:null):pair?.score;
     const needsNames=!!match&&(!match.playingXI?.teamA?.teamName&&!match.teamAName || !match.playingXI?.teamB?.teamName&&!match.teamBName);
     useEffect(()=>{
         if(!needsNames)return;let active=true;
@@ -98,6 +105,7 @@ export default function IsolatedSpectator({matchId}) {
         try {const payload=JSON.parse(fullScore.sessionJson);if(payload?.regularSession?.state?.matchId!==matchId||!Array.isArray(payload.regularSession.events)||!Array.isArray(payload.regularSession.state.innings))throw Error('Invalid saved scorecard');return {payload,invalid:''};}
         catch(e){return {payload:null,invalid:e.message};}
     },[fullScore?.sessionJson,matchId]);
-    return <div className="spl-app"><header className="spl-match-header"><Link to="/matches" aria-label="Back to matches">‹</Link><strong>Match Centre</strong><button type="button" onClick={()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}>Theme</button></header>
-    {match?<SpectatorScorecard payload={compact??payload} fullPayload={payload} compact={hasCompact} onDetailWanted={setDetailWanted} detailError={detailError} cloud={fullScore} live={live&&!invalid} match={{...match,teamAName:match.teamAName??names[String(match.teamAId)],teamBName:match.teamBName??names[String(match.teamBId)]}} ready={ready} error={error||invalid} onRetry={()=>{setLive(false);setRetry(n=>n+1);}}/>:<div className="spl-card p-6" role="status">{error||'Connecting to live match…'} {error&&<button onClick={()=>setRetry(n=>n+1)}>Retry</button>}</div>}</div>;
+    return <div className={`spl-app ${match?.status==='completed'?'cm-completed-shell':''}`}><header className="spl-match-header spl-branded-match"><Link to="/matches" aria-label="Back to matches"><ChevronLeft size={23}/></Link><Trophy size={25} aria-hidden="true"/><div className="spl-match-brand"><strong>SPL</strong><small>SEASON {String(SEASON_NUMBER).padStart(2,'0')}</small></div><button type="button" aria-label={isDark?'Switch to light theme':'Switch to dark theme'} onClick={()=>setTheme(isDark?'light':'dark')}>{isDark?<Sun size={21}/>:<Moon size={21}/>}</button><button type="button" aria-label="Share match" onClick={shareMatch}><Share2 size={21}/></button></header>{shareStatus&&<p className="spl-share-status" role="status">{shareStatus}</p>}
+
+    {match?(['scheduled','postponed'].includes(match.status)?<UpcomingMatch match={match}/>:<SpectatorScorecard payload={compact??payload} fullPayload={payload} compact={hasCompact} onDetailWanted={setDetailWanted} detailError={detailError} cloud={fullScore} live={live&&!invalid} match={{...match,teamAName:match.teamAName??names[String(match.teamAId)],teamBName:match.teamBName??names[String(match.teamBId)]}} ready={ready} error={error||invalid} onRetry={()=>{setLive(false);setRetry(n=>n+1);}}/>):<div className="spl-card p-6" role="status">{error||'Connecting to live match…'} {error&&<button onClick={()=>setRetry(n=>n+1)}>Retry</button>}</div>}</div>;
 }

@@ -1,3 +1,4 @@
+import Readiness from "../components/Readiness.jsx";
 import { SEASON_NUMBER, SEASON_ID, assertSeason } from "../utils/season.js";
 import { useState, useRef, useEffect } from "react";
 
@@ -1340,6 +1341,7 @@ function Settings() {
                 Manage cloud data, teams, budgets, rules and backups.
 
             </p>
+            {isAdmin && <Readiness data={data} live={databaseReady && isLive && !syncError}/>}
 
             <div className="flex flex-wrap gap-3 mt-4">
 
