@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import TeamShield from "../components/TeamShield.jsx";
 import {dlsResultText} from "../utils/dlsDisplay.js";
 import {useMatchCardPayload} from "../utils/useMatchCardPayload.js";
@@ -131,6 +132,7 @@ function TeamLogo({team}) {return <TeamShield team={team} size={36}/>;}
     }
 
 export default function Dashboard() {
+    useEffect(() => { window.dispatchEvent(new Event("spl:home-ready")); }, []);
 
     const auction = useAuction();
     const matchContext = useMatches();

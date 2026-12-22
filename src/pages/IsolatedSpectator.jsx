@@ -1,3 +1,4 @@
+import {relayEligible,subscribeWithFallback} from '../utils/relayRouting.js';
 import {watchVisibleScore} from '../utils/spectatorTraffic.js';
 import ResultPoster from "../components/ResultPoster.jsx";
 import UpcomingMatch from '../components/scoring/UpcomingMatch.jsx';
@@ -5,7 +6,7 @@ import '../styles/leaderboardsClassic.css';
 import {Trophy, ChevronLeft, Moon, Sun, Share2} from 'lucide-react';
 import {watchRelay} from '../utils/relaySpectator.js';
 import {readCompactLive} from '../utils/compactLive.js';
-import {useEffect,useState,useMemo} from 'react';
+import {useEffect,useState,useMemo,useCallback} from 'react';
 import {Link} from 'react-router-dom';
 import {doc,onSnapshot,getDocFromServer} from 'firebase/firestore';
 import {db,USING_EMULATORS} from '../firebaseBase.js';
@@ -65,15 +66,9 @@ export default function IsolatedSpectator({matchId}) {
         const subscribe=(onData,onError)=>{
             const test=USING_EMULATORS && import.meta.env.VITE_SPL_RELAY_TEST==='true' && ['demo-spl-cricket','demo-spl-browser225'].includes(db.app.options.projectId);
             const configured=import.meta.env.VITE_SPL_RELAY_URL;
-            const allowed=String(import.meta.env.VITE_SPL_RELAY_MATCH_IDS??'').split(',').includes(matchId);
-            const publicRelay=!USING_EMULATORS && allowed && import.meta.env.VITE_SPL_RELAY_SEASON===SEASON_ID && /^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(configured??'');
+            const publicRelay=relayEligible({matchId,allowedIds:import.meta.env.VITE_SPL_RELAY_MATCH_IDS,configured,configuredSeason:import.meta.env.VITE_SPL_RELAY_SEASON,season:SEASON_ID,emulator:USING_EMULATORS});
             if(!test&&!publicRelay)return directSubscribe(onData,onError);
-            let direct,stopRelay,closed=false;
-            stopRelay=watchRelay({base:test?'http://127.0.0.1:8296':configured,matchId,season:SEASON_ID,readCompact:readCompactLive,onData,onError:e=>{
-                if(closed)return;
-                if(test&&e.message.startsWith('Legacy match')){stopRelay?.();direct=directSubscribe(onData,onError);}else onError(e);
-            }});
-            return ()=>{closed=true;stopRelay?.();direct?.();};
+            return subscribeWithFallback({relay:(data,error)=>watchRelay({base:test?'http://127.0.0.1:8296':configured,matchId,season:SEASON_ID,readCompact:readCompactLive,onData:data,onError:error}),direct:directSubscribe,onData,onError});
         };
         const stop=watchVisibleScore({visibility:document,subscribe:(onData,onError)=>shareSpectator({key,subscribe,onData,onError}),onPause:()=>setLive(false),onData:value=>{
             if(!active)return;
@@ -89,8 +84,22 @@ export default function IsolatedSpectator({matchId}) {
     const hasCompact=!!compact;
     useEffect(()=>{
         if(pair?.relay||(!detailWanted&&match?.status!=='completed')||!hasCompact)return;
-        let active=true;setDetailError('');metrics.start();
-        const stop=onSnapshot(doc(db,'scorecards',matchId),{includeMetadataChanges:true},snap=>{if(!active)return;const data=snap.exists()?snap.data():null;const confirmed=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;metrics.record(data,confirmed);setDetail({data,confirmed});},e=>{if(active)setDetailError(e.message);});
+        let active=true;setDetailError('');
+        const stop=watchVisibleScore({visibility:document,
+            subscribe:(onData,onError)=>{
+                metrics.start();let last;
+                return onSnapshot(doc(db,'scorecards',matchId),{includeMetadataChanges:true},snap=>{
+                    const data=snap.exists()?snap.data():null;
+                    const confirmed=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;
+                    const signature=JSON.stringify([data,confirmed]);
+                    if(signature===last)return;last=signature;
+                    metrics.record(data,confirmed);onData({data,confirmed});
+                },onError);
+            },
+            onData:value=>{if(active){setDetail(value);setDetailError('');}},
+            onError:e=>{if(active)setDetailError(e.message);},
+            onPause:()=>{if(active)setDetail(value=>value?{...value,confirmed:false}:null);}
+        });
         return ()=>{active=false;stop();setDetail(null);};
     },[detailWanted,hasCompact,matchId,retry,match?.status,pair?.relay]);
     const fullScore=pair?.relay?(coherentScore(match,pair.score)?pair.score:null):hasCompact?(detail?.data&&coherentScore(match,detail.data)?detail.data:null):pair?.score;
@@ -105,7 +114,9 @@ export default function IsolatedSpectator({matchId}) {
         try {const payload=JSON.parse(fullScore.sessionJson);if(payload?.regularSession?.state?.matchId!==matchId||!Array.isArray(payload.regularSession.events)||!Array.isArray(payload.regularSession.state.innings))throw Error('Invalid saved scorecard');return {payload,invalid:''};}
         catch(e){return {payload:null,invalid:e.message};}
     },[fullScore?.sessionJson,matchId]);
+    const displayMatch=useMemo(()=>match?({...match,teamAName:match.teamAName??names[String(match.teamAId)],teamBName:match.teamBName??names[String(match.teamBId)]}):null,[match,names]);
+    const retryScore=useCallback(()=>{setLive(false);setRetry(n=>n+1);},[]);
     return <div className={`spl-app ${match?.status==='completed'?'cm-completed-shell':''}`}><header className="spl-match-header spl-branded-match"><Link to="/matches" aria-label="Back to matches"><ChevronLeft size={23}/></Link><Trophy size={25} aria-hidden="true"/><div className="spl-match-brand"><strong>SPL</strong><small>SEASON {String(SEASON_NUMBER).padStart(2,'0')}</small></div><button type="button" aria-label={isDark?'Switch to light theme':'Switch to dark theme'} onClick={()=>setTheme(isDark?'light':'dark')}>{isDark?<Sun size={21}/>:<Moon size={21}/>}</button><button type="button" aria-label="Share match" onClick={shareMatch}><Share2 size={21}/></button></header>{shareStatus&&<p className="spl-share-status" role="status">{shareStatus}</p>}
 
-    {match?(['scheduled','postponed'].includes(match.status)?<UpcomingMatch match={match}/>:<SpectatorScorecard payload={compact??payload} fullPayload={payload} compact={hasCompact} onDetailWanted={setDetailWanted} detailError={detailError} cloud={fullScore} live={live&&!invalid} match={{...match,teamAName:match.teamAName??names[String(match.teamAId)],teamBName:match.teamBName??names[String(match.teamBId)]}} ready={ready} error={error||invalid} onRetry={()=>{setLive(false);setRetry(n=>n+1);}}/>):<div className="spl-card p-6" role="status">{error||'Connecting to live match…'} {error&&<button onClick={()=>setRetry(n=>n+1)}>Retry</button>}</div>}</div>;
+    {match?(['scheduled','postponed'].includes(match.status)?<UpcomingMatch match={match}/>:<SpectatorScorecard payload={compact??payload} fullPayload={payload} compact={hasCompact} onDetailWanted={setDetailWanted} detailError={detailError} cloud={fullScore} live={live&&!invalid} match={displayMatch} ready={ready} error={error||invalid} onRetry={retryScore}/>):<div className="spl-card p-6" role="status">{error||'Connecting to live match…'} {error&&<button onClick={()=>setRetry(n=>n+1)}>Retry</button>}</div>}</div>;
 }

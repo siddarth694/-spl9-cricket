@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import worker from '../relay/worker.mjs';
+import {createEligibility} from '../relay/eligibility.mjs';
+let time=0,loads=0,ids=['m1'],fail=false;
+const eligible=createEligibility(async()=>{loads++;if(fail)throw Error();return ids;},{now:()=>time});
+assert.deepEqual(await Promise.all(Array.from({length:1000},()=>eligible('m1'))),Array(1000).fill(true));assert.equal(loads,1);
+assert.equal(await eligible('unknown'),false);ids.push('m2');time=60001;assert.equal(await eligible('m2'),true);assert.equal(loads,2);
+time=120002;fail=true;await assert.rejects(eligible('m1'));await assert.rejects(eligible('m1'));assert.equal(loads,3);
+let objects=0;const env={AUTO_MATCHES:'true',SEASON_ID:'season9',SEASON_CATALOG:{idFromName:x=>x,get:()=>({fetch:async req=>Response.json({eligible:req.url.endsWith('/m1')})})},MATCH_RELAY:{idFromName:x=>x,get:()=>{objects++;return {fetch:()=>new Response('ok')}}}};
+const req=id=>new Request('https://example.com/match/'+id);
+assert.equal((await worker.fetch(req('unknown'),env)).status,404);assert.equal(objects,0);assert.equal((await worker.fetch(req('m1'),env)).status,200);assert.equal(objects,1);assert.equal((await worker.fetch(req('m1'),{...env,MATCH_IDS:'m2'})).status,404);
+console.log('PASS: shared catalog, refresh, outage backoff, unknown ID rejection, manual override');

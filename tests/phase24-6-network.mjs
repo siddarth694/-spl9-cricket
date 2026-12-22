@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {prefetchRelay,takeRelayPrefetch,liveRouteId} from '../src/utils/relayPrefetch.js';
+import {watchRelay} from '../src/utils/relaySpectator.js';
+const base='https://spl-score-relay.spl-cricket.workers.dev',matchId='m1',season='season9';
+const location={hash:'#/matches/m1/live',pathname:'/'};
+let calls=0;const fetcher=async()=>{calls++;return new Response(JSON.stringify({match:{id:matchId,tournamentId:season,version:1,status:'live'},fetchedAt:Date.now()}));};
+const config={location,configured:base,configuredSeason:season,emulator:false,fetcher};
+assert.equal(liveRouteId({hash:'#/matches/m1/scoring'}),undefined);
+prefetchRelay({...config,emulator:true});assert.equal(calls,0);
+prefetchRelay(config);assert.equal(takeRelayPrefetch(base+'/match/m1','season10'),null);
+await takeRelayPrefetch(base+'/match/m1',season);assert.equal(calls,1);
+let online=true,values=[],errors=[];const network=new EventTarget();
+const stop=watchRelay({base,matchId,season,fetcher,network,online:()=>online,onData:v=>values.push(v),onError:e=>errors.push(e)});
+await new Promise(r=>setTimeout(r,20));assert.equal(calls,1);assert.equal(values.length,1);assert.equal(values[0].live,true);
+online=false;network.dispatchEvent(new Event('offline'));assert.equal(errors.at(-1).offline,true);
+online=true;network.dispatchEvent(new Event('online'));network.dispatchEvent(new Event('online'));
+await new Promise(r=>setTimeout(r,20));assert.equal(calls,2);assert.equal(values.length,2);stop();network.dispatchEvent(new Event('online'));assert.equal(calls,2);
+console.log('PASS: route isolation, season isolation, startup request reuse, offline notification, reconnect deduplication, cleanup');

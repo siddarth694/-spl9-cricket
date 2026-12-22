@@ -2,22 +2,22 @@ import {dlsResultText} from "../../utils/dlsDisplay.js";
 import {getCommentaryBadge} from '../../utils/commentaryEngine.js';
 import {Link} from "react-router-dom";
 import ShotAnalytics from './ShotAnalytics.jsx';
-import { useState, useId } from 'react';
+import { useState, useId, useMemo, memo } from 'react';
 import { buildPartnerships } from '../../utils/scorecardHistory.js';
 import { buildProfessionalScorecard } from '../../utils/professionalScorecard.js';
 import '../../styles/professionalScorecard.css';
 
 const extraLabels = { wides: 'Wd', noBalls: 'Nb', byes: 'B', legByes: 'Lb', penaltyRuns: 'Penalty' };
 const format = n => Number.isFinite(n) ? n.toFixed(2) : '—';
-export default function ProfessionalScorecard({ innings: initialInnings, entries = [], result = null, hideSummary = false }) {
+function ProfessionalScorecard({ innings: initialInnings, entries = [], result = null, hideSummary = false }) {
     const chartId = useId();
     const [selected, setSelected] = useState(null);
     const entry = entries.find(e => e.id === selected) ?? entries.find(e => e.innings === initialInnings) ?? entries[0];
     const innings = entry?.innings ?? initialInnings;
-    const card = buildProfessionalScorecard(innings);
+    const card = useMemo(()=>buildProfessionalScorecard(innings),[innings]);
+    const partnerships = useMemo(()=>innings ? buildPartnerships(innings) : [],[innings]);
     if (!card) return <p>No innings available.</p>;
     const { summary, batting, bowling, yetToBat, extras, fallOfWickets } = card;
-    const partnerships = buildPartnerships(innings);
     const deliveries = innings.deliveries ?? [];
     let total = 0;
     const points = [0, ...deliveries.map(d => (total += d.totalRuns ?? 0))];
@@ -62,3 +62,5 @@ export default function ProfessionalScorecard({ innings: initialInnings, entries
         {!innings.deliveries?.length && <p>No delivery history available.</p>}
     </div>;
 }
+
+export default memo(ProfessionalScorecard);

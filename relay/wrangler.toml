@@ -5,9 +5,16 @@ compatibility_date = "2026-12-20"
 FIREBASE_PROJECT = "spl-cricket-dev"
 SEASON_ID = "season9"
 MATCH_IDS = ""
+AUTO_MATCHES = "true"
 [[durable_objects.bindings]]
 name = "MATCH_RELAY"
 class_name = "MatchRelay"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["MatchRelay"]
+[[durable_objects.bindings]]
+name = "SEASON_CATALOG"
+class_name = "SeasonCatalog"
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["SeasonCatalog"]

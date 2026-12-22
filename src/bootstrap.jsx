@@ -3,6 +3,10 @@ import { collection, getDocsFromServer } from "firebase/firestore";
 import { db, USING_EMULATORS } from "./firebaseBase.js";
 import { configureSeasons } from "./utils/season.js";
 
+import { prefetchRelay } from "./utils/relayPrefetch.js";
+
+if (!USING_EMULATORS && !document.hidden && navigator.onLine !== false) prefetchRelay({location:window.location, configured:import.meta.env.VITE_SPL_RELAY_URL, configuredSeason:import.meta.env.VITE_SPL_RELAY_SEASON, allowedIds:import.meta.env.VITE_SPL_RELAY_MATCH_IDS, emulator:USING_EMULATORS});
+
 const CACHE_KEY =
     `SPL_VERIFIED_SEASONS_V1_${db.app.options.projectId}`;
 
@@ -76,6 +80,8 @@ async function start() {
 start().catch(error => {
 
     const root = document.getElementById("root");
+
+    window.dispatchEvent(new Event("spl:startup-error"));
 
     root.textContent =
         "Unable to verify season registry. " +

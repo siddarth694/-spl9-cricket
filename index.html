@@ -60,11 +60,15 @@
         splash.hidden = true;
         root.inert = false;
         clearTimeout(timer);
+        window.removeEventListener('spl:home-ready', finish);
+        window.removeEventListener('spl:startup-error', finish);
         window.removeEventListener('hashchange', onRouteChange);
         window.removeEventListener('popstate', onRouteChange);
       };
       const onRouteChange = () => { if (!isHome()) finish(); };
-      const timer = setTimeout(finish, 3000);
+      const timer = setTimeout(finish, 10000);
+      window.addEventListener('spl:home-ready', finish, {once:true});
+      window.addEventListener('spl:startup-error', finish, {once:true});
       window.addEventListener('hashchange', onRouteChange);
       window.addEventListener('popstate', onRouteChange);
     })();

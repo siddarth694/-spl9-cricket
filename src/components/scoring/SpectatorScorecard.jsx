@@ -6,7 +6,7 @@ import {completedScores} from "../../utils/completedScores.js";
 import CompletedSummary from "./CompletedSummary.jsx";
 import TeamShield from "../TeamShield.jsx";
 import {dlsResultSuffix,allocationOvers} from "../../utils/dlsDisplay.js";
-import {useEffect,useState,useRef,useMemo} from 'react';
+import {useEffect,useState,useRef,useMemo,memo} from 'react';
 import {Link} from 'react-router-dom';
 import {buildPartnerships} from '../../utils/scorecardHistory.js';
 import MatchStats from './MatchStats.jsx';
@@ -15,16 +15,16 @@ import MatchCommentary from './MatchCommentary.jsx';
 import {getInningsSummary} from '../../utils/inningsEngine.js';
 import {spectatorSessions,spectatorInnings,currentSpectatorInnings,recentBalls,spectatorConnection} from '../../utils/spectatorView.js';
 import '../../styles/spectator.css';
-export default function SpectatorScorecard({payload,fullPayload,compact=false,onDetailWanted,detailError,cloud,live,match,error,ready,onRetry}) {
+function SpectatorScorecard({payload,fullPayload,compact=false,onDetailWanted,detailError,cloud,live,match,error,ready,onRetry}) {
     const [squadTeam,setSquadTeam]=useState('teamA');
     const [tab,setTab]=useState(match.status==='completed'?'Summary':'Live');
     useEffect(()=>{onDetailWanted?.(['Summary','Live','Scorecard','Overs','Stats'].includes(tab));},[tab,onDetailWanted]);
     const detailPayload=compact?fullPayload:payload;
-    const detailCurrent=currentSpectatorInnings(detailPayload), detailEntries=spectatorInnings(detailPayload), detailSession=spectatorSessions(detailPayload).at(-1);
+    const {current:detailCurrent,entries:detailEntries,session:detailSession}=useMemo(()=>({current:currentSpectatorInnings(detailPayload),entries:spectatorInnings(detailPayload),session:spectatorSessions(detailPayload).at(-1)}),[detailPayload]);
     const [online,setOnline]=useState(navigator.onLine);
     useEffect(()=>{const update=()=>setOnline(navigator.onLine);window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
-    const sessions=spectatorSessions(payload), entries=spectatorInnings(payload), current=currentSpectatorInnings(payload), session=sessions.at(-1);
-    const summary=current && getInningsSummary(current);
+    const {sessions,entries,current,session}=useMemo(()=>{const sessions=spectatorSessions(payload);return {sessions,entries:spectatorInnings(payload),current:currentSpectatorInnings(payload),session:sessions.at(-1)};},[payload]);
+    const summary=useMemo(()=>current && getInningsSummary(current),[current]);
     const officialResult=match.result ?? cloud?.result;
     const pendingDls= !officialResult && sessions[0]?.state?.result?.dls ? sessions[0].state.result : null;
     const result=officialResult ?? pendingDls;
@@ -75,3 +75,5 @@ export default function SpectatorScorecard({payload,fullPayload,compact=false,on
         
     </main>;
 }
+
+export default memo(SpectatorScorecard);

@@ -1,3 +1,4 @@
+import { startupPreloadPaths } from "./src/utils/startupPreload.js";
 import { defineConfig } from "vite";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -42,12 +43,21 @@ self.addEventListener("fetch", event => {
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+function startupPreload(base) {
+  return {name: "spl-startup-preload", apply: "build", transformIndexHtml: {order: "post", handler(html, ctx) {
+    if (!ctx.bundle) return html;
+    const paths = startupPreloadPaths(ctx.bundle, base);
+    return [{tag:"script", injectTo:"head", children:`(()=>{const paths=${JSON.stringify(paths)};const route=location.hash.startsWith('#/')?location.hash.slice(1).split('?')[0]:location.pathname.replace(/^\\/-spl9-cricket(?=\\/|$)/,'');const group=/^\\/matches\\/[^/]+\\/live\\/?$/.test(route)?'live':(!route||route==='/'||route==='/index.html')?'home':'other';for(const href of paths[group]){const link=document.createElement('link');link.rel='modulepreload';link.href=href;document.head.appendChild(link);}})();`}];
+  }}};
+}
+
 export default defineConfig(({ mode }) => ({
   base: mode === "github" ? "/-spl9-cricket/" : "/",
 
   plugins: [
     react(),
     tailwindcss(),
+    startupPreload(mode === "github" ? "/-spl9-cricket/" : "/"),
     ...(mode === "offline-test" ? [offlineTestCache()] : [])
   ],
 

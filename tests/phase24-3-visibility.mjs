@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {watchVisibleScore} from '../src/utils/spectatorTraffic.js';
+const visibility=new EventTarget();visibility.hidden=false;
+let starts=0,stops=0,pauses=0;const callbacks=[],received=[];
+const stop=watchVisibleScore({visibility,subscribe:(data,error)=>{starts++;callbacks.push(data);return ()=>stops++;},onData:v=>received.push(v),onError:()=>{},onPause:()=>pauses++});
+assert.equal(starts,1);callbacks[0](1);
+visibility.hidden=true;visibility.dispatchEvent(new Event('visibilitychange'));assert.equal(stops,1);assert.equal(pauses,1);callbacks[0](2);
+visibility.hidden=false;visibility.dispatchEvent(new Event('visibilitychange'));assert.equal(starts,2);callbacks[1](3);assert.deepEqual(received,[1,3]);
+stop();assert.equal(stops,2);callbacks[1](4);assert.deepEqual(received,[1,3]);
+console.log('PASS: subscribe, pause, stale callback rejection, resume, cleanup');

@@ -1,0 +1,1 @@
+Phase 24.5: route-aware module preloads (no early module evaluation), home readiness splash release with 10-second safety timeout, memoized spectator projections and stable props. No worker, Firebase rules or data changes. Run node tests/phase24-5-startup.mjs and npm run build:github before deployment. Browser timing and React profiling not yet verified.

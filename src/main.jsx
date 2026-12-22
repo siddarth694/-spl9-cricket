@@ -38,17 +38,23 @@ if (import.meta.env.MODE === "offline-test" && "serviceWorker" in navigator) {
     });
 }
 
+import { prefetchRelay } from "./utils/relayPrefetch.js";
+import { USING_EMULATORS } from "./firebaseBase.js";
+
 const Router =
     import.meta.env.MODE === "github"
         ? HashRouter
         : BrowserRouter;
 
 const ApplicationShell = lazy(() => import("./ApplicationShell.jsx"));
-const PublicMatch = lazy(() => import("./pages/IsolatedSpectator.jsx"));
+const PublicMatch = lazy(() => {
+    if (!document.hidden && navigator.onLine !== false) prefetchRelay({location:window.location, configured:import.meta.env.VITE_SPL_RELAY_URL, configuredSeason:import.meta.env.VITE_SPL_RELAY_SEASON, allowedIds:import.meta.env.VITE_SPL_RELAY_MATCH_IDS, emulator:USING_EMULATORS});
+    return import("./pages/IsolatedSpectator.jsx");
+});
 class PublicMatchBoundary extends Component {
     state = { failed: false };
     static getDerivedStateFromError() { return { failed: true }; }
-    componentDidCatch(error) { console.error("SPL match render failed", error); }
+    componentDidCatch(error) { window.dispatchEvent(new Event("spl:startup-error")); console.error("SPL match render failed", error); }
     render() {
         if (this.state.failed) return <div role="alert" style={{padding:24}}>Unable to open SPL. <button onClick={()=>window.location.reload()}>Retry loading</button></div>;
         return this.props.children;
