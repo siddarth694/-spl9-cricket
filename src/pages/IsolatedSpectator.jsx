@@ -1,3 +1,4 @@
+import {watchSocket} from '../utils/socketSpectator.js';
 import {liveTrace} from "../utils/liveLatencyTrace.js";
 import {readMatchPreview,rememberMatchPreview} from "../utils/liveMatchPreview.js";
 import {relayEligible,subscribeWithFallback} from '../utils/relayRouting.js';
@@ -20,7 +21,7 @@ import {createSpectatorMetrics,coherentScore} from '../utils/spectatorMetrics.js
 import '../styles/layout.css';
 import '../styles/pages.css';
 const metrics=createSpectatorMetrics();
-if(USING_EMULATORS) window.splSpectatorMetrics=()=>metrics.snapshot();
+if(USING_EMULATORS || new URLSearchParams(window.location.search).get("splMetrics")==="1" || new URLSearchParams(window.location.hash.split("?")[1]??"").get("splMetrics")==="1") window.splSpectatorMetrics=()=>metrics.snapshot();
 // Cache only the last coherent pair in memory; always revalidate on entry.
 const completed=createCompletedCache();
 export default function IsolatedSpectator({matchId}) {
@@ -72,7 +73,8 @@ export default function IsolatedSpectator({matchId}) {
             const publicRelay=relayEligible({matchId,allowedIds:import.meta.env.VITE_SPL_RELAY_MATCH_IDS,configured,configuredSeason:import.meta.env.VITE_SPL_RELAY_SEASON,season:SEASON_ID,emulator:USING_EMULATORS});
             liveTrace("transport", {mode:test||publicRelay?"relay":"firebase"});
             if(!test&&!publicRelay)return directSubscribe(onData,onError);
-            return subscribeWithFallback({relay:(data,error)=>watchRelay({base:test?'http://127.0.0.1:8296':configured,matchId,season:SEASON_ID,readCompact:readCompactLive,onData:data,onError:error}),direct:directSubscribe,onData,onError});
+            const socketPilot=!test&&import.meta.env.VITE_SPL_SOCKET_PILOT==='true'&&(import.meta.env.VITE_SPL_SOCKET_AUTO==='true'||String(import.meta.env.VITE_SPL_RELAY_MATCH_IDS??'').split(',').includes(matchId));
+            return subscribeWithFallback({relay:(data,error)=>socketPilot?watchSocket({base:configured,matchId,season:SEASON_ID,onData:data,onError:error}):watchRelay({base:test?'http://127.0.0.1:8296':configured,matchId,season:SEASON_ID,readCompact:readCompactLive,onData:data,onError:error}),direct:directSubscribe,onData,onError});
         };
         const stop=watchVisibleScore({visibility:document,subscribe:(onData,onError)=>shareSpectator({key,subscribe,onData,onError}),onPause:()=>setLive(false),onData:value=>{
             if(!active)return;
