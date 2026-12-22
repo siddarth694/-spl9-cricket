@@ -50,5 +50,28 @@
       window.addEventListener('popstate', onRouteChange);
     })();
   </script>
+  <script>
+    // Vite emits this event when a versioned dynamic import or CSS preload fails.
+    // Only public live-match routes may reload automatically; never scoring routes.
+    (() => {
+      const key = 'spl:asset-recovery:last-attempt';
+      window.addEventListener('vite:preloadError', () => {
+        const route = location.hash.startsWith('#/')
+          ? location.hash.slice(1).split('?')[0]
+          : location.pathname.replace(/^\/-spl9-cricket(?=\/)/, '');
+        if (!/^\/matches\/[^/]+\/live\/?$/.test(route) || navigator.onLine === false) return;
+        try {
+          const now = Date.now();
+          const last = Number(sessionStorage.getItem(key) || 0);
+          if (last && now - last < 120000) return;
+          sessionStorage.setItem(key, String(now));
+        } catch (_) {
+          // Without persistent loop protection, leave recovery to the Retry button.
+          return;
+        }
+        location.reload();
+      });
+    })();
+  </script>
 </body>
 </html>
