@@ -139,3 +139,5 @@
 .spl-classic-header-row>a:first-child p{font-size:9px;}
 }
 .spl-theme-toggle{display:inline-flex;align-items:center;justify-content:center;padding:8px;}
+
+.spl-spectator-celebration.undo{background:#292524;color:#fbbf24;font-size:clamp(20px,5vw,34px);animation-duration:1.5s}.spl-spectator-celebration.undo small{color:#fff}

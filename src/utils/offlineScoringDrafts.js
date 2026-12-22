@@ -186,6 +186,15 @@ function validateRecord(record, scope) {
     return record;
 }
 
+// Validate a downloaded draft without touching IndexedDB or the official score.
+export function validateOfflineDraftBackup(record, scope) {
+    if (!record || typeof record !== "object") throw new Error("Invalid draft backup");
+    const normalized = normalizeScope(scope);
+    validateRecord(record, normalized);
+    return { scope: normalized, baseCloudVersion: record.baseCloudVersion,
+        baseMatchVersion: record.baseMatchVersion, revision: record.revision };
+}
+
 export function draftToken(record) {
     if (!record) return null;
 

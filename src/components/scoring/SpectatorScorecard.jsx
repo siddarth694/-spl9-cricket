@@ -1,3 +1,4 @@
+import {celebrationFrame,celebrationTransition} from '../../utils/spectatorCelebration.js';
 import {formatMatchDate,formatMatchTime} from '../../utils/matchUtils.js';
 import {useTabSwipe} from '../../utils/tabSwipe.js';
 import ClassicInningsBreak,{ClassicStats} from "./ClassicInningsBreak.jsx";
@@ -35,15 +36,14 @@ function SpectatorScorecard({payload,fullPayload,compact=false,onDetailWanted,de
     const bowler=current?.bowling?.[current.bowlerId];
     const last = useRef(null);
     const [celebration,setCelebration]=useState('');
-    const latest=current?.deliveries?.at(-1);
-    const eventKey=latest?.id==null?null:`${match.id}:${session?.round??0}:${current.number}:${latest.id}`;
+    const frame=useMemo(()=>celebrationFrame({match,session,innings:current,confirmed:live&&online&&!error&&!terminal}),[match,session,current,live,online,error,terminal]);
+    const animationKey=JSON.stringify([frame.scope,frame.version,frame.confirmed,frame.count,frame.ids]);
     useEffect(()=>{
-        if(!eventKey)return;
-        const previous=last.current;last.current={key:eventKey,live:live&&online&&!error};setCelebration('');
-        if(!previous?.live||previous.key===eventKey||!live||!online||error||terminal||document.hidden||document.documentElement.dataset.animations==='disabled'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-        const label=latest.wicket?'WICKET':latest.boundary===6?'SIX':latest.boundary===4?'FOUR':latest.isSix?'SIX':latest.isFour?'FOUR':'';
-        if(!label)return;setCelebration(label);const timer=setTimeout(()=>setCelebration(''),1100);return ()=>clearTimeout(timer);
-    },[eventKey,live,online,error,terminal]);
+        const previous=last.current;last.current=frame;setCelebration('');
+        if(document.hidden||document.documentElement.dataset.animations==='disabled'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        const label=celebrationTransition(previous,frame);
+        if(!label)return;setCelebration(label);const timer=setTimeout(()=>setCelebration(''),label==='UNDO'?1500:1100);return ()=>clearTimeout(timer);
+    },[animationKey]);
     const partnership=useMemo(()=>buildPartnerships(detailCurrent).at(-1),[detailCurrent]);
     const breaking=!terminal&&current?.number===1&&current.status==='completed';
     const tabs=(finished?['Summary','Scorecard','Overs','Stats','Info','Squads']:['Info','Live','Scorecard','Stats','Overs','Squads']);
@@ -52,7 +52,7 @@ function SpectatorScorecard({payload,fullPayload,compact=false,onDetailWanted,de
     return <main className={`spectator-page ${finished?"cm-page":"spl-live-redesign"}`} {...swipe}>
         
         {!finished&&(current||finished)&&nav}
-        {(!breaking||tab!=='Live')&&<header className={finished?"spectator-panel cm-scoreboard":"spectator-panel spl-live-hero"}>{celebration && <div className={`spl-spectator-celebration ${celebration.toLowerCase()}`} role="status"><div><small>SPL PREMIER LEAGUE</small><strong>{celebration}</strong><small>{celebration==='SIX'?'Maximum!':celebration==='FOUR'?'Boundary!':'Breakthrough!'}</small></div></div>}<div className="spectator-line"><strong>{match.status === 'live' ? 'LIVE' : String(match.status).replaceAll('-', ' ')}</strong><small role="status">{spectatorConnection({live,online,error,ready})}</small></div>
+        {(!breaking||tab!=='Live')&&<header className={finished?"spectator-panel cm-scoreboard":"spectator-panel spl-live-hero"}>{celebration && <div className={`spl-spectator-celebration ${celebration.toLowerCase()}`} role="status"><div><small>SPL PREMIER LEAGUE</small><strong>{celebration==='UNDO'?'LAST DELIVERY UNDONE':celebration}</strong><small>{celebration==='UNDO'?'Score corrected':celebration==='SIX'?'Maximum!':celebration==='FOUR'?'Boundary!':'Breakthrough!'}</small></div></div>}<div className="spectator-line"><strong>{match.status === 'live' ? 'LIVE' : String(match.status).replaceAll('-', ' ')}</strong><small role="status">{spectatorConnection({live,online,error,ready})}</small></div>
         <h1 hidden={true}>{match.playingXI?.teamA?.teamName ?? match.teamAName ?? 'Team A'} vs {match.playingXI?.teamB?.teamName ?? match.teamBName ?? 'Team B'}</h1>
         {finished&&completedScores(match,detailPayload,payload).map(({name,innings:i},k)=><div className="cm-score" key={k}><TeamShield team={{name}}/><div><b>{name}</b><small>{i?getInningsSummary(i).overs+" overs":detailError?"Scorecard unavailable":"Awaiting saved score"}</small></div><strong>{i&&Number.isFinite(i.runs)&&Number.isFinite(i.wickets)?`${i.runs}/${i.wickets}`:"—"}</strong></div>)}{entries.filter(e=>finished?!e.id.startsWith("0-"):e.innings===current).map(e=><div key={e.id} className="spectator-line spl-live-score"><span>{e.label}</span>{finished?<strong>{e.innings.runs}/{e.innings.wickets} <small>({getInningsSummary(e.innings).overs}{e.innings.dls?.kind === "revised" ? `/${allocationOvers(e.innings)}` : ""})</small></strong>:<div className="spl-hero-score-row"><strong>{e.innings.runs}/{e.innings.wickets} <small>({getInningsSummary(e.innings).overs}{e.innings.dls?.kind === "revised" ? `/${allocationOvers(e.innings)}` : ""})</small></strong>{!terminal && summary && e.innings===current && <span className="spl-hero-rate"><small>CRR</small><b>{summary.runRate.toFixed(2)}</b></span>}</div>}</div>)}
         {result && <p className={`spectator-result ${finished?"cm-result":""}`}>{pendingDls && "Provisional · "}{result.winnerTeamName ? `${result.winnerTeamName} won${result.margin != null ? ` by ${result.margin} ${result.marginType ?? ''}` : ''}` : result.type === 'tie' ? 'Match tied' : result.administrativeOutcome ?? 'No result'}{result.decidedBy === 'super-over' ? ' · Super Over' : dlsResultSuffix(result)}</p>}

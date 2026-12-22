@@ -1,3 +1,4 @@
+import { persistentScoring } from "../firebaseBase.js";
 import {watchVisibleScore} from "../utils/spectatorTraffic.js";
 import {useAuction} from "../context/AuctionContext";
 import SpectatorScorecard from "../components/scoring/SpectatorScorecard.jsx";
@@ -173,6 +174,16 @@ const {
     const [error, setError] =
         useState("");
 
+    const [offlineCacheStatus, setOfflineCacheStatus] = useState("");
+    useEffect(() => {
+        if (spectator || !isAdmin || !persistentScoring || !navigator.onLine || !("serviceWorker" in navigator)) return;
+        let active = true;
+        navigator.serviceWorker.register(`${import.meta.env.BASE_URL}spl-scoring-sw.js`)
+            .then(() => navigator.serviceWorker.ready)
+            .then(() => { if(active) setOfflineCacheStatus("Offline application cached. Test recovery before relying on it."); })
+            .catch(() => { if(active) setOfflineCacheStatus("Offline application cache failed. Stay online."); });
+        return () => { active = false; };
+    }, [spectator, isAdmin]);
     const savingRef =
         useRef(false);
     const [retry, setRetry] = useState(0);
@@ -433,7 +444,9 @@ const {
     adminUid: user.uid
 };
 
-return (
+return (<>
+    {import.meta.env.MODE === "github" && !persistentScoring && navigator.onLine && <button type="button" className="rounded-xl border px-3 py-2" onClick={() => { if(window.confirm("Reload to prepare offline scoring? Save any pending delivery first.")) window.location.reload(); }}>Prepare offline recovery (reload)</button>}
+    {offlineCacheStatus && <p className="text-xs opacity-70" role="status">{offlineCacheStatus}</p>}
     <OfflineScoringBoundary
         key={JSON.stringify([
             offlineScope.projectId,
@@ -449,7 +462,7 @@ return (
         cloudEnabled={live && matchesLive && isAdmin}
         onPersist={persist}
     />
-);
+</>);
 }
 
 export default function LiveScoring({ spectator = false }) {

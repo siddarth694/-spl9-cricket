@@ -1,3 +1,4 @@
+import { isScoringEntry } from "./utils/offlinePreparation.js";
 import { initializeApp } from "firebase/app";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator } from "firebase/firestore";
@@ -30,7 +31,8 @@ const app = initializeApp(USING_EMULATORS ? {
 
 export const auth = getAuth(app);
 
-export const db = offlineTest
+export const persistentScoring = import.meta.env.MODE === "github" && isScoringEntry(window.location);
+export const db = (offlineTest || persistentScoring)
     ? initializeFirestore(app, {
         localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})
     })

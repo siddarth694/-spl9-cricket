@@ -1,11 +1,13 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { persistentScoring } from "../../firebaseBase.js";
 import ScoringDemo from "../../pages/ScoringDemo";
 
 import {
     createOfflineDraftStore,
-    draftToken
+    draftToken,
+    validateOfflineDraftBackup
 } from "../../utils/offlineScoringDrafts";
 
 import {
@@ -52,7 +54,10 @@ export default function OfflineScoringBoundary({
     });
 
     const [startup, setStartup] = useState(null);
+    const [restoreMode, setRestoreMode] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] || window.location.search).get('restoreDraft') === '1');
     const [discarding, setDiscarding] = useState(false);
+    const [importing, setImporting] = useState(false);
+    const [importMessage, setImportMessage] = useState("");
 
     const scopeKey = JSON.stringify([
         scope.projectId,
@@ -108,7 +113,7 @@ export default function OfflineScoringBoundary({
             window.removeEventListener("offline", update);
         };
     }, []);
-    const offlineRecovery = import.meta.env.MODE === "offline-test" &&
+    const offlineRecovery = (import.meta.env.MODE === "offline-test" || persistentScoring) &&
         browserOffline && !serverConfirmed && Boolean(loadState.draft) &&
         Number.isSafeInteger(match.version) &&
         cloudVersion === matchScoringVersion &&
@@ -129,15 +134,16 @@ export default function OfflineScoringBoundary({
 
     useEffect(() => {
         if (
-            !startup &&
+            !startup && !restoreMode &&
             !loadState.loading &&
             !loadState.error &&
             !loadState.draft &&
+            !importing &&
             versionsAligned
         ) {
             setStartup({ draft: null });
         }
-    }, [startup, loadState, versionsAligned]);
+    }, [startup, loadState, versionsAligned, restoreMode, importing]);
 
     async function discardLocalDraft() {
         if (
@@ -174,6 +180,31 @@ export default function OfflineScoringBoundary({
             setDiscarding(false);
         }
     }
+
+    async function importBackup(file) {
+        if (!file || importing || loadState.loading || loadState.error || loadState.draft || !versionsAligned || !cloudEnabled) return;
+        setImporting(true);
+        setImportMessage("");
+        try {
+            if (file.size > 1000000) throw new Error("Backup is too large");
+            const record = JSON.parse(await file.text());
+            validateOfflineDraftBackup(record, scope);
+            if (classifyOfflineDraft(record, {cloudVersion, matchVersion:match.version, matchScoringVersion, matchStatus:match.status, serverConfirmed:versionsAligned}) !== "recoverable") throw new Error("Backup conflicts with the official score or match status");
+            if (!window.confirm("Import this backup into local draft storage only? Official scores will not change until you explicitly resume and synchronize.")) return;
+            const draft = await store.save(scope, {expectedToken:null, baseCloudVersion:record.baseCloudVersion, baseMatchVersion:record.baseMatchVersion, payload:record.payload});
+            setLoadState({loading:false,draft,error:""});
+            setImportMessage("Backup restored locally. Review the official versions before resuming.");
+        } catch (error) { setImportMessage(error.message); }
+        finally { setImporting(false); }
+    }
+
+    if (restoreMode && !startup) return <div className="spl-card p-5 space-y-3">
+        <h2 className="font-bold">Restore local scoring backup</h2>
+        <p>Requires an online verified match and no existing local draft. This action never writes to the official score.</p>
+        <input type="file" accept=".json,application/json" disabled={importing || loadState.loading || Boolean(loadState.error || loadState.draft) || !versionsAligned || !cloudEnabled} onChange={e=>importBackup(e.target.files?.[0])}/>
+        <p role="status">{importMessage || (loadState.draft ? "A local draft already exists. It will not be overwritten." : "")}</p>
+        <button type="button" disabled={importing} className="rounded-xl border px-4 py-2" onClick={()=>setRestoreMode(false)}>Return to scoring recovery</button>
+    </div>;
 
     if (startup) {
         return (

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {isScoringEntry,canRecoverRegistry} from '../src/utils/offlinePreparation.js';
+assert(isScoringEntry({hash:'#/matches/m/scoring?restoreDraft=1'}));
+assert(!isScoringEntry({hash:'#/matches/m/live'}));
+assert(!isScoringEntry({pathname:'/'}));
+assert(canRecoverRegistry({scoring:true,offline:true,code:'unavailable'}));
+assert(!canRecoverRegistry({scoring:true,offline:false,code:'unavailable'}));
+assert(!canRecoverRegistry({scoring:true,offline:true,code:'permission-denied'}));
+assert(!canRecoverRegistry({scoring:false,offline:true,code:'unavailable'}));
+console.log('PASS: scoring entry isolation and offline registry fallback eligibility');

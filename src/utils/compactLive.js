@@ -4,7 +4,7 @@ const playerKeys=['playerId','name','runs','balls','fours','sixes','wickets','ma
 function compactInnings(i){
  const batting=Object.fromEntries([i.strikerId,i.nonStrikerId].filter(id=>id!=null&&i.batting?.[id]).map(id=>[id,pick(i.batting[id],playerKeys)]));
  const bowling=i.bowlerId!=null&&i.bowling?.[i.bowlerId]?{[i.bowlerId]:pick(i.bowling[i.bowlerId],playerKeys)}:{};
- return {...pick(i,['number','battingTeamId','battingTeamName','runs','wickets','maxBalls','dlsMinimumOvers','dls','legalBalls','ballsPerOver','target','extras','freeHit','status','strikerId','nonStrikerId','bowlerId']),batting,bowling,deliveries:(i.deliveries??[]).slice(-6).map(d=>({...pick(d,['id','type','totalRuns','overs','bowlerName','strikerName','boundary','isFour','isSix']),wicket:!!d.wicket}))};
+ return {...pick(i,['number','battingTeamId','battingTeamName','runs','wickets','maxBalls','dlsMinimumOvers','dls','legalBalls','ballsPerOver','target','extras','freeHit','status','strikerId','nonStrikerId','bowlerId']),batting,bowling,deliveryCount:(i.deliveries??[]).length,deliveries:(i.deliveries??[]).slice(-6).map(d=>({...pick(d,['id','type','totalRuns','overs','bowlerName','strikerName','boundary','isFour','isSix']),wicket:!!d.wicket}))};
 }
 export function makeCompactLive(payload,version){
  try {

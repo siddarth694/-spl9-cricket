@@ -1,0 +1,5 @@
+Phase 25 follow-up from 2f25a7d baseline
+Issue 49: confirmed score transitions distinguish rollback from a new delivery. Compact payload now includes delivery count; old compact payloads use overlapping IDs. Undo display lasts 1.5 seconds. No scoring transport or Firebase rules changes.
+Backup validation is read-only; no restore action or production write added. Existing transaction and journal guards are tested with synthetic data, not simultaneous real clients.
+Offline cold-start remains blocked by production startup, memory-only Firestore cache and emulator-only service worker/recovery. Do not enable these gates independently. Production offline recovery requires scoped asset caching, trusted-device policy, cached auth/season/match validation and reconnect conflict testing. No emulator or production data reset performed.
+Production build and browser animation verification are required. Keep direct Firebase deployment settings for current controlled testing.

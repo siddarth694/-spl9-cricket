@@ -40,6 +40,29 @@ self.addEventListener("fetch", event => {
   };
 }
 
+function productionScoringCache() {
+  return {name: "spl-production-scoring-cache", apply: "build", closeBundle() {
+    const root = resolve("dist");
+    const paths = readdirSync(root, {recursive:true, withFileTypes:true})
+      .filter(e => e.isFile()).map(e => resolve(e.parentPath || e.path,e.name))
+      .filter(p => !p.endsWith("spl-scoring-sw.js") && !p.endsWith(".map")).sort();
+    const hash = createHash("sha256");
+    for (const p of paths) hash.update(readFileSync(p));
+    const assets = paths.map(p => "/-spl9-cricket/" + p.slice(root.length+1).replaceAll("\\", "/"));
+    const worker = `const CACHE=${JSON.stringify("spl-scoring-"+hash.digest("hex").slice(0,16))};
+const ASSETS=${JSON.stringify(assets)};
+self.addEventListener('install', e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+self.addEventListener('activate', e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith('/-spl9-cricket/'))return;
+ if(e.request.mode==='navigate') e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match('/-spl9-cricket/index.html')).then(r=>r||Response.error())));
+ else if(ASSETS.includes(u.pathname)) e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match(u.pathname)).then(r=>r||Response.error())));
+});`;
+    writeFileSync(resolve(root,"spl-scoring-sw.js"),worker);
+  }};
+}
+
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -58,7 +81,8 @@ export default defineConfig(({ mode }) => ({
     react(),
     tailwindcss(),
     startupPreload(mode === "github" ? "/-spl9-cricket/" : "/"),
-    ...(mode === "offline-test" ? [offlineTestCache()] : [])
+    ...(mode === "offline-test" ? [offlineTestCache()] : []),
+    ...(mode === "github" ? [productionScoringCache()] : [])
   ],
 
   build: mode === "offline-test" ? { outDir: "dist-offline-test" } : {},

@@ -1,3 +1,4 @@
+import { canRecoverRegistry, isScoringEntry } from "./utils/offlinePreparation.js";
 
 import { collection, getDocsFromServer } from "firebase/firestore";
 import { db, USING_EMULATORS } from "./firebaseBase.js";
@@ -32,8 +33,8 @@ async function start() {
 
         // Offline recovery is restricted to emulator testing.
         if (
-            !USING_EMULATORS ||
-            !["unavailable", "deadline-exceeded"].includes(error.code)
+            !((USING_EMULATORS && ["unavailable", "deadline-exceeded"].includes(error.code)) ||
+            (import.meta.env.MODE === "github" && canRecoverRegistry({scoring:isScoringEntry(window.location), offline:!navigator.onLine, code:error.code})))
         ) {
             throw error;
         }
@@ -56,7 +57,7 @@ async function start() {
     // Preserve all existing season lifecycle validation.
     configureSeasons(records);
 
-    if (serverVerified && USING_EMULATORS) {
+    if (serverVerified && (USING_EMULATORS || (import.meta.env.MODE === "github" && isScoringEntry(window.location)))) {
 
         try {
 

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {validateOfflineDraftBackup} from '../src/utils/offlineScoringDrafts.js';
+import {classifyOfflineDraft} from '../src/utils/offlineScoreJournal.js';
+import {assertScoreVersions} from '../src/utils/reliability.js';
+const scope={projectId:'test',season:9,matchId:'m',adminUid:'a'};
+const draft={schemaVersion:1,key:JSON.stringify(['test',9,'m','a']),scope,draftId:'d',revision:1,baseCloudVersion:3,baseMatchVersion:4,payload:{regularSession:{state:{matchId:'m',innings:[]},events:[]}}};
+const roundTrip=JSON.parse(JSON.stringify(draft));
+assert.equal(validateOfflineDraftBackup(roundTrip,scope).revision,1);
+for(const change of [{season:10},{adminUid:'b'},{matchId:'other'},{projectId:'other'}])assert.throws(()=>validateOfflineDraftBackup(roundTrip,{...scope,...change}));
+assert.throws(()=>validateOfflineDraftBackup({...draft,revision:0},scope));
+const state={cloudVersion:3,matchVersion:4,matchScoringVersion:3,matchStatus:'live',serverConfirmed:true};
+assert.equal(classifyOfflineDraft(draft,state),'recoverable');
+assert.equal(classifyOfflineDraft(draft,{...state,serverConfirmed:false}),'waiting');
+assert.equal(classifyOfflineDraft(draft,{...state,matchVersion:5}),'conflict');
+assert.throws(()=>assertScoreVersions({version:5,scoringVersion:4},4,3,4));
+console.log('PASS: draft backup round trip, scope isolation, malformed revision, recovery classification and stale scorer rejection (no database writes)');
