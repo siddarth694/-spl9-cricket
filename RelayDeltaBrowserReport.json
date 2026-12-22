@@ -1,0 +1,37 @@
+{
+  "project": "demo-spl-browser225",
+  "id": "phase225_033a43b8-6ec7-49d1-b902-728e4b709244",
+  "checks": [
+    "isolated fixture prepared",
+    "authenticated official writer saved three completed overs (18 runs)",
+    "Initial official score available through relay",
+    "Browser displays three completed overs",
+    "delivery browser negotiation and exact score reconstruction; delta selected",
+    "undo browser negotiation and exact score reconstruction; delta selected",
+    "No direct Firestore spectator subscriptions"
+  ],
+  "measurements": {
+    "delivery": {
+      "version": 2,
+      "fullBytes": 46673,
+      "selectedBytes": 46360,
+      "expectedBytes": 46360,
+      "delta": true,
+      "knownVersion": "1"
+    },
+    "undo": {
+      "version": 3,
+      "fullBytes": 44911,
+      "selectedBytes": 44598,
+      "expectedBytes": 44598,
+      "delta": true,
+      "knownVersion": "2"
+    },
+    "deltaObserved": true
+  },
+  "limitations": [
+    "Scoring uses actual authenticated saveScorecard service, not scoring UI clicks.",
+    "JSON observations are not wire bytes or billable reads.",
+    "Offline draft UI, finalization/MOTM, hidden-tab behavior and real billed usage are not covered by this suite."
+  ]
+}

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {upcomingNRRFixtures,fixtureAllocation,solveTarget} from '../src/utils/nrrScenario.js';
+const rules={win:2,loss:0,tie:1,noResult:1,enableNRR:true};
+const rows=['a','m','s','r'].map(id=>({id,name:id,points:id==='m'?4:id==='s'?0:2,runsFor:id==='m'?240:200,runsAgainst:210,oversFor:20,oversAgainst:20}));
+const m={id:'as',teamAId:'a',teamBId:'s',stage:'league',status:'scheduled',rulesSnapshot:{matchRules:{overs:10,ballsPerOver:6}}};
+const fixtures=[m,...['completed','live','cancelled','abandoned','interrupted'].map(status=>({...m,id:status,status})),{...m,id:'friendly',stage:'friendly'},{...m,id:'final',stage:'final'},{...m,id:'other',teamAId:'m'}];
+assert.deepEqual(upcomingNRRFixtures(fixtures,'a',rows).map(x=>x.id),['as']);
+assert.deepEqual(upcomingNRRFixtures(fixtures,'r',rows),[]);
+assert.deepEqual(fixtureAllocation(m),{overs:10,bpo:6,max:60});
+assert.equal(fixtureAllocation({}),null);
+const solve=(mode,rank=1,rs=rows)=>solveTarget(rs,[m],{as:fixtureAllocation(m)},rules,{team:'a',rank,fixtureId:'as',mode,score:150});
+const defend=solve('first');assert.equal(defend.value,56);assert.equal(defend.projected[0].id,'a');assert.equal(defend.projected[0].points,4);assert.equal(defend.continuous,true);
+const chase=solve('chase');assert.equal(chase.projected[0].id,'a');assert.equal(chase.value,35);
+assert.equal(solve('first',1,rows.map(r=>({...r,points:r.id==='m'?6:r.points}))),null);
+assert.equal(solve('first',1,rows.map(r=>({...r,points:r.id==='a'?4:r.points}))).allWins,true);
+console.log('12 Smart NRR schedule assertions passed');

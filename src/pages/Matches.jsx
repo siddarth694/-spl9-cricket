@@ -1,3 +1,4 @@
+import {useTabSwipe} from '../utils/tabSwipe.js';
 import TeamShield from "../components/TeamShield.jsx";
 import {dlsResultText} from "../utils/dlsDisplay.js";
 import {
@@ -1513,6 +1514,7 @@ export default function Matches() {
     // ==========================================
 
     const [modal, setModal] = useState(null);
+    const swipe=useTabSwipe(["all","scheduled","live","completed"],statusFilter,setStatusFilter,!modal);
 
     const [draft, setDraft] = useState(
         () => createMatchDraft([])
@@ -2092,7 +2094,7 @@ export default function Matches() {
 
     return (
 
-        <div className="matches-page">
+        <div className="matches-page" {...swipe}>
 
 
             <div className="sm-page-heading">
@@ -2234,7 +2236,7 @@ export default function Matches() {
 
             {/* FILTERS */}
             <div className="classic-match-tabs" role="group" aria-label="Quick match filters">
-                {[["all", "All"], ["live", "Live"], ["scheduled", "Upcoming"], ["completed", "Completed"]].map(([value, label]) => (
+                {[["all", "All"], ["scheduled", "Upcoming"], ["live", "Live"], ["completed", "Completed"]].map(([value, label]) => (
                     <button key={value} type="button" aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>{label}</button>
                 ))}
             </div>

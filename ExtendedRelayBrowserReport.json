@@ -1,0 +1,54 @@
+{
+  "project": "demo-spl-browser225",
+  "id": "phase225_eb85de90-4d8a-4ef4-aa03-21e1bd9e77e5",
+  "checks": [
+    "isolated fixture prepared",
+    "authenticated official writer saved initial compact score",
+    "Initial official score available through relay",
+    "Worker-backed spectator without Firestore live subscription",
+    "Second spectator uses relay",
+    "Official delivery reaches relay spectator",
+    "Automatic Live commentary without direct scorecard listener",
+    "Full scorecard remains available",
+    "Undo reaches score and commentary",
+    "Browser relay response bodies measured",
+    "Offline IndexedDB draft stage and recovery classification",
+    "stored match, projection and scorecard versions agree"
+  ],
+  "measurements": {
+    "relayResponses": [
+      {
+        "bytes": 11245,
+        "status": 200,
+        "delta": false,
+        "full": true,
+        "unchanged": false
+      },
+      {
+        "bytes": 13228,
+        "status": 200,
+        "delta": false,
+        "full": true,
+        "unchanged": false
+      },
+      {
+        "bytes": 11245,
+        "status": 200,
+        "delta": false,
+        "full": true,
+        "unchanged": false
+      }
+    ],
+    "relayDecodedBytes": 35718,
+    "documentJsonBytes": {
+      "match": 4864,
+      "fullScorecard": 6458,
+      "compactProjection": 819
+    }
+  },
+  "limitations": [
+    "Scoring uses actual authenticated saveScorecard service, not scoring UI clicks.",
+    "JSON observations are not wire bytes or billable reads.",
+    "Offline draft UI, finalization/MOTM, hidden-tab behavior and real billed usage are not covered by this suite."
+  ]
+}

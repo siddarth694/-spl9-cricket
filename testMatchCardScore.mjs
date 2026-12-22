@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {makeCompactLive} from './src/utils/compactLive.js';
+import {cardPayload,matchCardScore} from './src/utils/matchCardScore.js';
+const innings=(number,id,name,runs,legalBalls,target,status)=>({number,battingTeamId:id,battingTeamName:name,runs,wickets:3,legalBalls,maxBalls:60,ballsPerOver:6,target,status,extras:{},batting:{},bowling:{},deliveries:[]});
+const p={regularSession:{events:[],state:{matchId:'m',currentInnings:1,innings:[innings(1,'b','B',110,60,null,'completed'),innings(2,'a','A',75,44,111,'scoring')]}}};
+const m={id:'m',teamAId:'a',teamBId:'b',status:'live',scoringVersion:4,toss:{battingFirstTeamId:'b',bowlingFirstTeamId:'a'},compactLive:makeCompactLive(p,4)};
+const c=matchCardScore(m,cardPayload(m));assert.equal(c.scoreFor('a').runs,75);assert.equal(c.scoreFor('b').runs,110);assert.equal(c.scoreFor('a').overs,'7.2');assert.equal(c.situation,'A need 36 runs in 16 balls');assert.equal(c.scoreFor('unknown'),null);
+const legacy={...m,compactLive:null};const doc={matchId:'m',version:4,sessionJson:JSON.stringify(p)};assert.equal(matchCardScore(legacy,cardPayload(legacy,doc)).scoreFor('a').runs,75);assert.equal(cardPayload(legacy,{...doc,version:3}),null);assert.equal(cardPayload(legacy,{...doc,sessionJson:'bad'}),null);
+const breakP={regularSession:{events:[],state:{matchId:'m',currentInnings:0,innings:[p.regularSession.state.innings[0]]}}};assert.equal(matchCardScore(m,breakP).situation,'Target 111');assert.equal(matchCardScore(m,breakP).scoreFor('a'),null);assert.equal(matchCardScore({...m,status:'completed'},p).situation,null);
+console.log('11 match-card score assertions passed');

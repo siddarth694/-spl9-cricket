@@ -638,3 +638,11 @@
         gap: 6px;
     }
 }
+
+.v3-player:disabled{opacity:.55;cursor:not-allowed;}
+.v3-app .spl-bowler-dock{display:grid;gap:6px;padding-bottom:max(8px,env(safe-area-inset-bottom));}
+.v3-app .spl-bowler-dock .spl-confirm-bowler{background:#08764f;color:white;border-color:#08764f;min-height:46px;font-weight:700;}
+.spl-innings-break{display:grid;gap:8px;padding:16px;border:1px solid var(--v3-border);border-radius:12px;text-align:center;background:var(--v3-panel);}
+.spl-innings-break>strong{font-size:36px;color:var(--spl-primary);}
+.spl-break-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.spl-break-stats>div{display:grid;gap:4px;border:1px solid var(--v3-border);padding:10px;border-radius:8px;}

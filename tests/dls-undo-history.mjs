@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {undoDeliveryHistory,refreshDlsDecision} from '../src/utils/undoDeliveryHistory.js';
+import {applyScoringEvent} from '../src/utils/inningsEngine.js';
+const ball={type:'delivery'}, revision={type:'verified-dls'}, minimum={type:'set-dls-minimum',minimumOvers:3}, cancel={type:'remove-dls'}, bowler={type:'select-bowler'};
+assert.deepEqual(undoDeliveryHistory([minimum,revision,ball,bowler],2),[minimum,revision]);
+assert.deepEqual(undoDeliveryHistory([ball,minimum],0),[minimum]);
+assert.deepEqual(undoDeliveryHistory([revision,cancel,ball],2),[revision,cancel]);
+const first={number:1,runs:149,legalBalls:60,wickets:4,maxBalls:60,ballsPerOver:6};
+const chase={number:2,runs:46,legalBalls:29,wickets:2,maxBalls:60,maxWickets:10,ballsPerOver:6,target:150,status:'scoring',dlsMinimumOvers:3};
+const state={matchId:'m',status:'scoring',currentInnings:1,innings:[first,chase]};
+const event={type:'verified-dls',kind:'revised',source:'ICC Standard Edition automatic',automatic:true,umpireApproved:true,atBalls:30,atRuns:50,atWickets:2,previousMaxBalls:60,previousTarget:150,firstRuns:149,firstBalls:60,firstWickets:4,allocatedBalls:48,target:120};
+const refreshed=refreshDlsDecision(event,first,chase);
+assert.equal(refreshed.atBalls,29); assert.equal(refreshed.atRuns,46);
+const revised=applyScoringEvent({id:'m'},state,refreshed);
+assert.equal(revised.innings[1].maxBalls,48); assert.equal(revised.innings[1].dlsMinimumOvers,3); assert.equal(revised.innings[1].runs,46);
+const restored=applyScoringEvent({id:'m'},revised,refreshDlsDecision({...cancel,umpireApproved:true},first,revised.innings[1]));
+assert.deepEqual(restored.innings[1],chase);
+console.log('9 DLS undo assertions passed');

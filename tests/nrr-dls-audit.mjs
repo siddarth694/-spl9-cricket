@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {inningsRateInput,buildStandings} from '../src/utils/standings.js';
+import {dlsNrrInputs} from '../src/utils/dlsNrr.js';
+import {solveTarget} from '../src/utils/nrrScenario.js';
+const i=(runs,legalBalls,maxBalls=60,endReason='')=>({runs,legalBalls,maxBalls,endReason,ballsPerOver:6});
+assert.equal(inningsRateInput(i(100,24,60,'all-out')).overs,10);
+assert.equal(inningsRateInput(i(101,45)).overs,7.5);
+assert.deepEqual(dlsNrrInputs(i(150,60),i(101,36,48),{kind:'revised',target:101,allocatedBalls:48},inningsRateInput),[{runs:100,overs:8},{runs:101,overs:6}]);
+assert.deepEqual(dlsNrrInputs(i(150,60),i(80,30),{kind:'abandoned',parScore:75},inningsRateInput),[{runs:75,overs:5},{runs:80,overs:5}]);
+assert.throws(()=>dlsNrrInputs(i(150,60),i(80,30),{kind:'revised',target:101,allocatedBalls:48},inningsRateInput));
+const rules={win:2,loss:0,tie:1,noResult:1,enableNRR:true};
+const teams=[{id:'a',name:'A'},{id:'b',name:'B'}];
+const m={id:'m',teamAId:'a',teamBId:'b',stage:'league',status:'noResult',result:{type:'no-result',nrrPolicy:'actual'}};
+assert.equal(buildStandings(teams,[m],[],rules).complete,true);
+const rows=teams.map(t=>({...t,points:t.id==='a'?0:2,runsFor:100,runsAgainst:100,oversFor:10,oversAgainst:10}));
+const res=solveTarget(rows,[m],{m:{max:60,bpo:6}},rules,{team:'a',rank:1,fixtureId:'m',mode:'first',score:300});
+assert.equal(res.value,1);assert.equal(res.projected[0].id,'a');
+console.log('8 assertions passed');

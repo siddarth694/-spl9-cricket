@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';
+import {solveTarget,projectScenario} from './src/utils/nrrScenario.js';
+const rows=[[240,220,4],[235,225,4],[270,220,6],[180,260,0]].map(([runsFor,runsAgainst,points],i)=>({id:String(i),name:String(i),runsFor,runsAgainst,points,oversFor:30,oversAgainst:30}));
+const m={id:'m',teamAId:'0',teamBId:'1'},rules={win:2,loss:0,tie:1,noResult:1},inputs={m:{max:60,bpo:6}};
+let checks=0;for(const mode of ['first','chase'])for(const rank of [1,2,3,4]){const z=solveTarget(rows,[m],inputs,rules,{team:'0',rank,fixtureId:'m',mode,score:90});if(z){const k=z.value;const p=projectScenario(rows,[m],{m:{...inputs.m,a:mode==='first'?90:91,b:mode==='first'?90-k:90,ab:mode==='first'?60:k,bb:60}},rules);assert.equal(p.find(r=>r.id==='0').rank,rank);assert.equal(p.filter(r=>r.rank===rank).length,1);}else{for(let k=1;k<=(mode==='first'?90:60);k++){const p=projectScenario(rows,[m],{m:{...inputs.m,a:mode==='first'?90:91,b:mode==='first'?90-k:90,ab:mode==='first'?60:k,bb:60}},rules);assert.ok(p.find(r=>r.id==='0').rank!==rank||p.filter(r=>r.rank===rank).length!==1);}}checks++;}console.log(`PASS ${checks} exact rank cases`);

@@ -128,3 +128,14 @@
         flex-wrap: wrap;
     }
 }
+
+@media(max-width:767px){
+.spl-app .spl-classic-header-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;min-height:56px;}
+.spl-classic-header-row>a:first-child{min-width:0;overflow:hidden;}
+.spl-classic-header-row>select{min-width:0;max-width:100%;width:auto;}
+.spl-classic-header-row>div:last-child{display:flex;flex-wrap:nowrap;min-width:0;gap:5px;}
+.spl-classic-header-row .spl-season-shortcut{display:none;}
+.spl-classic-header-row>a:first-child>div:first-child{padding:5px;}
+.spl-classic-header-row>a:first-child p{font-size:9px;}
+}
+.spl-theme-toggle{display:inline-flex;align-items:center;justify-content:center;padding:8px;}

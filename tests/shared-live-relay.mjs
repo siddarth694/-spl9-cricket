@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {createScoreLoader,relayResponse} from '../relay/shared-score.mjs';
+import {createCache,MatchRelay} from '../relay/worker.mjs';
+let reads=0,v=1,t=100000;
+const match=()=>({id:'m',scoringVersion:v});
+const loader=createScoreLoader(async()=>{reads++;return {matchId:'m',version:v,sessionJson:'{}'};});
+const cache=createCache(async()=>({match:match(),score:await loader(match())}),()=>t);
+const results=await Promise.all(Array.from({length:1000},()=>cache()));
+assert.equal(reads,1);assert.equal(results[999].match.score.version,1);
+t+=15001;await cache();assert.equal(reads,1);
+v=2;t+=15001;const next=await cache();assert.equal(reads,2);assert.equal(next.match.score.version,2);
+assert.equal(relayResponse(next.match,'2').score,null);assert.equal(relayResponse(next.match,'2').scoreUnchanged,true);assert.equal(relayResponse(next.match,'1').score.version,2);
+await assert.rejects(createScoreLoader(async()=>({matchId:'m',version:1}))(match()));
+console.log('9 shared relay assertions passed; 1000 concurrent cache requests coalesced.');

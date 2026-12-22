@@ -1,3 +1,4 @@
+import ClassicInningsBreak from "../components/scoring/ClassicInningsBreak.jsx";
 import SpectatorScorecard from "../components/scoring/SpectatorScorecard.jsx";
 import {automaticAwardResult} from '../utils/matchAward.js';
 import { scorecardInnings } from "../utils/scorecardHistory.js";
@@ -291,6 +292,7 @@ function Players({
     details,
     selected,
     onSkip,
+    isDisabled = () => false,
     skipLabel = "Skip"
 }) {
     return (
@@ -307,6 +309,7 @@ function Players({
                     <button
                         type="button"
                         key={playerId(player)}
+                        disabled={isDisabled(player)}
                         className={
                             `v3-player ${
                                 selected === playerId(player)
@@ -4035,7 +4038,8 @@ export default function ScoringDemo({
                 <Players
                     title="Next bowler"
                     subtitle="Over completed"
-                    players={bowlers}
+                    players={Object.values(innings.bowling)}
+                    isDisabled={p=>!bowlers.some(b=>playerId(b)===playerId(p))}
                     details={p => {
 
                         const balls = p.balls ?? 0;
@@ -4048,9 +4052,10 @@ export default function ScoringDemo({
                         );
 
                         return (
-                            `${formatOvers(balls)} overs` +
-                            ` · ${p.wickets ?? 0} wickets` +
-                            ` · ${remaining} balls available`
+                            `${formatOvers(remaining, innings.ballsPerOver)} overs left` +
+                            ` · ${p.wickets ?? 0} W` +
+                            ` · Econ ${balls ? ((p.runs??0)*innings.ballsPerOver/balls).toFixed(2) : "—"}` +
+                            (remaining===0 ? " · Quota completed" : !bowlers.some(b=>playerId(b)===playerId(p)) ? " · Unavailable" : "")
                         );
                     }}
                     selected={pendingBowler?.key === bowlerSelectionKey ? pendingBowler.id : null}
@@ -4058,11 +4063,7 @@ export default function ScoringDemo({
                     onSkip={() => go("retirement-menu")}
                     skipLabel="Retirement options"
                 />
-                <button type="button" className="v3-primary"
-                    disabled={pendingBowler?.key !== bowlerSelectionKey || !bowlers.some(p => playerId(p) === pendingBowler?.id)}
-                    onClick={() => { const id = pendingBowler.id; setPendingBowler(null); selectNextBowler(id); }}>
-                    Confirm next bowler
-                </button>
+
                 </>
             );
         }
@@ -4074,21 +4075,7 @@ export default function ScoringDemo({
             return (
                 <section className="v3-step">
 
-                    <Scoreboard innings={innings} />
-
-                    <Heading
-                        title="Innings completed"
-                        subtitle={`Target: ${innings.runs + 1}`}
-                    />
-
-                    <button
-                        className="v3-primary"
-                        onClick={() => record({
-                            type: "start-second-innings"
-                        })}
-                    >
-                        Start second innings
-                    </button>
+                    <ClassicInningsBreak innings={innings} match={match} onScorecard={()=>go("scorecard")} onStart={()=>record({type:"start-second-innings"})}/>
 
                 </section>
             );
@@ -5460,7 +5447,7 @@ export default function ScoringDemo({
                 )
             ) {
 
-                navigate("/matches", {replace:true});
+                navigate("/matches");
             }
 
             return;
@@ -5468,7 +5455,7 @@ export default function ScoringDemo({
 
         if (!canScore && screen === "score") {
             // Back must never undo a recorded delivery.
-            if (!dirty && !cloudSaving && window.confirm("Leave scoring? Saved scores are preserved.")) navigate("/matches", {replace:true});
+            if (!dirty && !cloudSaving && window.confirm("Leave scoring? Saved scores are preserved.")) navigate("/matches");
             return;
         }
 
@@ -5483,7 +5470,7 @@ export default function ScoringDemo({
                         : "Exit demo? Progress will be lost."
                 )
             ) {
-                navigate("/matches", {replace:true});
+                navigate("/matches");
             }
 
             return;
@@ -5857,7 +5844,8 @@ export default function ScoringDemo({
                 "awaiting-bowler"
             ].includes(state.status) && (
 
-                <div className="v3-pending-undo">
+                <div className="v3-pending-undo spl-bowler-dock">
+                    {screen === "score" && state.status === "awaiting-bowler" && pendingBowler?.key === `${activeMatch.id}:${innings.number}:${innings.legalBalls}:${events.length}` && bowlers.some(p=>playerId(p)===pendingBowler.id) && <button type="button" className="v3-primary spl-confirm-bowler" disabled={activeLocked || autoSaveBlocked || cloudConflict} onClick={()=>{const id=pendingBowler.id;setPendingBowler(null);selectNextBowler(id);}}>Confirm {bowlers.find(p=>playerId(p)===pendingBowler.id)?.name}</button>}
 
                     <button onClick={undo}>
 

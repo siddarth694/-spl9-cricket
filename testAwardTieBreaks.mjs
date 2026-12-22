@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {rankPlayers} from './src/utils/leaderboards.js';
+import {rankMvp} from './src/utils/mvpRankings.js';
+const base={teams:[],runs:50,wickets:3,outs:2,batAvg:25,batSR:100,economy:6,bowlAvg:12,catches:0,stumpings:0,runOuts:0};
+const a={...base,id:'a',name:'A'},b={...base,id:'b',name:'B'};
+const winner=(key,x,y)=>rankPlayers([x,y],key)[0].id;
+assert.equal(winner('runs',a,{...b,batAvg:30,batSR:90}),'b');
+assert.equal(winner('runs',a,{...b,batSR:120}),'b');
+assert.equal(winner('runs',a,{...b,outs:0,batAvg:null}),'b');
+assert.equal(winner('wickets',a,{...b,economy:5,bowlAvg:20}),'b');
+assert.equal(winner('wickets',a,{...b,bowlAvg:10}),'b');
+assert.equal(winner('wickets',a,{...b,economy:null}),'a');
+assert.deepEqual(rankPlayers([a,b],'runs').map(x=>x.rank),[1,2]);
+assert.deepEqual(rankMvp([a,b]).map(x=>x.rank),[1,2]);
+console.log('PASS: 8 award tie-break assertions');

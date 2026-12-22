@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {deltaResponse,createScoreLoader} from '../relay/shared-score.mjs';
+import {restoreScoreDelta} from '../src/utils/relaySpectator.js';
+const base={matchId:'m',version:1,sessionJson:JSON.stringify({history:Array.from({length:120},(_,i)=>({ball:i,runs:1,commentary:'Single to mid wicket'})),runs:120})};
+const next={...base,version:2,sessionJson:base.sessionJson.replace('"runs":120','"runs":121')};
+const pair={match:{id:'m',scoringVersion:2},score:next};
+const delta=deltaResponse(pair,'1',base);
+assert.ok(delta.scoreDelta);assert.deepEqual(restoreScoreDelta(base,delta.scoreDelta,pair.match),next);
+assert.deepEqual(deltaResponse(pair,null,base).score,next);
+assert.deepEqual(deltaResponse(pair,'0',base).score,next);
+assert.equal(deltaResponse(pair,'2',base).scoreUnchanged,true);
+assert.throws(()=>restoreScoreDelta({...base,version:0},delta.scoreDelta,pair.match));
+assert.throws(()=>restoreScoreDelta(base,{...delta.scoreDelta,prefix:-1},pair.match));
+const undo={...base,version:3};const undoPair={match:{id:'m',scoringVersion:3},score:undo};
+assert.deepEqual(restoreScoreDelta(next,deltaResponse(undoPair,'2',next).scoreDelta,undoPair.match),undo);
+let current=base;const loader=createScoreLoader(async()=>current);await loader({id:'m',scoringVersion:1});current=next;await loader(pair.match);assert.deepEqual(loader.previous(),base);
+const fullBytes=Buffer.byteLength(JSON.stringify(deltaResponse(pair,null,base))),deltaBytes=Buffer.byteLength(JSON.stringify(delta));
+console.log(`9 delta assertions passed; synthetic full ${fullBytes} bytes, delta ${deltaBytes} bytes (${(100*(1-deltaBytes/fullBytes)).toFixed(1)}% reduction, uncompressed).`);

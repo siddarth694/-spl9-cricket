@@ -12,10 +12,11 @@ export const toCSV=s=>[s.headers,...s.rows].map(r=>r.map(csvCell).join(',')).joi
 export function reportTeamName(teams,id,snapshot) {
  const saved=typeof snapshot==='string'?snapshot.trim():'';
  if(saved && saved!==String(id) && !/^\d+$/.test(saved)) return saved;
- return teams.find(t=>String(t.id)===String(id))?.name || 'Unknown team';
+ const name=teams.find(t=>String(t.id)===String(id))?.name;
+ return name && !/^\d+$/.test(String(name).trim()) ? name : 'Unknown team';
 }
 export function makeReports({season,scope,auction,matches,records,payloads={},rules}){
- const ms=matches.filter(m=>eligibleHistory(m,scope)).map(m=>({...m,teamAName:reportTeamName(auction.teams,m.teamAId,m.teamAName),teamBName:reportTeamName(auction.teams,m.teamBId,m.teamBName)}));const ids=new Set(ms.map(m=>m.id));const rs=records.filter(r=>ids.has(r.match.id));
+ const ms=matches.filter(m=>eligibleHistory(m,scope)).map(m=>({...m,teamAName:reportTeamName(auction.teams,m.teamAId,[m.playingXI?.teamA?.teamName,m.teamAName].find(n=>typeof n==='string'&&n.trim()&&!/^\d+$/.test(n.trim()))),teamBName:reportTeamName(auction.teams,m.teamBId,[m.playingXI?.teamB?.teamName,m.teamBName].find(n=>typeof n==='string'&&n.trim()&&!/^\d+$/.test(n.trim())))}));const ids=new Set(ms.map(m=>m.id));const rs=records.filter(r=>ids.has(r.match.id));
  const h=historicalAnalytics(ms,rs,[season]);const teams=auction.teams,players=auction.players,tx=auction.transactions;
  const name=(list,id)=>list.find(p=>String(p.id)===String(id))?.name??String(id??'');
  const result=m=>m.result?.type==='win'?`${String(m.result.winnerTeamId)===String(m.teamAId)?m.teamAName??m.teamAId:m.teamBName??m.teamBId} won`:m.result?.type??m.status;

@@ -9,7 +9,7 @@
     "build": "vite build",
     "build:github": "vite build --mode github",
     "predeploy": "npm run build:github",
-    "deploy": "gh-pages -d dist",
+    "deploy": "gh-pages -d dist --add",
     "lint": "oxlint",
     "preview": "vite preview"
   },

@@ -1,5 +1,5 @@
 import { SeasonProvider } from "./context/SeasonContext";
-import { StrictMode, lazy, Suspense } from "react";
+import { StrictMode, lazy, Suspense, Component } from "react";
 
 import { createRoot } from "react-dom/client";
 
@@ -43,10 +43,19 @@ const Router =
         : BrowserRouter;
 
 const PublicMatch = lazy(() => import("./pages/IsolatedSpectator.jsx"));
+class PublicMatchBoundary extends Component {
+    state = { failed: false };
+    static getDerivedStateFromError() { return { failed: true }; }
+    componentDidCatch(error) { console.error("SPL match render failed", error); }
+    render() {
+        if (this.state.failed) return <div role="alert" style={{padding:24}}>Unable to open match. <button onClick={()=>window.location.reload()}>Retry loading</button></div>;
+        return this.props.children;
+    }
+}
 function RootRoutes() {
     const location = useLocation();
     const route = /^\/matches\/([^/]+)\/live\/?$/.exec(location.pathname);
-    if (route) return <Suspense fallback={<p role="status">Loading live match…</p>}><PublicMatch key={route[1]} matchId={decodeURIComponent(route[1])}/></Suspense>;
+    if (route) return <PublicMatchBoundary key={route[1]}><Suspense fallback={<div role="status" style={{padding:24}}>Loading match…</div>}><PublicMatch key={route[1]} matchId={decodeURIComponent(route[1])}/></Suspense></PublicMatchBoundary>;
     return (
                 <SeasonProvider>
                 <AuthProvider>

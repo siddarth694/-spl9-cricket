@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {matchAwardRanking,automaticAwardResult,recommendedAward} from '../src/utils/matchAward.js';
+const innings=(id,other,runs,player)=>({number:1,battingTeamId:id,battingTeamName:id,bowlingTeamId:other,bowlingTeamName:other,runs,legalBalls:60,ballsPerOver:6,batting:{[player]:{playerId:player,name:player,status:'not-out',runs,balls:60}},bowling:{},fielding:{},deliveries:[{type:'normal',strikerId:player,bowlerId:'bowler'}]});
+const session={state:{matchId:'test',innings:[innings('A','B',30,'a'),innings('B','A',90,'b')]}};
+const result={type:'win',winnerTeamId:'A'};
+assert.equal(recommendedAward(matchAwardRanking(session,result)).id,'b');
+assert.equal(automaticAwardResult(session,result).manOfTheMatch.playerId,'b');
+assert.equal(automaticAwardResult(session,{...result,manOfTheMatch:{playerId:'a'}}).manOfTheMatch.playerId,'b');
+assert.equal(automaticAwardResult(session,{type:'tie'}).manOfTheMatch.playerId,'b');
+assert.equal(automaticAwardResult(session,{type:'no-result'}).manOfTheMatch,undefined);
+assert.equal(automaticAwardResult(session,{...result,administrativeOutcome:'walkover'}).manOfTheMatch,undefined);
+assert.equal(automaticAwardResult({state:{innings:[]}},result).manOfTheMatch,undefined);
+assert.deepEqual(automaticAwardResult(session,result),automaticAwardResult(session,result));
+console.log('8 automatic MOTM assertions passed');

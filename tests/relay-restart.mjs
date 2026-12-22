@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createScoreLoader,deltaResponse} from '../relay/shared-score.mjs';
+import {restoreScoreDelta} from '../src/utils/relaySpectator.js';
+const base={matchId:'m',version:1,sessionJson:JSON.stringify({history:'x'.repeat(12000),runs:18})};
+const next={...base,version:2,sessionJson:base.sessionJson.replace('18','19')};
+let reads=0,current=base;
+const load=async()=>{reads++;return current};
+let loader=createScoreLoader(load);await loader({id:'m',scoringVersion:1});
+loader=createScoreLoader(load,structuredClone(loader.snapshot()));
+await loader({id:'m',scoringVersion:1});assert.equal(reads,1);
+current=next;const match={id:'m',scoringVersion:2};await loader(match);
+loader=createScoreLoader(load,structuredClone(loader.snapshot()));
+const score=await loader(match);assert.equal(reads,2);
+const response=deltaResponse({match,score},'1',loader.previous());assert.ok(response.scoreDelta);assert.deepEqual(restoreScoreDelta(base,response.scoreDelta,match),next);
+console.log('4 restart persistence assertions passed');

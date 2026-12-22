@@ -1,5 +1,4 @@
 import { useSeason } from "../context/SeasonContext";
-import { SEASON_NUMBER } from "../utils/season.js";
 import { useState, useEffect } from "react";
 
 import {
@@ -30,7 +29,7 @@ import {
     AlertTriangle,
     Menu,
     X,
-    Eye
+    Eye, Sun, Moon
 } from "lucide-react";
 
 import {
@@ -45,7 +44,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useTournament } from "../context/TournamentContext";
 import { useMatches } from "../context/MatchContext";
 
-import ThemeSwitcher from "./ui/ThemeSwitcher";
+
 
 // ==========================================
 // CONNECTION STATUS
@@ -184,7 +183,7 @@ export default function Navbar() {
 
     const {
         animationsEnabled,
-        toggleAnimations
+        toggleAnimations, isDark, toggleTheme
     } = useTheme();
 
     const prefersReducedMotion = useReducedMotion();
@@ -402,7 +401,7 @@ if (isAdmin && !authLoading) {
 
                                 <p className="text-[10px] font-semibold spl-muted">
 
-                                    SEASON {String(SEASON_NUMBER).padStart(2, "0")}
+                                    SEASON {String(season.number).padStart(2, "0")}
 
                                 </p>
 
@@ -443,7 +442,7 @@ if (isAdmin && !authLoading) {
 
                         <div className="flex items-center gap-2 shrink-0">
 
-                            <ThemeSwitcher />
+                            <button type="button" className="spl-button spl-theme-toggle" onClick={toggleTheme} aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"} title={isDark ? "Switch to light mode" : "Switch to dark mode"}>{isDark ? <Sun size={19}/> : <Moon size={19}/>}</button>
 
                             <Link
                                 to="/admin"
@@ -711,17 +710,7 @@ if (isAdmin && !authLoading) {
 
                                 </h3>
 
-                                <div className="flex items-center justify-between gap-2">
 
-                                    <span className="text-sm">
-
-                                        Color theme
-
-                                    </span>
-
-                                    <ThemeSwitcher />
-
-                                </div>
 
                                 <div className="flex items-center justify-between">
 

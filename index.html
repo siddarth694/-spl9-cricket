@@ -41,7 +41,7 @@
       <p class="launch-footer">Built for our village. Powered by our passion.</p>
     </div>
   </div>
-  <div id="root"></div>
+  <div id="root"><div role="status" style="padding:24px;font:16px system-ui;color:#fff;background:#105944;min-height:100vh;box-sizing:border-box">Loading SPL… <button type="button" onclick="location.reload()" style="display:block;margin-top:16px;color:inherit;background:transparent;border:1px solid currentColor;padding:8px 12px;border-radius:6px">Retry loading</button></div></div>
   <script>
     (() => {
       const splash = document.getElementById('spl-launch');
@@ -67,6 +67,29 @@
       const timer = setTimeout(finish, 3000);
       window.addEventListener('hashchange', onRouteChange);
       window.addEventListener('popstate', onRouteChange);
+    })();
+  </script>
+  <script>
+    // Vite emits this event when a versioned dynamic import or CSS preload fails.
+    // Only public live-match routes may reload automatically; never scoring routes.
+    (() => {
+      const key = 'spl:asset-recovery:last-attempt';
+      window.addEventListener('vite:preloadError', () => {
+        const route = location.hash.startsWith('#/')
+          ? location.hash.slice(1).split('?')[0]
+          : location.pathname.replace(/^\/-spl9-cricket(?=\/)/, '');
+        if (!/^\/matches\/[^/]+\/live\/?$/.test(route) || navigator.onLine === false) return;
+        try {
+          const now = Date.now();
+          const last = Number(sessionStorage.getItem(key) || 0);
+          if (last && now - last < 120000) return;
+          sessionStorage.setItem(key, String(now));
+        } catch (_) {
+          // Without persistent loop protection, leave recovery to the Retry button.
+          return;
+        }
+        location.reload();
+      });
     })();
   </script>
   <script type="module" src="/src/bootstrap.jsx"></script>

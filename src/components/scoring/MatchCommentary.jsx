@@ -202,7 +202,7 @@ function DeliveryCard({ item }) {
 export default function MatchCommentary({
     match,
     session,
-    onBack, embedded = false, hideBack = false
+    onBack, embedded = false, hideBack = false, classic = false, preview = false
 }) {
 
     const [filter, setFilter] = useState("all");
@@ -260,6 +260,7 @@ export default function MatchCommentary({
         setLimit(40);
     }
 
+    if (classic) return <section className="classic-commentary">{!preview&&<div className="classic-commentary-controls"><select aria-label="Innings" value={selectedInnings} onChange={e=>changeInnings(e.target.value)}><option value="current">Current innings</option>{state.innings.map(i=><option key={i.number} value={i.number}>{i.battingTeamName}</option>)}</select><select aria-label="Commentary filter" value={filter} onChange={e=>changeFilter(e.target.value)}>{[...filters,...extraFilters.filter(([v])=>v!=="extras")].map(([v,l])=><option key={v} value={v}>{v==='all'?'Full':l}</option>)}</select></div>}<div className="classic-feed spectator-panel">{!result.success&&<p role="alert">{result.message}</p>}{!commentary.length&&<p>No commentary yet.</p>}{commentary.slice(0,preview?6:limit).map(item=>!preview&&item.category==="over-summary"?<OverSummary key={item.id} item={item}/>:<article className="classic-event" key={item.id}><div className="classic-event-ball"><small>{item.overs}</small>{["START","RESULT"].includes(item.badge)?<span className="classic-event-label">{item.badge==="START"?"Start":"Result"}</span>:<BallBadge item={item}/>}</div><div>{item.kind==='announcement'&&<strong>{item.title}</strong>}<p>{item.text}</p></div></article>)}</div>{!preview&&commentary.length>limit&&<button className="classic-outline" onClick={()=>setLimit(v=>v+40)}>Load older commentary</button>}</section>;
     return (
         <section className={"mc-screen"+(embedded?" mc-embedded":"")}>
 
