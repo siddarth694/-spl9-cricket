@@ -28,14 +28,15 @@ import { useAuth } from "./context/AuthContext";
 import { useAuction } from "./context/AuctionContext";
 import { useTheme } from "./context/ThemeContext";
 
-import "./styles/layout.css";
-import "./styles/pages.css";
+
+
 import Sidebar from "./components/layout/Sidebar";
 
-import "./styles/pitchUI.css";
+
 
 const Reports = lazy(() => import("./pages/Reports.jsx"));
 const HistoricalAnalytics = lazy(() => import("./pages/HistoricalAnalytics.jsx"));
+const SplLegacy = lazy(() => import("./pages/SplLegacy.jsx"));
 const PlayerProfile = lazy(() => import("./pages/PlayerProfile.jsx"));
 const Seasons = lazy(() => import("./pages/Seasons"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -588,6 +589,7 @@ export default function App() {
                                 <Route path="/players/:playerId" element={<PlayerProfile />} />
                                 <Route path="/leaderboards" element={<Leaderboards />} />
                                 <Route path="/historical-analytics" element={<HistoricalAnalytics />} />
+                                <Route path="/spl-legacy" element={<SplLegacy />} />
                                 <Route path="/reports" element={<Reports />} />
 
                                 {/* LIVE AUCTION */}

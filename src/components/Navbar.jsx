@@ -233,6 +233,7 @@ export default function Navbar() {
    ;
 
 const secondaryLinks = [
+    { to: "/spl-legacy", label: "SPL Legacy", icon: Trophy },
     { to: "/teams", label: "Teams", icon: Shield },
 
         { to: "/historical-analytics", label: "Historical Analytics", icon: ListOrdered },

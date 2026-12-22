@@ -126,6 +126,7 @@ export default function Sidebar({
     // ==========================================
 
     const leagueLinks = [
+        { to: "/spl-legacy", label: "SPL Legacy", icon: Trophy },
         { to: "/points-table", label: "Points Table", icon: ListOrdered },
         { to: "/leaderboards", label: "Leaderboards", icon: ListOrdered },
         { to: "/historical-analytics", label: "Historical Analytics", icon: ListOrdered },
