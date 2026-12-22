@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createCache} from '../relay/worker.mjs';
 import {relayDelay} from '../src/utils/relaySpectator.js';
 const interval=relayDelay({status:'live'})/1000;
-assert.equal(interval,60);
+assert.equal(interval,15);
 for(const minutes of [5,10,20,30]) {
  const requests=4000*Math.ceil(minutes*60/interval);
  console.log(`${minutes} min average: ${requests} Worker requests (${requests/1000}% of 100k), before overhead`);

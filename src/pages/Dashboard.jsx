@@ -1,3 +1,4 @@
+import {rememberMatchPreview} from "../utils/liveMatchPreview.js";
 import { useEffect } from "react";
 import TeamShield from "../components/TeamShield.jsx";
 import {dlsResultText} from "../utils/dlsDisplay.js";
@@ -49,6 +50,7 @@ function TeamLogo({team}) {return <TeamShield team={team} size={36}/>;}
         return (
             <Link
                 to={destination}
+                onClick={()=>rememberMatchPreview(match)}
                 className="pitch-fixture"
             >
                 <div className="pitch-fixture-meta">

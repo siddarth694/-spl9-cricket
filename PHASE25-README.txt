@@ -1,0 +1,4 @@
+Phase 25 combined reliability candidate. Extract into project root after checking clean git status.
+Changes: score/match version consistency checked even without optional match version; reject older spectator snapshots across relay fallback; ignore responses from disconnected polling epochs; idempotent fallback cleanup.
+Existing IndexedDB journal, conflict review, backup exports, transaction checks and render boundary retained. No rules, worker, schema or UI changes.
+Run node tests/phase25-reliability.mjs and existing Phase 24 tests; npm run build:github. Production build not run in preparation environment (dependencies absent). Tests use in-process mocks, not live Firebase. No production writes performed. Full disaster recovery restore and real concurrent scorer testing remain unverified. Do not restore or delete official data to test. Offline cold startup remains limited by existing production bootstrap; not addressed by this patch.

@@ -1,3 +1,5 @@
+import {liveTrace} from "../utils/liveLatencyTrace.js";
+import {readMatchPreview,rememberMatchPreview} from "../utils/liveMatchPreview.js";
 import {relayEligible,subscribeWithFallback} from '../utils/relayRouting.js';
 import {watchVisibleScore} from '../utils/spectatorTraffic.js';
 import ResultPoster from "../components/ResultPoster.jsx";
@@ -23,7 +25,7 @@ if(USING_EMULATORS) window.splSpectatorMetrics=()=>metrics.snapshot();
 const completed=createCompletedCache();
 export default function IsolatedSpectator({matchId}) {
     const key=db.app.options.projectId+'/'+SEASON_ID+'/'+matchId;
-    const [pair,setPair]=useState(()=>completed.get(key)??null);
+    const [pair,setPair]=useState(()=>completed.get(key)??readMatchPreview(SEASON_ID,matchId)??null);
     const [live,setLive]=useState(false), [ready,setReady]=useState(false), [error,setError]=useState(''), [retry,setRetry]=useState(0);
     const [names,setNames]=useState({});
     const [detailWanted,setDetailWanted]=useState(false), [detail,setDetail]=useState(null), [detailError,setDetailError]=useState('');
@@ -50,6 +52,7 @@ export default function IsolatedSpectator({matchId}) {
                 return onSnapshot(doc(db,collection,matchId),{includeMetadataChanges:true},snap=>{
                     const data=snap.exists()?{...snap.data(),id:snap.id}:null;
                     const confirmed=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;
+                    liveTrace("snapshot", {collection, version:data?.scoringVersion??data?.version, confirmed, serverTime:data?.updatedAt?.toMillis?.()});
                     const signature=JSON.stringify([data,confirmed]);
                     if(signature!==last){metrics.record(data,confirmed);last=signature;}
                     receive(data,confirmed);publish();
@@ -67,12 +70,14 @@ export default function IsolatedSpectator({matchId}) {
             const test=USING_EMULATORS && import.meta.env.VITE_SPL_RELAY_TEST==='true' && ['demo-spl-cricket','demo-spl-browser225'].includes(db.app.options.projectId);
             const configured=import.meta.env.VITE_SPL_RELAY_URL;
             const publicRelay=relayEligible({matchId,allowedIds:import.meta.env.VITE_SPL_RELAY_MATCH_IDS,configured,configuredSeason:import.meta.env.VITE_SPL_RELAY_SEASON,season:SEASON_ID,emulator:USING_EMULATORS});
+            liveTrace("transport", {mode:test||publicRelay?"relay":"firebase"});
             if(!test&&!publicRelay)return directSubscribe(onData,onError);
             return subscribeWithFallback({relay:(data,error)=>watchRelay({base:test?'http://127.0.0.1:8296':configured,matchId,season:SEASON_ID,readCompact:readCompactLive,onData:data,onError:error}),direct:directSubscribe,onData,onError});
         };
         const stop=watchVisibleScore({visibility:document,subscribe:(onData,onError)=>shareSpectator({key,subscribe,onData,onError}),onPause:()=>setLive(false),onData:value=>{
             if(!active)return;
-            setPair(value);setReady(true);setLive(value.live);setError('');
+            liveTrace("publish", {version:value.match.scoringVersion, relay:!!value.relay, live:value.live});
+            setPair(value);rememberMatchPreview(value.match);setReady(true);setLive(value.live);setError('');
             if(value.live&&['completed','cancelled','noResult'].includes(value.match.status)){
                 completed.set(key,value);
             }else if(value.live)completed.delete(key);
@@ -80,6 +85,7 @@ export default function IsolatedSpectator({matchId}) {
         return ()=>{active=false;stop();};
     },[key,matchId,retry]);
     const match=pair?.match;
+    useEffect(()=>{if(match)liveTrace("render committed", {version:match.scoringVersion});},[match]);
     const compact=useMemo(()=>readCompactLive(match),[match]);
     const hasCompact=!!compact;
     useEffect(()=>{
@@ -118,5 +124,5 @@ export default function IsolatedSpectator({matchId}) {
     const retryScore=useCallback(()=>{setLive(false);setRetry(n=>n+1);},[]);
     return <div className={`spl-app ${match?.status==='completed'?'cm-completed-shell':''}`}><header className="spl-match-header spl-branded-match"><Link to="/matches" aria-label="Back to matches"><ChevronLeft size={23}/></Link><Trophy size={25} aria-hidden="true"/><div className="spl-match-brand"><strong>SPL</strong><small>SEASON {String(SEASON_NUMBER).padStart(2,'0')}</small></div><button type="button" aria-label={isDark?'Switch to light theme':'Switch to dark theme'} onClick={()=>setTheme(isDark?'light':'dark')}>{isDark?<Sun size={21}/>:<Moon size={21}/>}</button><button type="button" aria-label="Share match" onClick={shareMatch}><Share2 size={21}/></button></header>{shareStatus&&<p className="spl-share-status" role="status">{shareStatus}</p>}
 
-    {match?(['scheduled','postponed'].includes(match.status)?<UpcomingMatch match={match}/>:<SpectatorScorecard payload={compact??payload} fullPayload={payload} compact={hasCompact} onDetailWanted={setDetailWanted} detailError={detailError} cloud={fullScore} live={live&&!invalid} match={displayMatch} ready={ready} error={error||invalid} onRetry={retryScore}/>):<div className="spl-card p-6" role="status">{error||'Connecting to live match…'} {error&&<button onClick={()=>setRetry(n=>n+1)}>Retry</button>}</div>}</div>;
+    {match?(['scheduled','postponed'].includes(match.status)?<UpcomingMatch match={match}/>:<SpectatorScorecard payload={compact??payload} fullPayload={payload} compact={hasCompact} onDetailWanted={setDetailWanted} detailError={detailError} cloud={fullScore} live={live&&!invalid} match={displayMatch} ready={ready} error={error||invalid} onRetry={retryScore}/>):<main className="spectator-page spl-live-redesign" aria-busy={!error}><header className="spectator-panel spl-live-hero"><div className="spectator-line"><strong>Match centre</strong><small role="status">{error?'Connection error':'—'}</small></div><div className="spectator-line spl-live-score"><span>—</span><strong>— / —</strong></div>{error&&<p role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Retry</button></p>}</header></main>}</div>;
 }

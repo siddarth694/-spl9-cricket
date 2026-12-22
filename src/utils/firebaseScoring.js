@@ -1,3 +1,4 @@
+import { assertScoreVersions } from "./reliability.js";
 import {automaticAwardResult} from './matchAward.js';
 import { makeCompactLive } from './compactLive.js';
 import { liveAdministrativeResult } from "./liveAdministrativeResult.js";
@@ -181,30 +182,7 @@ export async function saveScorecard({
                     ? scoreSnapshot.data().version
                     : 0;
 
-            if (currentVersion !== expectedVersion) {
-    throw new Error(
-        "Score updated on another device. Reload before continuing."
-    );
-}
-
-// Offline scoring version protection
-if (expectedMatchVersion !== undefined) {
-    if (
-        !Number.isSafeInteger(expectedMatchVersion) ||
-        expectedMatchVersion < 1 ||
-        match.version !== expectedMatchVersion
-    ) {
-        throw new Error(
-            "Match updated on another device. Review the official match before synchronizing."
-        );
-    }
-
-    if ((match.scoringVersion ?? 0) !== currentVersion) {
-        throw new Error(
-            "Match and scorecard versions are inconsistent. Reload before synchronizing."
-        );
-    }
-}
+            assertScoreVersions(match, currentVersion, expectedVersion, expectedMatchVersion);
 
             if (
                 ![

@@ -1,3 +1,4 @@
+import {liveTrace} from "../utils/liveLatencyTrace.js";
 import ClassicInningsBreak from "../components/scoring/ClassicInningsBreak.jsx";
 import SpectatorScorecard from "../components/scoring/SpectatorScorecard.jsx";
 import {automaticAwardResult} from '../utils/matchAward.js';
@@ -1218,6 +1219,7 @@ export default function ScoringDemo({
         const savingPayload = persistentPayload;
         const savingSignature = payloadSignature;
 
+        liveTrace("save start", {version: loadedVersion + 1});
         cloudSaveLock.current = true;
         setCloudSaving(true);
         setCloudError("");
@@ -1238,12 +1240,14 @@ export default function ScoringDemo({
 
             if (!canUpload) return;
 
+            liveTrace("cloud persist start", {version: loadedVersion + 1});
             const version = await onPersist(
                 savingPayload,
                 loadedVersion,
                 journal ? loadedMatchVersion : undefined
             );
 
+            liveTrace("cloud confirmed", {version});
             setSavedSignature(savingSignature);
             setLoadedVersion(version);
 

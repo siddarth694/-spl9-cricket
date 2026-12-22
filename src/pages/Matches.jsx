@@ -1,3 +1,7 @@
+import {rememberMatchPreview} from "../utils/liveMatchPreview.js";
+import {prefetchRelay} from "../utils/relayPrefetch.js";
+import {USING_EMULATORS} from "../firebaseBase.js";
+import {SEASON_ID} from "../utils/season.js";
 import {useTabSwipe} from '../utils/tabSwipe.js';
 import TeamShield from "../components/TeamShield.jsx";
 import {dlsResultText} from "../utils/dlsDisplay.js";
@@ -599,8 +603,20 @@ function MatchCard({
         );
     }
 
+    function warmPublicMatch() {
+        if (canEdit || document.hidden || navigator.onLine === false) return;
+        if (SEASON_ID === import.meta.env.VITE_SPL_RELAY_SEASON) prefetchRelay({
+            location: {hash: `#/matches/${encodeURIComponent(match.id)}/live`},
+            configured: import.meta.env.VITE_SPL_RELAY_URL,
+            configuredSeason: SEASON_ID,
+            allowedIds: import.meta.env.VITE_SPL_RELAY_MATCH_IDS,
+            emulator: USING_EMULATORS
+        });
+    }
     function openMatch() {
         if (!canEdit) {
+            rememberMatchPreview(match);
+            warmPublicMatch();
             navigate(`/matches/${encodeURIComponent(match.id)}/live`);
             return;
         }

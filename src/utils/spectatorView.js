@@ -13,5 +13,5 @@ export function recentBalls(innings, limit=6) {
     return (innings?.deliveries ?? []).slice(-limit).map((d,i) => ({id:d.id ?? i, label: d.wicket ? 'W' : d.type === 'wide' ? `${d.totalRuns}Wd` : d.type === 'no-ball' ? `${d.totalRuns}Nb` : d.type === 'dead-ball' ? 'DB' : String(d.totalRuns ?? 0), description:`${d.overs ?? ''} ${d.bowlerName ?? ''} to ${d.strikerName ?? ''} · ${d.totalRuns ?? 0} runs`}));
 }
 export function spectatorConnection({live, online, error, ready}) {
-    return error ? 'Connection error' : !online ? 'Offline · last saved score' : live ? 'Server confirmed' : ready ? 'Reconnecting · cached score' : 'Connecting';
+    return error ? 'Connection error' : !online ? 'Offline · last saved score' : live ? 'Server confirmed' : ready ? 'Last saved score' : 'Awaiting confirmation';
 }
