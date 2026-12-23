@@ -52,12 +52,12 @@ function productionScoringCache() {
     const worker = `const CACHE=${JSON.stringify("spl-scoring-"+hash.digest("hex").slice(0,16))};
 const ASSETS=${JSON.stringify(assets)};
 self.addEventListener('install', e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
-self.addEventListener('activate', e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e=>e.waitUntil((async()=>{await self.clients.claim(); for(const key of await caches.keys()) if(key.startsWith('spl-scoring-')&&key!==CACHE) await caches.delete(key);})()));
 self.addEventListener('fetch', e=>{
  const u=new URL(e.request.url);
  if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith('/-spl9-cricket/'))return;
  if(e.request.mode==='navigate') e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match('/-spl9-cricket/index.html')).then(r=>r||Response.error())));
- else if(ASSETS.includes(u.pathname)) e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match(u.pathname)).then(r=>r||Response.error())));
+ else if(ASSETS.includes(u.pathname)) e.respondWith(caches.open(CACHE).then(c=>c.match(u.pathname)).then(r=>r||fetch(e.request)));
 });`;
     writeFileSync(resolve(root,"spl-scoring-sw.js"),worker);
   }};

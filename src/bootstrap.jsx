@@ -1,3 +1,4 @@
+import { startPwa, offlineLanding, publicLiveEntry } from "./utils/pwa.js";
 import { canRecoverRegistry, isScoringEntry } from "./utils/offlinePreparation.js";
 
 import { collection, getDocsFromServer } from "firebase/firestore";
@@ -11,8 +12,11 @@ if (!USING_EMULATORS && !document.hidden && navigator.onLine !== false) prefetch
 const CACHE_KEY =
     `SPL_VERIFIED_SEASONS_V1_${db.app.options.projectId}`;
 
+if (import.meta.env.MODE === "github" && !USING_EMULATORS) startPwa();
+
 async function start() {
 
+    if (import.meta.env.MODE === "github" && !navigator.onLine && !isScoringEntry(window.location) && !publicLiveEntry(window.location)) { offlineLanding(); return; }
     let records;
     let serverVerified = false;
 
@@ -31,10 +35,11 @@ async function start() {
 
     } catch (error) {
 
-        // Offline recovery is restricted to emulator testing.
+        if (import.meta.env.MODE === "github" && !navigator.onLine && !isScoringEntry(window.location) && !publicLiveEntry(window.location)) { offlineLanding(); return; }
+        // Public offline recovery is restricted to the isolated live route.
         if (
             !((USING_EMULATORS && ["unavailable", "deadline-exceeded"].includes(error.code)) ||
-            (import.meta.env.MODE === "github" && canRecoverRegistry({scoring:isScoringEntry(window.location), offline:!navigator.onLine, code:error.code})))
+            (import.meta.env.MODE === "github" && canRecoverRegistry({scoring:isScoringEntry(window.location)||publicLiveEntry(window.location), offline:!navigator.onLine, code:error.code})))
         ) {
             throw error;
         }
@@ -57,7 +62,7 @@ async function start() {
     // Preserve all existing season lifecycle validation.
     configureSeasons(records);
 
-    if (serverVerified && (USING_EMULATORS || (import.meta.env.MODE === "github" && isScoringEntry(window.location)))) {
+    if (serverVerified && (USING_EMULATORS || import.meta.env.MODE === "github")) {
 
         try {
 
