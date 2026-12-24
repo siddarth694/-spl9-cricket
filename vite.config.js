@@ -85,7 +85,7 @@ export default defineConfig(({ mode }) => ({
     ...(mode === "github" ? [productionScoringCache()] : [])
   ],
 
-  build: mode === "offline-test" ? { outDir: "dist-offline-test" } : {},
+  build: mode === "offline-test" ? { outDir: "dist-offline-test" } : mode === "android" ? { outDir: "dist-android" } : {},
 
   server: {
     host: "localhost",

@@ -910,7 +910,7 @@ export default function MatchSetup() {
 
     const { matchId } = useParams();
 
-    const { isAdmin, authLoading } = useAuth();
+    const { canScore, authLoading } = useAuth();
 
     const auction = useAuction();
 
@@ -944,7 +944,7 @@ export default function MatchSetup() {
         );
     }
 
-    if (!isAdmin) {
+    if (!canScore) {
 
         return (
 

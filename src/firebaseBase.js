@@ -31,7 +31,7 @@ const app = initializeApp(USING_EMULATORS ? {
 
 export const auth = getAuth(app);
 
-export const persistentScoring = import.meta.env.MODE === "github" && isScoringEntry(window.location);
+export const persistentScoring = (import.meta.env.MODE === "github" || import.meta.env.MODE === "android") && isScoringEntry(window.location);
 export const db = (offlineTest || persistentScoring)
     ? initializeFirestore(app, {
         localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})
@@ -44,7 +44,8 @@ if (USING_EMULATORS) {
 
 // Development Admin UID
 export const ADMIN_UID =
-    "p382LEeJy8SgxorPsSeiluGmrWr2";
+    "6h5ZiMue4zdydzkH9QBCBsBOqN53";
 
 
 export default app;
+export const MANAGER_UID = "ohDLxJazCadlJSXXhP4Pf8NRX5d2";

@@ -1,0 +1,13 @@
+#spl-native-launch{position:fixed;inset:0;z-index:2147483647;background:#062d23;color:#f7f4e8;font:16px/1.55 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;color-scheme:dark}#spl-native-launch *{box-sizing:border-box}
+.native-intro{position:relative;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:#062d23}
+.native-stadium{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;animation:stadium-in .55s ease-out both}
+.native-brand{position:absolute;left:50%;top:44%;width:min(94vw,48vh,540px);transform:translate(-50%,-50%);isolation:isolate}
+.native-crest{display:block;width:100%;height:auto;animation:crest-in .75s .28s cubic-bezier(.2,.7,.2,1) both}
+.native-trail{position:absolute;inset:-8%;width:116%;height:116%;fill:none;stroke:#f6d27d;stroke-width:.5;stroke-dasharray:30 70;pointer-events:none;animation:trail-in 1.15s .2s ease-out both}
+.native-tag{position:absolute;bottom:max(7%,calc(env(safe-area-inset-bottom) + 12px));left:12px;right:12px;text-align:center;font-weight:700;font-size:clamp(11px,3.4vw,18px);color:#f6d27d;text-shadow:0 2px 6px #001a12;animation:native-rise .5s 1.05s both}
+@keyframes stadium-in{from{opacity:.35;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+@keyframes crest-in{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes trail-in{0%{opacity:0;transform:rotate(-100deg)}30%{opacity:.8}100%{opacity:0;transform:rotate(70deg)}}
+@keyframes native-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.native-welcome{max-width:520px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));text-align:left}.native-welcome img{display:block;width:100px;height:100px;border-radius:50%;margin:0 auto 16px}.native-kicker{text-align:center;font-size:10px;letter-spacing:1px;color:#f0ce80}.native-welcome h1{text-align:center;font-size:26px;line-height:1.2;margin:18px 0 24px}.native-welcome p{margin:14px 0;color:#e5ede7}.native-welcome .native-gold{color:#f0ce80;font-weight:600}.native-welcome>*{animation:native-rise .5s both}.native-welcome>*:nth-child(n+4){animation-delay:.15s}.native-welcome button{width:100%;border:0;border-radius:12px;padding:15px;background:#e3bd65;color:#062d23;font:700 17px system-ui;cursor:pointer}.native-welcome small{display:block;text-align:center;margin-top:14px;color:#b7cfc1;font-size:12px}
+@media(prefers-reduced-motion:reduce){#spl-native-launch *{animation:none!important}.native-trail{display:none}}

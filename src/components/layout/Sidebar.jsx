@@ -1,5 +1,5 @@
 import { SEASON_NUMBER } from "../../utils/season.js";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import {
     LayoutDashboard,
@@ -12,6 +12,7 @@ import {
     Settings2,
     ShieldCheck,
     LogIn,
+    LogOut,
     PanelLeftClose,
     PanelLeftOpen,
     Trophy,
@@ -111,8 +112,11 @@ export default function Sidebar({
     onToggle
 }) {
 
+    const navigate = useNavigate();
     const {
         isAdmin,
+        accountRole,
+        logout,
         authLoading
     } = useAuth();
 
@@ -130,6 +134,7 @@ export default function Sidebar({
         { to: "/points-table", label: "Points Table", icon: ListOrdered },
         { to: "/leaderboards", label: "Leaderboards", icon: ListOrdered },
         { to: "/historical-analytics", label: "Historical Analytics", icon: ListOrdered },
+        { to: "/season-statistics", label: "Season Statistics", icon: ListOrdered },
         { to: "/reports", label: "Reports", icon: ListOrdered },
 
         {
@@ -192,11 +197,9 @@ export default function Sidebar({
 
         to: "/admin",
 
-        label: isAdmin
-            ? "Admin Profile"
-            : "Admin Login",
+        label: accountRole === "admin" ? "Admin Profile" : accountRole === "manager" ? "Manager Profile" : "Login",
 
-        icon: isAdmin
+        icon: accountRole
             ? ShieldCheck
             : LogIn
     });
@@ -458,14 +461,13 @@ export default function Sidebar({
 
                 </button>
 
+                {accountRole && !authLoading && <button type="button" className="spl-button w-full" title="Logout" onClick={async () => { if (!window.confirm("Logout? Finish and save current work first.")) return; try { await logout(); navigate("/", {replace:true}); } catch (error) { alert(error.message || "Logout failed. Try again."); } }}><LogOut size={19}/>{!collapsed && "Logout"}</button>}
                 {/* ACCESS STATUS */}
 
                 <div
                     className="rounded-xl p-3"
                     title={
-                        isAdmin
-                            ? "Administrator access"
-                            : "Spectator access"
+                        accountRole === "admin" ? "Administrator access" : accountRole === "manager" ? "Match Manager access" : "Spectator access"
                     }
                     style={{
 
@@ -486,14 +488,14 @@ export default function Sidebar({
                                 ? "center"
                                 : "flex-start",
 
-                            color: isAdmin
+                            color: accountRole
                                 ? "var(--spl-success)"
                                 : "var(--spl-info)"
 
                         }}
                     >
 
-                        {isAdmin ? (
+                        {accountRole ? (
 
                             <ShieldCheck size={21} />
 
@@ -509,9 +511,7 @@ export default function Sidebar({
 
                                 {authLoading
                                     ? "Verifying..."
-                                    : isAdmin
-                                        ? "Administrator"
-                                        : "Spectator"
+                                    : accountRole === "admin" ? "Administrator" : accountRole === "manager" ? "Match Manager" : "Spectator"
                                 }
 
                             </span>
@@ -526,9 +526,7 @@ export default function Sidebar({
 
                             {authLoading
                                 ? "Checking account access."
-                                : isAdmin
-                                    ? "Authorized management access."
-                                    : "Read-only league access."
+                                : accountRole ? (isAdmin ? "Authorized management access." : accountRole === "manager" ? "Match scoring access (active season only)." : "Historical season — read only.") : "Read-only league access."
                             }
 
                         </p>

@@ -1,3 +1,4 @@
+import {useSeason} from "../context/SeasonContext.jsx";
 import {rememberMatchPreview} from "../utils/liveMatchPreview.js";
 import {prefetchRelay} from "../utils/relayPrefetch.js";
 import {USING_EMULATORS} from "../firebaseBase.js";
@@ -47,6 +48,7 @@ import {
     useReducedMotion
 } from "motion/react";
 
+import { useAuth } from "../context/AuthContext";
 import { useMatches } from "../context/MatchContext";
 import { useTheme } from "../context/ThemeContext";
 
@@ -548,6 +550,7 @@ function MatchCard({
     match,
     teams,
     canEdit,
+    canScore = canEdit,
     onAction
 }) {
     const navigate = useNavigate();
@@ -574,7 +577,7 @@ function MatchCard({
     // SCORING_CONFIRMATION_710B1
 
     const needsScoringConfirmation =
-        canEdit &&
+        canScore &&
         hasSetup &&
         ["live", "interrupted"].includes(match.status);
 
@@ -604,7 +607,8 @@ function MatchCard({
     }
 
     function warmPublicMatch() {
-        if (canEdit || document.hidden || navigator.onLine === false) return;
+        if(match.archiveScores)return;
+        if (canScore || document.hidden || navigator.onLine === false) return;
         if (SEASON_ID === import.meta.env.VITE_SPL_RELAY_SEASON) prefetchRelay({
             location: {hash: `#/matches/${encodeURIComponent(match.id)}/live`},
             configured: import.meta.env.VITE_SPL_RELAY_URL,
@@ -614,7 +618,7 @@ function MatchCard({
         });
     }
     function openMatch() {
-        if (!canEdit) {
+        if (!canScore || !["scheduled", "live", "interrupted"].includes(match.status)) {
             rememberMatchPreview(match);
             warmPublicMatch();
             navigate(`/matches/${encodeURIComponent(match.id)}/live`);
@@ -696,7 +700,7 @@ function MatchCard({
                     <span>
                         {formatMatchDate(match.scheduledAt)}
                         {" · "}
-                        {formatMatchTime(match.scheduledAt)}
+                        {match.archiveScores ? "Time not available" : formatMatchTime(match.scheduledAt)}
                     </span>
 
                     {match.venue && (
@@ -717,7 +721,7 @@ function MatchCard({
                     title={
                         needsScoringConfirmation
                             ? scoringLabel + "?"
-                            : scheduled && canEdit
+                            : scheduled && canScore
                                 ? "Start Match?"
                                 : "Match Details"
                     }
@@ -729,7 +733,7 @@ function MatchCard({
                         <p className="match-muted">
                             {formatMatchDate(match.scheduledAt)}
                             {" · "}
-                            {formatMatchTime(match.scheduledAt)}
+                            {match.archiveScores ? "Time not available" : formatMatchTime(match.scheduledAt)}
                         </p>
 
                         <p>{match.venue}</p>
@@ -775,7 +779,7 @@ function MatchCard({
                             </>
                         )}
 
-                        {scheduled && canEdit && (
+                        {scheduled && canScore && (
                             <Link
                                 className="match-button primary"
                                 to={
@@ -1466,6 +1470,7 @@ function MatchHistory({ match }) {
 // ==========================================
 
 export default function Matches() {
+ const {archive}=useSeason();
 
     const {
 
@@ -1530,7 +1535,7 @@ export default function Matches() {
     // ==========================================
 
     const [modal, setModal] = useState(null);
-    const swipe=useTabSwipe(["all","scheduled","live","completed"],statusFilter,setStatusFilter,!modal);
+    const swipe=useTabSwipe(["all","scheduled","live","completed"],statusFilter,setStatusFilter,!modal&&!archive);
 
     const [draft, setDraft] = useState(
         () => createMatchDraft([])
@@ -1566,6 +1571,8 @@ export default function Matches() {
     // ADMIN PERMISSIONS
     // ==========================================
 
+    const { canScore: scoringPermission, authLoading: scoringAuthLoading } = useAuth();
+    const canScore = !scoringAuthLoading && scoringPermission && isLive && !syncError && !loading && !saving && tournamentReady;
     const canEdit =
 
         isAdmin &&
@@ -1605,6 +1612,7 @@ export default function Matches() {
     // ==========================================
 
     const filteredMatches = useMemo(() => {
+ if(archive)return matches;
 
         const query =
             search.trim().toLowerCase();
@@ -1690,7 +1698,7 @@ export default function Matches() {
 
         teamFilter,
 
-        stageFilter
+        stageFilter, archive
     ]);
 
     // ==========================================
@@ -2148,6 +2156,7 @@ export default function Matches() {
 
             )}
 
+            {scoringPermission && !canScore && !scoringAuthLoading && <div className="match-alert warning">Scoring is temporarily unavailable: {loading ? "loading matches" : saving ? "saving match changes" : syncError ? "match synchronization failed" : !isLive ? "waiting for live database connection" : !tournamentReady ? "tournament settings are not initialized" : "checking access"}.</div>}
             {/* TOURNAMENT INITIALIZATION */}
 
             {!loading && !tournamentReady && (
@@ -2251,7 +2260,7 @@ export default function Matches() {
             )}
 
             {/* FILTERS */}
-            <div className="classic-match-tabs" role="group" aria-label="Quick match filters">
+            {!archive&&<><div className="classic-match-tabs" role="group" aria-label="Quick match filters">
                 {[["all", "All"], ["scheduled", "Upcoming"], ["live", "Live"], ["completed", "Completed"]].map(([value, label]) => (
                     <button key={value} type="button" aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>{label}</button>
                 ))}
@@ -2374,6 +2383,7 @@ export default function Matches() {
 
             </div>
 
+            </>}
             {/* MATCH LIST HEADING */}
 
             <div className="match-list-heading">
@@ -2416,6 +2426,7 @@ export default function Matches() {
                             match={match}
                             teams={teams}
                             canEdit={canEdit}
+                            canScore={canScore}
                             onAction={openModal}
                         />
 

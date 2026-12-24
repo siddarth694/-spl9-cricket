@@ -1,3 +1,5 @@
+import {useSeason} from "./SeasonContext.jsx";
+import {archiveData} from "../archive/data.js";
 import { SEASON_NUMBER, SEASON_ID, assertSeason } from "../utils/season.js";
 import {
     createContext,
@@ -1383,6 +1385,7 @@ export function AuctionProvider({ children }) {
 
 export function useAuction() {
 
+    const {archive,season}=useSeason();
     const context = useContext(AuctionContext);
 
     if (!context) {
@@ -1392,6 +1395,7 @@ export function useAuction() {
         );
     }
 
+    if(archive){const d=archiveData(season.number);return {...context,data:d,loading:false,saving:false,isLive:true,syncError:"",databaseReady:true,isAdmin:false,getTeamPlayers:id=>d.players.filter(p=>String(p.teamId)===String(id))};}
     return context;
 }
 

@@ -162,10 +162,12 @@ function ConnectionStatus() {
 // ==========================================
 
 export default function Navbar() {
-    const {season, seasons} = useSeason();
+    const {season, seasons, selectSeason} = useSeason();
 
     const {
         isAdmin,
+        isManager,
+        accountRole,
         authLoading,
         logout
     } = useAuth();
@@ -233,6 +235,7 @@ export default function Navbar() {
    ;
 
 const secondaryLinks = [
+    { to: "/season-statistics", label: "Season Statistics", icon: ListOrdered },
     { to: "/spl-legacy", label: "SPL Legacy", icon: Trophy },
     { to: "/teams", label: "Teams", icon: Shield },
 
@@ -413,11 +416,8 @@ if (isAdmin && !authLoading) {
                         {isAdmin && !authLoading && !location.pathname.startsWith("/matches/") && <Link to="/seasons" className="spl-season-shortcut rounded-lg border p-2 text-xs">Create Season</Link>}
                         {<select disabled={saving || loggingOut || location.pathname.startsWith("/matches/")} aria-label="Select SPL season" value={season.number} onChange={event => {
                             if (isAdmin && !window.confirm("Switch season? Finish and save any current work first.")) { event.target.value = String(season.number); return; }
-                            const url = new URL(window.location.href);
-                            url.searchParams.set("season", event.target.value);
-                            if (url.hash.startsWith("#/")) url.hash = "#/";
-                            else url.pathname = "/";
-                            window.location.assign(url.toString());
+                            selectSeason(Number(event.target.value));
+                            navigate("/", {replace:true});
                         }} className="rounded-lg border p-2 text-xs shrink-0" style={{background:"var(--spl-surface)",color:"var(--spl-text)"}}>
                             {seasons.filter(item => item.status !== "draft").map(item => <option key={item.number} value={item.number}>SPL {item.number}</option>)}
                         </select>}
@@ -445,73 +445,7 @@ if (isAdmin && !authLoading) {
 
                             <button type="button" className="spl-button spl-theme-toggle" onClick={toggleTheme} aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"} title={isDark ? "Switch to light mode" : "Switch to dark mode"}>{isDark ? <Sun size={19}/> : <Moon size={19}/>}</button>
 
-                            <Link
-                                to="/admin"
-                                aria-label={
-                                    isAdmin
-                                        ? "Admin profile"
-                                        : "Admin login"
-                                }
-                                title={
-                                    isAdmin
-                                        ? "Admin profile"
-                                        : "Admin login"
-                                }
-                                className="spl-button !p-2.5"
-                            >
-
-                                {authLoading ? (
-
-                                    <LoaderCircle
-                                        size={19}
-                                        className={
-                                            shouldAnimate
-                                                ? "animate-spin"
-                                                : ""
-                                        }
-                                    />
-
-                                ) : isAdmin ? (
-
-                                    <ShieldCheck
-                                        size={19}
-                                        style={{
-                                            color: "var(--spl-success)"
-                                        }}
-                                    />
-
-                                ) : (
-
-                                    <LogIn size={19} />
-
-                                )}
-
-                            </Link>
-
-                            {isAdmin && !authLoading && (
-
-                                <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    disabled={saving || loggingOut}
-                                    className="hidden xl:flex spl-button"
-                                    style={{
-                                        color: "var(--spl-danger)"
-                                    }}
-                                >
-
-                                    <LogOut size={17} />
-
-                                    {loggingOut
-                                        ? "Logging out..."
-                                        : saving
-                                            ? "Saving..."
-                                            : "Logout"
-                                    }
-
-                                </button>
-
-                            )}
+                            
 
                         </div>
 
@@ -519,7 +453,7 @@ if (isAdmin && !authLoading) {
 
                     {/* CONNECTION BAR */}
 
-                    <div
+                    {season.status !== "archived" && <div
                         className="spl-connection-row flex items-center justify-between gap-2 py-2"
                         style={{
                             borderTop: "1px solid var(--spl-border)"
@@ -536,7 +470,7 @@ if (isAdmin && !authLoading) {
 
                         
 
-                    </div>
+                    </div>}
 
                 </div>
 
@@ -548,7 +482,7 @@ if (isAdmin && !authLoading) {
 
                 {moreOpen && (
 
-                    <div className="xl:hidden">
+                    <div>
 
                         {/* BACKDROP */}
 
@@ -682,7 +616,7 @@ if (isAdmin && !authLoading) {
                                     className="flex items-center gap-3 p-4 rounded-xl font-semibold"
                                 >
 
-                                    {isAdmin ? (
+                                    {accountRole ? (
 
                                         <ShieldCheck size={21} />
 
@@ -692,9 +626,9 @@ if (isAdmin && !authLoading) {
 
                                     )}
 
-                                    {isAdmin
-                                        ? "Admin Profile"
-                                        : "Admin Login"
+                                    {accountRole === "admin"
+                                        ? "Logged in as Admin"
+                                        : accountRole === "manager" ? "Logged in as Match Manager" : "Login"
                                     }
 
                                 </NavLink>
@@ -752,7 +686,7 @@ if (isAdmin && !authLoading) {
 
                             {/* MOBILE LOGOUT */}
 
-                            {isAdmin && !authLoading && (
+                            {accountRole && !authLoading && (
 
                                 <button
                                     type="button"

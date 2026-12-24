@@ -1,3 +1,6 @@
+import SeasonStatisticsPage from "./archive/SeasonStatisticsPage.jsx";
+import {useSeason} from "./context/SeasonContext.jsx";
+import {ArchiveMatch} from "./archive/ArchiveSections.jsx";
 import { SEASON_NUMBER } from "./utils/season.js";
 import { useState, useEffect, lazy, Suspense } from "react";
 
@@ -84,10 +87,11 @@ function LoadingScreen() {
 // ADMIN ROUTE PROTECTION
 // ==========================================
 
-function AdminRoute({ children }) {
+function AdminRoute({ children, scoring = false }) {
 
     const {
         isAdmin,
+        canScore,
         authLoading
     } = useAuth();
 
@@ -95,7 +99,7 @@ function AdminRoute({ children }) {
         return <LoadingScreen />;
     }
 
-    if (!isAdmin) {
+    if (!(scoring ? canScore : isAdmin)) {
         return <Navigate to="/admin" replace />;
     }
 
@@ -437,6 +441,7 @@ function getSidebarPreference() {
 // ==========================================
 
 export default function App() {
+    const {archive}=useSeason();
 
     const location = useLocation();
 
@@ -546,7 +551,7 @@ export default function App() {
                                 <Route
     path="/matches/:matchId/setup"
     element={
-        <AdminRoute>
+        <AdminRoute scoring>
             <MatchSetup />
         </AdminRoute>
     }
@@ -585,6 +590,7 @@ export default function App() {
                                     }
                                 />
 
+                                <Route path="/season-statistics" element={<SeasonStatisticsPage />} />
                                 <Route path="/points-table" element={<PointsTable />} />
                                 <Route path="/players/:playerId" element={<PlayerProfile />} />
                                 <Route path="/leaderboards" element={<Leaderboards />} />
@@ -599,24 +605,24 @@ export default function App() {
                                     element={
                                         <DatabaseRoute>
                                             <LegacyPage>
-                                                <Auction />
+                                                {archive?<p>Historical auction: Not available</p>:<Auction />}
                                             </LegacyPage>
                                         </DatabaseRoute>
                                     }
                                 />
                                 <Route
     path="/matches/:matchId/live"
-    element={<LiveScoring spectator />}
+    element={archive || location.pathname.startsWith("/matches/archive-") ? <ArchiveMatch/> : <LiveScoring spectator />}
 />
 <Route
     path="/matches/:matchId/scoring"
-    element={<LiveScoring />}
+    element={archive?<p>Historical scoring: Not available</p>:<LiveScoring />}
 />
 
 {/* SCORING DEMO */}
                                 <Route
     path="/scoring-demo"
-    element={<ScoringDemo />}
+    element={archive?<p>Historical scoring: Not available</p>:<ScoringDemo />}
 />
 
                                 {/* AUCTION HISTORY */}
@@ -626,7 +632,7 @@ export default function App() {
                                     element={
                                         <DatabaseRoute>
                                             <LegacyPage>
-                                                <History />
+                                                {archive?<p>Historical auction history: Not available</p>:<History />}
                                             </LegacyPage>
                                         </DatabaseRoute>
                                     }

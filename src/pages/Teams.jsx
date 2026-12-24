@@ -1,3 +1,5 @@
+import {useSeason} from "../context/SeasonContext.jsx";
+import {ArchiveTeams} from "../archive/ArchiveSections.jsx";
 import {Link} from "react-router-dom";
 import TeamAnalytics from "../components/analytics/TeamAnalytics.jsx";
 import { SEASON_NUMBER } from "../utils/season.js";
@@ -207,7 +209,8 @@ function SquadTable({ players, retained = false }) {
     );
 }
 
-function Teams() {
+function Teams(){return useSeason().archive?<ArchiveTeams/>:<CurrentTeams/>;}
+function CurrentTeams() {
 
     const {
         data,

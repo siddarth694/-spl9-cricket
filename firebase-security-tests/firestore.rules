@@ -8,12 +8,57 @@ service cloud.firestore {
         // ADMIN AUTHENTICATION
         // ==========================================
 
-        function isAdmin() {
-            return request.auth != null &&
-                request.auth.uid ==
-                "p382LEeJy8SgxorPsSeiluGmrWr2";
+        function knownAccount() {
+            return request.auth != null && request.auth.uid in [
+                "6h5ZiMue4zdydzkH9QBCBsBOqN53", "ohDLxJazCadlJSXXhP4Pf8NRX5d2"
+            ];
         }
-
+        function currentSession() {
+            return knownAccount() && request.auth.token.get("splSessionId", "") != "" &&
+                get(sessionPath(request.auth.uid)).data.sessionId == request.auth.token.splSessionId &&
+                get(sessionPath(request.auth.uid)).data.active == true;
+        }
+        function isAdmin() {
+            return currentSession() && request.auth.uid == "6h5ZiMue4zdydzkH9QBCBsBOqN53";
+        }
+        function isManager() {
+            return currentSession() && request.auth.uid == "ohDLxJazCadlJSXXhP4Pf8NRX5d2";
+        }
+        match /accountSessions/{uid} {
+            allow read: if knownAccount() && request.auth.uid == uid;
+            allow create, delete: if false;
+            allow update: if currentSession() && request.auth.uid == uid &&
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly(["active", "updatedAt"]) &&
+                request.resource.data.active == false && request.resource.data.updatedAt == request.time;
+        }
+        function lockPath(matchId) {
+            return /databases/$(database)/documents/scoringLocks/$(matchId);
+        }
+        function sessionPath(uid) {
+            return /databases/$(database)/documents/accountSessions/$(uid);
+        }
+        function ownsScoringLock(matchId) {
+            let lock = getAfter(lockPath(matchId)).data;
+            return currentSession() && lock.uid == request.auth.uid &&
+                lock.sessionId == request.auth.token.splSessionId;
+        }
+        match /scoringLocks/{matchId} {
+            function validLock() {
+                return currentSession() && exists(/databases/$(database)/documents/matches/$(matchId)) &&
+                    request.resource.data.keys().hasOnly(["uid", "sessionId"]) &&
+                    request.resource.data.uid == request.auth.uid &&
+                    request.resource.data.sessionId == request.auth.token.splSessionId;
+            }
+            allow read: if knownAccount();
+            allow create: if validLock();
+            allow update: if validLock() && (
+                (resource.data.uid == request.auth.uid && resource.data.get("sessionId", "") == request.auth.token.splSessionId) ||
+                !exists(sessionPath(resource.data.uid)) ||
+                get(sessionPath(resource.data.uid)).data.get("sessionId", "") != resource.data.get("sessionId", "") ||
+                get(sessionPath(resource.data.uid)).data.active == false
+            );
+            allow delete: if false;
+        }
 
         // The singleton control record serializes creation and activation.
         // Legacy SPL 9 is writable until its original registry is archived.
@@ -706,7 +751,7 @@ service cloud.firestore {
                 request.resource.data.createdAt == request.time &&
                 ((!request.resource.data.keys().hasAny(["replacementOf"]) && request.resource.data.source != "replacement") || validReplacementLink(matchId));
 
-            allow update: if isAdmin() &&
+            allow update: if (isAdmin() || (isManager() && ((resource.data.status == "scheduled" && request.resource.data.status == "live") || resource.data.status in ["live", "interrupted"]))) &&
 
                 request.resource.data.tournamentId == resource.data.tournamentId &&
                 request.resource.data.season == resource.data.season &&
@@ -722,13 +767,13 @@ service cloud.firestore {
                             (request.resource.data.status in ["scheduled", "postponed", "cancelled"] &&
                                 validVersionUpdate() && validScheduledMatch(matchId)) ||
                             (resource.data.status == "scheduled" && request.resource.data.status == "live" &&
-                                validVersionUpdate() && validLiveMatch(matchId)) ||
+                                ownsScoringLock(matchId) && validVersionUpdate() && validLiveMatch(matchId)) ||
                             (isFinalStatus(request.resource.data.status) && validAdministrativeResult(matchId))
                         )) ||
                     (resource.data.status in ["live", "interrupted"] &&
-                        validScoringUpdate(matchId)) ||
+                        ownsScoringLock(matchId) && validScoringUpdate(matchId)) ||
                     (isFinalStatus(resource.data.status) && request.resource.data.status == "live" &&
-                        validReopening(matchId))
+                        ownsScoringLock(matchId) && validReopening(matchId))
                 );
 
             allow delete: if false;
@@ -831,8 +876,8 @@ service cloud.firestore {
 
                 allow read: if isAdmin();
 
-                allow create: if isAdmin() &&
-                    validLifecycleCreation();
+                allow create: if (isAdmin() || (isManager() && request.resource.data.action == "finalize")) &&
+                    ownsScoringLock(matchId) && validLifecycleCreation();
 
                 allow update, delete: if false;
             }
@@ -856,7 +901,7 @@ service cloud.firestore {
                     matchPath(matchId)
                 ).data;
 
-                return isAdmin() &&
+                return (isAdmin() || (isManager() && oldParent.status in ["live", "interrupted"])) && ownsScoringLock(matchId) &&
 
                     data.keys().hasAll([
                         "schemaVersion",

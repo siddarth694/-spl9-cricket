@@ -149,7 +149,7 @@ function LiveScoringPage({ matchId, spectator = false }) {
 } = useMatches();
 
 const {
-    isAdmin,
+    canScore,
     authLoading,
     user
 } = useAuth();
@@ -176,14 +176,14 @@ const {
 
     const [offlineCacheStatus, setOfflineCacheStatus] = useState("");
     useEffect(() => {
-        if (spectator || !isAdmin || !persistentScoring || !navigator.onLine || !("serviceWorker" in navigator)) return;
+        if (import.meta.env.MODE !== "github" || spectator || !canScore || !persistentScoring || !navigator.onLine || !("serviceWorker" in navigator)) return;
         let active = true;
         navigator.serviceWorker.register(`${import.meta.env.BASE_URL}spl-scoring-sw.js`)
             .then(() => navigator.serviceWorker.ready)
             .then(() => { if(active) setOfflineCacheStatus("Offline application cached. Test recovery before relying on it."); })
             .catch(() => { if(active) setOfflineCacheStatus("Offline application cache failed. Stay online."); });
         return () => { active = false; };
-    }, [spectator, isAdmin]);
+    }, [spectator, canScore]);
     const savingRef =
         useRef(false);
     const [retry, setRetry] = useState(0);
@@ -220,7 +220,7 @@ const {
 ) {
 
       if (
-    !isAdmin ||
+    !canScore ||
     !live ||
     !matchesLive ||
     savingRef.current
@@ -265,7 +265,7 @@ const {
     if (
         loading ||
         authLoading ||
-        (!ready && !spectator && isAdmin)
+        (!ready && !spectator && canScore)
     ) {
 
         return (
@@ -305,7 +305,7 @@ const {
     }
 
     if (
-        (!spectator && isAdmin) && (!match.playingXI ||
+        (!spectator && canScore) && (!match.playingXI ||
         !match.toss ||
         !match.rulesSnapshot)
     ) {
@@ -421,7 +421,7 @@ const {
 
     }
 
-    if (spectator || !isAdmin) {
+    if (spectator || !canScore) {
 
         return (
             <SpectatorScorecard
@@ -445,7 +445,7 @@ const {
 };
 
 return (<>
-    {import.meta.env.MODE === "github" && !persistentScoring && navigator.onLine && <button type="button" className="rounded-xl border px-3 py-2" onClick={() => { if(window.confirm("Reload to prepare offline scoring? Save any pending delivery first.")) window.location.reload(); }}>Prepare offline recovery (reload)</button>}
+    {(import.meta.env.MODE === "github" || import.meta.env.MODE === "android") && !persistentScoring && navigator.onLine && <button type="button" className="rounded-xl border px-3 py-2" onClick={() => { if(window.confirm("Reload to prepare offline scoring? Save any pending delivery first.")) window.location.reload(); }}>Prepare offline recovery (reload)</button>}
     {offlineCacheStatus && <p className="text-xs opacity-70" role="status">{offlineCacheStatus}</p>}
     <OfflineScoringBoundary
         key={JSON.stringify([
@@ -459,7 +459,7 @@ return (<>
         cloudPayload={payload}
         cloudVersion={cloud?.version ?? 0}
         serverConfirmed={live && matchesLive}
-        cloudEnabled={live && matchesLive && isAdmin}
+        cloudEnabled={live && matchesLive && canScore}
         onPersist={persist}
     />
 </>);

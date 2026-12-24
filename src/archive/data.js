@@ -1,0 +1,8 @@
+import {archives} from './fixtures.js';
+import boards from './leaderboards.json';
+export {archives,boards};
+export const archiveNumbers=[6,7,8];
+export const archiveFor=n=>archives[n];
+const parse=s=>{const m=/^(\d+)\/(\d+)(?: \(([^)]+)\))?/.exec(s);return m?{runs:+m[1],wickets:+m[2],overs:m[3]??'Not available'}:null};
+export function archiveData(n){const a=archives[n];if(!a)return null;const teams=a.teams.map((name,i)=>({id:i+1,name,captain:a.captains[i],budget:null}));const players=boards[n].Mvp.map((r,i)=>({id:`archive-${n}-p${i}`,name:r[1],teamId:teams.find(t=>t.name.toLowerCase()===r[2].toLowerCase())?.id,role:'Not available',status:'Historical'}));const matches=a.fixtures.map((f,i)=>{const A=parse(f[2]),B=parse(f[4]),win=f[5],superOver=f[6]?.startsWith('Super');return {id:`archive-${n}-${i+1}`,season:n,tournamentId:`season${n}`,matchNumber:i+1,stage:f[6]==='Final'?'final':'league',status:win==null?'noResult':'completed',scheduledAt:`${a.year}-01-${String(f[0]).padStart(2,'0')}T00:00:00+05:30`,teamAId:f[1]+1,teamBId:f[3]+1,teamAName:a.teams[f[1]],teamBName:a.teams[f[3]],archiveScores:{[f[1]+1]:A,[f[3]+1]:B},archiveNote:f[6],result:win==null?{type:'no-result'}:{type:'win',winnerTeamId:win+1,winnerTeamName:a.teams[win],margin:superOver?null:win===f[1]?A.runs-B.runs:10-B.wickets,marginType:superOver?null:win===f[1]?'runs':'wickets'}}});return {settings:{season:n},teams,players,transactions:[],matches};}
+export const stats={6:[13,26,2239,172,1549,192,216,82,1,0,7,0,90,0,2,714],7:[11,22,1864,105,1233,157,222,53,2,0,5,0,48,0,4,546],8:[13,26,2253,128,1529,195,237,77,5,0,9,0,64,1,1,715]};

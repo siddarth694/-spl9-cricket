@@ -1,3 +1,5 @@
+import {useSeason} from "../context/SeasonContext.jsx";
+import {ArchivePlayers} from "../archive/ArchiveSections.jsx";
 import {Link} from "react-router-dom";
 import PlayerAnalytics from "../components/analytics/PlayerAnalytics.jsx";
 import { SEASON_NUMBER } from "../utils/season.js";
@@ -1395,4 +1397,4 @@ function Players() {
     );
 }
 
-export default Players;
+export default function PlayersPage(){return useSeason().archive?<ArchivePlayers/>:<Players/>;}

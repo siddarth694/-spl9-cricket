@@ -1,3 +1,6 @@
+import {useSeason} from "../context/SeasonContext.jsx";
+import {archives} from "../archive/data.js";
+import {ArchiveDashboard,ArchiveStats} from "../archive/ArchiveSections.jsx";
 import {rememberMatchPreview} from "../utils/liveMatchPreview.js";
 import { useEffect } from "react";
 import TeamShield from "../components/TeamShield.jsx";
@@ -136,6 +139,7 @@ function TeamLogo({team}) {return <TeamShield team={team} size={36}/>;}
 export default function Dashboard() {
     useEffect(() => { window.dispatchEvent(new Event("spl:home-ready")); }, []);
 
+    const {archive}=useSeason();
     const auction = useAuction();
     const matchContext = useMatches();
 
@@ -169,6 +173,7 @@ export default function Dashboard() {
 
 
 
+    if(archive)return <ArchiveDashboard/>;
     return (
         <div className="pitch-dashboard">
 
@@ -238,6 +243,7 @@ export default function Dashboard() {
                 </Link>
             )}
 
+            {archive&&<><div className="spl-card pa-panel"><strong>Champions: {archives[season].teams[archives[season].champion]}</strong></div><ArchiveStats/></>}
             <Section title="Teams" to="/teams">
 
                 {auction.loading ? (

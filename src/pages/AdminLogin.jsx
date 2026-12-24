@@ -20,6 +20,9 @@ export default function AdminLogin() {
   const {
     user,
     isAdmin,
+    isManager,
+    canScore,
+    accountRole,
     authLoading,
     login,
     logout
@@ -27,6 +30,8 @@ export default function AdminLogin() {
 
   const navigate = useNavigate();
 
+  const [role, setRole] = useState("admin");
+  const manager = accountRole ? accountRole === "manager" : role === "manager";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -42,7 +47,7 @@ export default function AdminLogin() {
 
     try {
 
-      await login(email, password);
+      await login(email, password, role);
 
       navigate("/", { replace: true });
 
@@ -126,7 +131,7 @@ export default function AdminLogin() {
             </h1>
 
             <p className="text-yellow-400 font-semibold mt-2">
-              Administrator Portal
+              {manager ? "Match Manager Portal" : "Administrator Portal"}
             </p>
 
             <p className="text-slate-400 text-sm mt-3">
@@ -143,7 +148,7 @@ export default function AdminLogin() {
 
           )}
 
-          {isAdmin ? (
+          {accountRole ? (
 
             <div className="space-y-5">
 
@@ -155,7 +160,7 @@ export default function AdminLogin() {
                 />
 
                 <h2 className="text-green-400 font-bold">
-                  Administrator Verified
+                  {accountRole === "manager" ? "Match Manager Verified" : "Administrator Verified"}
                 </h2>
 
                 <p className="text-slate-300 text-sm mt-2 break-all">
@@ -189,10 +194,13 @@ export default function AdminLogin() {
               className="space-y-5"
             >
 
+              <div className="grid grid-cols-2 gap-2">
+                {[["admin", "Admin"], ["manager", "Match Manager"]].map(([value, label]) => <button key={value} type="button" aria-pressed={role === value} disabled={loading} onClick={() => setRole(value)} className={`rounded-xl border py-3 text-sm font-semibold ${role === value ? "border-yellow-500 text-yellow-400" : "border-slate-700 text-slate-400"}`}>{label}</button>)}
+              </div>
               <div>
 
                 <label className="block text-sm text-slate-300 mb-2">
-                  Admin Email
+                  {manager ? "Manager Email" : "Admin Email"}
                 </label>
 
                 <div className="relative">
@@ -206,7 +214,7 @@ export default function AdminLogin() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter admin email"
+                    placeholder={manager ? "Enter manager email" : "Enter admin email"}
                     autoComplete="username"
                     required
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl py-3 pl-10 pr-4 text-white outline-none focus:border-yellow-500"
@@ -268,7 +276,7 @@ export default function AdminLogin() {
                   : <LogIn size={20} />
                 }
 
-                {loading ? "Authenticating..." : "Admin Login"}
+                {loading ? "Authenticating..." : manager ? "Manager Login" : "Admin Login"}
 
               </button>
 
@@ -279,7 +287,7 @@ export default function AdminLogin() {
           <div className="border-t border-slate-700 mt-7 pt-5 text-center">
 
             <p className="text-xs text-slate-500">
-              Restricted access for authorized SPL administrator.
+              {manager ? "Authorized match operations only." : "Restricted access for authorized SPL administrator."}
             </p>
 
             <Link

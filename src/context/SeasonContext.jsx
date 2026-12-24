@@ -1,12 +1,6 @@
-import { createContext, useContext } from "react";
-import { SEASON_CATALOG, SELECTED_SEASON, SEASON_ID } from "../utils/season.js";
-const SeasonContext = createContext(null);
-const value = Object.freeze({season: SELECTED_SEASON, seasonId: SEASON_ID, seasons: SEASON_CATALOG});
-export function SeasonProvider({children}) {
-    return <SeasonContext.Provider value={value}>{children}</SeasonContext.Provider>;
-}
-export function useSeason() {
-    const context = useContext(SeasonContext);
-    if (!context) throw new Error("SeasonProvider is missing");
-    return context;
-}
+import {createContext,useContext,useState} from 'react';
+import {SEASON_CATALOG,SELECTED_SEASON,SEASON_ID} from '../utils/season.js';
+import {archiveNumbers} from '../archive/data.js';
+const SeasonContext=createContext(null);
+export function SeasonProvider({children}){const seasons=[...archiveNumbers.filter(n=>!SEASON_CATALOG.some(s=>s.number===n)).map(number=>({number,status:'archived'})),...SEASON_CATALOG];const [number,setNumber]=useState(()=>{const n=Number(sessionStorage.getItem('SPL_ARCHIVE_VIEW'));return archiveNumbers.includes(n)?n:SELECTED_SEASON.number});const season=seasons.find(s=>s.number===number)??SELECTED_SEASON;function selectSeason(n){if(archiveNumbers.includes(n)||n===SELECTED_SEASON.number){sessionStorage.setItem('SPL_ARCHIVE_VIEW',archiveNumbers.includes(n)?String(n):'');setNumber(n);}else{sessionStorage.removeItem('SPL_ARCHIVE_VIEW');const u=new URL(location.href);u.searchParams.set('season',n);location.assign(u.toString());}}return <SeasonContext.Provider value={{season,seasons,seasonId:`season${season.number}`,selectSeason,archive:archiveNumbers.includes(season.number)}}>{children}</SeasonContext.Provider>}
+export function useSeason(){return useContext(SeasonContext)??{season:SELECTED_SEASON,seasons:SEASON_CATALOG,seasonId:SEASON_ID,archive:false};}

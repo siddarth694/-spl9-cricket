@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {validateClaims} from '../session-worker/worker.mjs';
+const uid='ohDLxJazCadlJSXXhP4Pf8NRX5d2', project='spl-cricket-dev', now=1000;
+const c={sub:uid,aud:project,iss:`https://securetoken.google.com/${project}`,firebase:{sign_in_provider:'password'},auth_time:999,exp:2000};
+assert.equal(validateClaims(c,uid,'manager',project,now),true);
+assert.equal(validateClaims(c,uid,'admin',project,now),false);
+assert.equal(validateClaims({...c,auth_time:800},uid,'manager',project,now),false);
+assert.equal(validateClaims({...c,firebase:{sign_in_provider:'custom'}},uid,'manager',project,now),false);
+assert.equal(validateClaims({...c,exp:999},uid,'manager',project,now),false);
+assert.equal(validateClaims({...c,aud:'other'},uid,'manager',project,now),false);
+console.log('PASS: six claim validation unit checks');

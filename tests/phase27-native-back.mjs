@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {backDecision} from '../src/utils/androidBack.js';
+assert.equal(backDecision('/',true,5),'exit');
+assert.equal(backDecision('/matches/a/live',true,2),'matches');
+assert.equal(backDecision('/matches/a/scoring',true,3),'scoring');
+assert.equal(backDecision('/matches/a/setup',false,0),'scoring');
+assert.equal(backDecision('/scoring-demo',false,0),'scoring');
+assert.equal(backDecision('/players/a',true,2),'history');
+assert.equal(backDecision('/players/a',false,0),'home');
+assert.equal(backDecision('/admin',true,0),'home');
+console.log('PASS: 8 native back navigation decision checks');

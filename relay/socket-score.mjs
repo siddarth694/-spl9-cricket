@@ -1,5 +1,5 @@
 // Read-only shared polling pilot. No client-provided score is accepted.
-export const INTERVAL=2000;
+export const INTERVAL=1000;
 export function validatePair(pair,id,season){
  const m=pair?.match;
  if(!m||m.id!==id||m.tournamentId!==season||!Number.isSafeInteger(m.version)||m.version<0||pair.stale||!Number.isFinite(pair.fetchedAt)||Date.now()-pair.fetchedAt>10000||pair.fetchedAt-Date.now()>30000)throw Error('Invalid shared score');

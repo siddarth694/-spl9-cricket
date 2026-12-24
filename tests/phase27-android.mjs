@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+const native='import.meta.env.MODE === "android"';
+for(const p of ['src/bootstrap.jsx','src/main.jsx','src/firebaseBase.js','src/pages/IsolatedSpectator.jsx','src/pages/LiveScoring.jsx']) assert(read(p).includes(native),p);
+assert(read('src/bootstrap.jsx').includes('if (import.meta.env.MODE === "github" && !USING_EMULATORS) startPwa();'));
+assert(read('src/pages/LiveScoring.jsx').includes('if (import.meta.env.MODE !== "github" || spectator'));
+assert(read('vite.config.js').includes('mode === "android" ? { outDir: "dist-android" }'));
+assert(read('vite.config.js').includes('mode === "github" ? [productionScoringCache()] : []'));
+assert.equal(JSON.parse(read('capacitor.config.json')).webDir,'dist-android');
+assert.equal(JSON.parse(read('capacitor.config.json')).server,undefined);
+console.log('PASS: Android build separation, routing/recovery mode wiring and website-only worker guards (static checks)');

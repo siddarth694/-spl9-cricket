@@ -77,3 +77,12 @@ coverage/
 *.backup
 *.sha256
 production-backups/
+
+# Android build and signing
+dist-android/
+*.jks
+*.keystore
+keystore.properties
+android/local.properties
+android/.gradle/
+android/**/build/

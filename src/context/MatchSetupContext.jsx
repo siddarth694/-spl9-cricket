@@ -1,3 +1,4 @@
+import { scoringIdentity, writeScoringLock } from "../utils/scoringLock.js";
 import { SEASON_NUMBER, SEASON_ID, assertSeason } from "../utils/season.js";
 import {
     createContext,
@@ -15,7 +16,7 @@ import {
 import {
     auth,
     db,
-    ADMIN_UID,
+    ADMIN_UID, MANAGER_UID,
     auctionRef
 } from "../firebase";
 
@@ -56,7 +57,7 @@ function getCloudSquad(auction, teamId) {
 export function MatchSetupProvider({ children }) {
 
     const {
-        isAdmin,
+        canScore,
         authLoading
     } = useAuth();
 
@@ -74,8 +75,8 @@ export function MatchSetupProvider({ children }) {
 
         if (
             authLoading ||
-            !isAdmin ||
-            auth.currentUser?.uid !== ADMIN_UID
+            !canScore ||
+            ![ADMIN_UID, MANAGER_UID].includes(auth.currentUser?.uid)
         ) {
             throw new Error(
                 "Administrator access is required."
@@ -148,6 +149,7 @@ export function MatchSetupProvider({ children }) {
                 SEASON_ID
             );
 
+            const identity = await scoringIdentity();
             await runTransaction(
                 db,
                 async transaction => {
@@ -281,6 +283,7 @@ export function MatchSetupProvider({ children }) {
                         }
                     };
 
+                    writeScoringLock(transaction, matchRef.id, identity);
                     transaction.update(matchRef, {
 
                         ...setup,

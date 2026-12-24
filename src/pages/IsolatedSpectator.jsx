@@ -27,7 +27,7 @@ if(USING_EMULATORS || new URLSearchParams(window.location.search).get("splMetric
 const completed=createCompletedCache();
 export default function IsolatedSpectator({matchId}) {
     const key=db.app.options.projectId+'/'+SEASON_ID+'/'+matchId;
-    const [pair,setPair]=useState(()=>completed.get(key)??readMatchPreview(SEASON_ID,matchId)??(import.meta.env.MODE === "github" ? readSavedMatch(SEASON_ID,matchId) : null));
+    const [pair,setPair]=useState(()=>completed.get(key)??readMatchPreview(SEASON_ID,matchId)??((import.meta.env.MODE === "github" || import.meta.env.MODE === "android") ? readSavedMatch(SEASON_ID,matchId) : null));
     const [live,setLive]=useState(false), [ready,setReady]=useState(false), [error,setError]=useState(''), [retry,setRetry]=useState(0);
     const [names,setNames]=useState({});
     const [detailWanted,setDetailWanted]=useState(false), [detail,setDetail]=useState(null), [detailError,setDetailError]=useState('');
@@ -80,7 +80,7 @@ export default function IsolatedSpectator({matchId}) {
         const stop=watchVisibleScore({visibility:document,subscribe:(onData,onError)=>shareSpectator({key,subscribe,onData,onError}),onPause:()=>setLive(false),onData:value=>{
             if(!active)return;
             liveTrace("publish", {version:value.match.scoringVersion, relay:!!value.relay, live:value.live});
-            if(value.live && import.meta.env.MODE === "github") savePublicMatch(value.match);
+            if(value.live && (import.meta.env.MODE === "github" || import.meta.env.MODE === "android")) savePublicMatch(value.match);
             setPair(previous=>!value.live&&previous?.savedAt?previous:value);rememberMatchPreview(value.match);setReady(true);setLive(value.live);setError('');
             if(value.live&&['completed','cancelled','noResult'].includes(value.match.status)){
                 completed.set(key,value);

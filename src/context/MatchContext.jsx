@@ -1,3 +1,5 @@
+import {useSeason} from "./SeasonContext.jsx";
+import {archiveData} from "../archive/data.js";
 import { replacementId, assertReplacementEligible } from "../utils/replacementMatch.js";
 import { administrativeResult } from "../utils/administrativeResult.js";
 import { SEASON_NUMBER, SEASON_ID, assertSeason } from "../utils/season.js";
@@ -701,6 +703,7 @@ export function MatchProvider({ children }) {
 
 export function useMatches() {
 
+    const {archive,season}=useSeason();
     const context = useContext(MatchContext);
 
     if (!context) {
@@ -709,6 +712,7 @@ export function useMatches() {
         );
     }
 
+    if(archive){const d=archiveData(season.number);return {...context,matches:d.matches,teams:d.teams,loading:false,saving:false,isLive:true,syncError:"",isAdmin:false,tournamentReady:false};}
     return context;
 }
 

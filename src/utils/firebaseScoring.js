@@ -1,3 +1,4 @@
+import { scoringIdentity, writeScoringLock } from "./scoringLock.js";
 import { assertScoreVersions } from "./reliability.js";
 import {automaticAwardResult} from './matchAward.js';
 import { makeCompactLive } from './compactLive.js';
@@ -14,15 +15,15 @@ import {
 import {
     auth,
     db,
-    ADMIN_UID
+    ADMIN_UID, MANAGER_UID
 } from "../firebase";
 
 import {
     replayValidatedEvents
 } from "./scoringValidation";
 
-function requireAdmin() {
-    if (!SEASON_WRITABLE || auth.currentUser?.uid !== ADMIN_UID) {
+function requireAdmin(scoring = false) {
+    if (!SEASON_WRITABLE || !(scoring ? [ADMIN_UID, MANAGER_UID] : [ADMIN_UID]).includes(auth.currentUser?.uid)) {
         throw new Error("Administrator access required.");
     }
 }
@@ -139,12 +140,13 @@ export async function saveScorecard({
     payload
 }) {
 
-    requireAdmin();
+    requireAdmin(true);
 
     if (!payload?.regularSession) {
         throw new Error("Scoring payload is missing.");
     }
 
+    const identity = await scoringIdentity();
     const reference = scoreRef(matchId);
 
     const matchReference = doc(
@@ -158,7 +160,7 @@ export async function saveScorecard({
 
         async transaction => {
 
-            requireAdmin();
+            requireAdmin(true);
 
             const matchSnapshot =
                 await transaction.get(matchReference);
@@ -387,6 +389,7 @@ export async function saveScorecard({
             const adminUid =
                 auth.currentUser.uid;
 
+            writeScoringLock(transaction, matchId, identity);
             transaction.set(reference, {
                 schemaVersion: 1,
                 matchId,
@@ -462,6 +465,7 @@ export async function reopenFinalizedMatch({
         throw new Error("Invalid reopening reason.");
     }
 
+    const identity = await scoringIdentity();
     const reference = scoreRef(matchId);
 
     const matchReference = doc(
@@ -565,7 +569,8 @@ export async function reopenFinalizedMatch({
             finalization: null
         };
 
-        transaction.set(reference, {
+        writeScoringLock(transaction, matchId, identity);
+            transaction.set(reference, {
             ...score,
             version,
             sessionJson: JSON.stringify(reopenedPayload),

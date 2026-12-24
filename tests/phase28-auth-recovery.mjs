@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const auth=read('src/context/AuthContext.jsx');
+assert.match(auth,/signInWithEmailAndPassword\(temporaryAuth,/);
+assert.match(auth,/signInWithCustomToken\(auth,/);
+assert.match(auth,/getDocFromServer\(doc\(db, "accountSessions"/);
+assert.match(auth,/record\.data\(\)\.sessionId !== token\.claims\.splSessionId/);
+assert.match(auth,/accountRole === "admin" && SEASON_WRITABLE/);
+assert.match(auth,/accountRole === "manager" && SEASON_WRITABLE/);
+assert.match(auth,/if\(archive\)return \{\.\.\.context,isAdmin:false,isManager:false,canScore:false\}/);
+assert.match(read('src/components/Navbar.jsx'),/accountRole && !authLoading/);
+assert.match(read('src/components/layout/Sidebar.jsx'),/await logout\(\)/);
+assert.match(read('src/pages/AdminLogin.jsx'),/\{accountRole \? \(/);
+assert.match(read('src/pages/Matches.jsx'),/canScore=\{canScore\}/);
+assert.match(read('src/context/MatchSetupContext.jsx'),/!canScore/);
+assert.match(read('src/pages/LiveScoring.jsx'),/cloudEnabled=\{live && matchesLive && canScore\}/);
+console.log('PASS: 13 authentication and role wiring static assertions');

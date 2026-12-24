@@ -141,3 +141,27 @@
 .spl-theme-toggle{display:inline-flex;align-items:center;justify-content:center;padding:8px;}
 
 .spl-spectator-celebration.undo{background:#292524;color:#fbbf24;font-size:clamp(20px,5vw,34px);animation-duration:1.5s}.spl-spectator-celebration.undo small{color:#fff}
+
+/* Mobile shell: one outer gutter; ranking panels must not stack gutters. */
+@media(max-width:767px){
+ .spl-app .spl-main:not(:has(.pitch-advanced,.spectator-page)){padding-inline:6px;min-width:0}
+ .spl-app .spl-main:has(.lb-classic){padding-inline:4px}
+ .spl-app .lb-classic .pa-panel{padding:6px;margin-block:8px}
+ .spl-app .lb-classic .lb-hero{padding:10px 8px;gap:2px;margin:8px 0}
+ .spl-app .lb-classic .lb-hero b{font-size:1.6rem}
+ .spl-app .lb-classic .lb-hero strong{font-size:1rem}
+ .spl-app .lb-classic .lb-hero>span:not(.lb-award){font-size:12px}
+ .spl-app .lb-classic .pa-scroll :is(th,td):first-child{width:22px!important;text-align:center;padding-inline:2px!important}
+ .spl-app .lb-classic .pa-scroll :is(th,td):nth-child(2){width:auto!important;min-width:105px!important;text-align:left;overflow-wrap:normal}
+ .spl-app .lb-classic .pa-scroll table{table-layout:auto!important;width:100%;min-width:0!important}
+ .spl-app .lb-classic .pa-scroll :is(th,td):nth-child(n+3){white-space:nowrap!important;overflow-wrap:normal!important;text-align:right;padding-inline:3px!important}
+ .spl-app .lb-classic .ax-board-name{gap:4px}
+ .spl-app .lb-classic .ax-board-name>svg{flex:none;width:20px;height:auto}
+ .spl-app .lb-classic .ax-board-name small{font-size:10px;white-space:normal}
+ .spl-app .lb-classic .ax-filters{margin:8px 0}
+ .spl-app .lb-classic .ax-filters select{min-height:40px;padding:6px 8px}
+ .spl-app .spl-classic-header{position:sticky;top:0;isolation:isolate}
+ .spl-app .spl-page{scroll-margin-top:12px}
+ .spl-app .ax-panel,.spl-app .ax-official-standings{padding:8px}
+ .spl-app .ax-table-scroll,.spl-app .ax-official-scroll{max-width:100%;overflow-x:auto}
+}

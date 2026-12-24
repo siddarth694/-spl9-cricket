@@ -1,3 +1,4 @@
+import { installAndroidBack } from "./utils/androidBack.js";
 import { startPwa, offlineLanding, publicLiveEntry } from "./utils/pwa.js";
 import { canRecoverRegistry, isScoringEntry } from "./utils/offlinePreparation.js";
 
@@ -15,8 +16,9 @@ const CACHE_KEY =
 if (import.meta.env.MODE === "github" && !USING_EMULATORS) startPwa();
 
 async function start() {
+    if (import.meta.env.MODE === "android") await installAndroidBack().catch(error => console.error("Android back handler unavailable", error));
 
-    if (import.meta.env.MODE === "github" && !navigator.onLine && !isScoringEntry(window.location) && !publicLiveEntry(window.location)) { offlineLanding(); return; }
+    if ((import.meta.env.MODE === "github" || import.meta.env.MODE === "android") && !navigator.onLine && !isScoringEntry(window.location) && !publicLiveEntry(window.location)) { offlineLanding(); return; }
     let records;
     let serverVerified = false;
 
@@ -35,11 +37,11 @@ async function start() {
 
     } catch (error) {
 
-        if (import.meta.env.MODE === "github" && !navigator.onLine && !isScoringEntry(window.location) && !publicLiveEntry(window.location)) { offlineLanding(); return; }
+        if ((import.meta.env.MODE === "github" || import.meta.env.MODE === "android") && !navigator.onLine && !isScoringEntry(window.location) && !publicLiveEntry(window.location)) { offlineLanding(); return; }
         // Public offline recovery is restricted to the isolated live route.
         if (
             !((USING_EMULATORS && ["unavailable", "deadline-exceeded"].includes(error.code)) ||
-            (import.meta.env.MODE === "github" && canRecoverRegistry({scoring:isScoringEntry(window.location)||publicLiveEntry(window.location), offline:!navigator.onLine, code:error.code})))
+            ((import.meta.env.MODE === "github" || import.meta.env.MODE === "android") && canRecoverRegistry({scoring:isScoringEntry(window.location)||publicLiveEntry(window.location), offline:!navigator.onLine, code:error.code})))
         ) {
             throw error;
         }
@@ -62,7 +64,7 @@ async function start() {
     // Preserve all existing season lifecycle validation.
     configureSeasons(records);
 
-    if (serverVerified && (USING_EMULATORS || import.meta.env.MODE === "github")) {
+    if (serverVerified && (USING_EMULATORS || (import.meta.env.MODE === "github" || import.meta.env.MODE === "android"))) {
 
         try {
 
@@ -93,4 +95,5 @@ start().catch(error => {
         "Unable to verify season registry. " +
         "Check your connection and reload. " +
         error.message;
+    const retry = document.createElement("button"); retry.textContent = "Retry loading"; retry.onclick = () => location.reload(); root.append(retry);
 });

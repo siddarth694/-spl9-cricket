@@ -1,0 +1,5 @@
+name = "spl-auth-session"
+main = "worker.mjs"
+compatibility_date = "2026-12-20"
+[vars]
+FIREBASE_PROJECT = "spl-cricket-dev"

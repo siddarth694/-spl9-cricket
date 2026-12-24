@@ -1,3 +1,5 @@
+import {useSeason} from "../context/SeasonContext.jsx";
+import {ArchiveBoards} from "../archive/ArchiveSections.jsx";
 import {useTabSwipe} from '../utils/tabSwipe.js';
 import { readAnalyticsDocument } from "../utils/analyticsServerRead.js";
 import {Link} from "react-router-dom";
@@ -14,7 +16,8 @@ import '../styles/leaderboardFullStats.css';
 import {rankMvp} from '../utils/mvpRankings.js';
 const rate=v=>v==null?"—":Number(v).toFixed(2);
 const fmt=(v)=>v==null?"—":typeof v==='object'?`${v.wickets}/${v.runs}`:Number.isInteger(v)?v:v.toFixed(2);
-export default function Leaderboards(){
+export default function Leaderboards(){return useSeason().archive?<ArchiveBoards/>:<CurrentLeaderboards/>;}
+function CurrentLeaderboards(){
  const {matches,loading,isLive,syncError}=useMatches();
  const [scope,setScope]=useState('competitive'),[category,setCategory]=useState('runs'),[tab,setTab]=useState('MVP'),[team,setTeam]=useState(''),[minBat,setMinBat]=useState(12),[minBowl,setMinBowl]=useState(12),[retry,setRetry]=useState(0),[snapshot,setSnapshot]=useState(null);
  const [metrics,setMetrics]=useState({Batting:'runs',Bowling:'wickets'});

@@ -48,6 +48,13 @@
   <div id="root"><div role="status" style="padding:24px;font:16px system-ui;color:#fff;background:#105944;min-height:100vh;box-sizing:border-box">Loading SPL… <button type="button" onclick="location.reload()" style="display:block;margin-top:16px;color:inherit;background:transparent;border:1px solid currentColor;padding:8px 12px;border-radius:6px">Retry loading</button></div></div>
   <script>
     (() => {
+      // Android uses its own animated launch; never display the website splash.
+      if ('%MODE%' === 'android') {
+        const fallback = document.querySelector('#root > div');
+        if (fallback) { fallback.style.background = '#062d23'; fallback.textContent = ''; }
+        document.documentElement.style.background = '#062d23';
+        return;
+      }
       const splash = document.getElementById('spl-launch');
       const root = document.getElementById('root');
       const base = '%BASE_URL%';
@@ -62,7 +69,7 @@
       root.inert = true;
       const finish = () => {
         splash.hidden = true;
-        root.inert = false;
+        if (!document.getElementById("spl-native-launch")) root.inert = false;
         clearTimeout(timer);
         window.removeEventListener('spl:home-ready', finish);
         window.removeEventListener('spl:startup-error', finish);
@@ -100,6 +107,6 @@
       });
     })();
   </script>
-  <script type="module" src="/src/bootstrap.jsx"></script>
+  <script type="module" src="/src/entry.jsx"></script>
 </body>
 </html>

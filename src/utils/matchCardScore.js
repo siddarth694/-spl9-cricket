@@ -7,6 +7,7 @@ export function cardPayload(match,score){
  try{const p=JSON.parse(score.sessionJson);return p.regularSession?.state?.matchId===match.id&&Array.isArray(p.regularSession.state.innings)?p:null;}catch{return null;}
 }
 export function matchCardScore(match,payload){
+ if(match.archiveScores)return {scoreFor:id=>match.archiveScores[id],summary:null,situation:match.archiveNote};
  const innings=payload?.regularSession?.state?.innings??[];
  const same=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
  const other=id=>same(id,match.teamAId)?match.teamBId:same(id,match.teamBId)?match.teamAId:null;

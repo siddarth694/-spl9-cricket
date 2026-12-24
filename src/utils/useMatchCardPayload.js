@@ -5,7 +5,7 @@ import {readCompactLive} from './compactLive.js';
 import {cardPayload} from './matchCardScore.js';
 export function useMatchCardPayload(match){
  const compact=readCompactLive(match);
- const legacy=!compact&&['live','interrupted','completed'].includes(match.status);
+ const legacy=!match.archiveScores&&!compact&&['live','interrupted','completed'].includes(match.status);
  const [saved,setSaved]=useState(null);
  useEffect(()=>{
   if(!legacy)return;
