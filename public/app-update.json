@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "versionName": "6.1",
-  "versionCode": 3,
+  "versionName": "6.2",
+  "versionCode": 4,
   "minimumVersionCode": 1,
-  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v6.1/SPL.apk",
-  "sha256": "7954f3fd53650e4777ed3e1ab43e65eebad518b3598996f814fcd691845f63f7",
-  "bytes": 6558171,
+  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v6.2/SPL.apk",
+  "sha256": "e3990dd7247a737f3664b2be5f104c42e6b6feacebe3d26ab2992c4602d272cd",
+  "bytes": 6558246,
   "notes": [
-    "SPL Legacy fixes and improved application updates"
+    "Application update improvements and stability verification"
   ]
 }
