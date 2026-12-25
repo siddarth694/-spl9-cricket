@@ -1,3 +1,4 @@
+import {UpdateCenter} from "./features/appUpdate/UpdateCenter.jsx";
 import SeasonStatisticsPage from "./archive/SeasonStatisticsPage.jsx";
 import {useSeason} from "./context/SeasonContext.jsx";
 import {ArchiveMatch} from "./archive/ArchiveSections.jsx";
@@ -492,6 +493,7 @@ export default function App() {
         <div className="spl-app">
 
             <Navbar />
+            <UpdateCenter />
 
             <div className="spl-app-body">
 

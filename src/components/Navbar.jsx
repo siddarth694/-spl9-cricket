@@ -1,3 +1,4 @@
+import {nativeUpdates} from "../features/appUpdate/UpdateCenter.jsx";
 import { useSeason } from "../context/SeasonContext";
 import { useState, useEffect } from "react";
 
@@ -443,6 +444,7 @@ if (isAdmin && !authLoading) {
 
                         <div className="flex items-center gap-2 shrink-0">
 
+                            {nativeUpdates() && <button type="button" className="spl-button spl-theme-toggle" title="Check for app updates" aria-label="Check for app updates" onClick={()=>window.dispatchEvent(new Event("spl-check-update"))}><Settings size={19}/></button>}
                             <button type="button" className="spl-button spl-theme-toggle" onClick={toggleTheme} aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"} title={isDark ? "Switch to light mode" : "Switch to dark mode"}>{isDark ? <Sun size={19}/> : <Moon size={19}/>}</button>
 
                             
