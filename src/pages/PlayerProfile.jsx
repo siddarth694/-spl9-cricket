@@ -123,7 +123,7 @@ export default function PlayerProfile() {
                         };
 
                         if (
-                            m.status !== 'completed' ||
+                            !['completed','live','interrupted'].includes(m.status) ||
                             !(m.scoringVersion > 0) ||
                             !['league', 'semifinal', 'final']
                                 .includes(m.stage)

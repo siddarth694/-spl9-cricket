@@ -23,8 +23,8 @@ function CurrentLeaderboards(){
  const [metrics,setMetrics]=useState({Batting:'runs',Bowling:'wickets'});
  const chooseTab=t=>{setTab(t);setCategory(metrics[t]??'runs');};
  const swipe=useTabSwipe(['MVP','Batting','Bowling'],tab,chooseTab);
- const fixtures=matches.filter(m=>m.tournamentId===SEASON_ID&&m.status==='completed'&&m.scoringVersion>0&&(scope==='friendly'?m.stage==='friendly':['league','semifinal','final'].includes(m.stage)));
- const signature=JSON.stringify(fixtures.map(m=>[m.id,m.scoringVersion]).sort());const online=!loading&&isLive&&!syncError;
+ const fixtures=matches.filter(m=>m.tournamentId===SEASON_ID&&['completed','live','interrupted'].includes(m.status)&&m.scoringVersion>0&&(scope==='friendly'?m.stage==='friendly':['league','semifinal','final'].includes(m.stage)));
+ const signature=JSON.stringify(fixtures.map(m=>[m.id,m.status,m.scoringVersion]).sort());const online=!loading&&isLive&&!syncError;
  useEffect(()=>{if(!online)return;let active=true;async function load(){const records=[],failed=[];for(const m of fixtures){if(!active)return;try{const s=await readAnalyticsDocument(doc(db,'scorecards',m.id));records.push(readAnalyticsScore(m,s.data()));}catch{failed.push(m.id);}}if(active)setSnapshot({signature,scope,retry,records,failed});}load();return()=>{active=false};},[online,signature,scope,retry]);
  const current=online&&snapshot?.signature===signature&&snapshot?.scope===scope&&snapshot?.retry===retry;
  const players=useMemo(()=>current?leaderboardPlayers(snapshot.records):[],[current,snapshot]);

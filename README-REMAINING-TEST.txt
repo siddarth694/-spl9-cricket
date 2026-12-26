@@ -1,0 +1,6 @@
+LOCAL TEST PATCH ONLY — do not deploy.
+Apply over the working Player Replacement Fix. No Firestore rules changes.
+Automatic cache initialization: production GitHub/Android builds initialize persistent Firestore cache at startup, including navigation from home. Manual prepare/reload button removed. Existing version checks and draft conflict protection retained. This broadens browser persistence to all routes, including spectators; evaluate shared-device privacy, storage and traffic before release. Recovery still requires an explicit resume when a saved draft is found. No claim of verified offline restart.
+Super Over: selection correction enabled for eligible nominated batters; existing nominated bowler restriction remains. Changing nominations is not implemented.
+Match setup corrections and full global mobile audit are NOT implemented. Do not bypass existing setup security rules.
+Run node testPlayerSelectionCorrection.mjs, node testUpcomingMilestones.mjs, npm run build, npm run build:github, npm run build:android. Test offline with disposable emulator/test match only: navigate from home, disconnect, record deliveries, reconnect, confirm official score; repeat with app closure and reopen scoring URL; verify conflicting draft preserved. Check shared-device cache exposure before production.

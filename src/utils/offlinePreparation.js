@@ -3,5 +3,5 @@ export function isScoringEntry(location) {
     return /^\/matches\/[^/]+\/scoring\/?$/.test(route);
 }
 export function canRecoverRegistry({scoring, offline, code}) {
-    return scoring && offline && ['unavailable','deadline-exceeded'].includes(code);
+    return scoring && ['unavailable','deadline-exceeded'].includes(code);
 }

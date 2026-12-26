@@ -1,3 +1,4 @@
+import SplLoading from './components/SplLoading.jsx';
 
 import { StrictMode, lazy, Suspense, Component } from "react";
 
@@ -63,8 +64,8 @@ class PublicMatchBoundary extends Component {
 function RootRoutes() {
     const location = useLocation();
     const route = /^\/matches\/([^/]+)\/live\/?$/.exec(location.pathname);
-    if (route && !route[1].startsWith("archive-")) return <PublicMatchBoundary key={route[1]}><Suspense fallback={<div role="status" style={{padding:24}}>Loading match…</div>}><PublicMatch key={route[1]} matchId={decodeURIComponent(route[1])}/></Suspense></PublicMatchBoundary>;
-    return <PublicMatchBoundary key="application"><Suspense fallback={<div role="status" style={{padding:24}}>Loading SPL…</div>}><ApplicationShell /></Suspense></PublicMatchBoundary>;
+    if (route && !route[1].startsWith("archive-")) return <PublicMatchBoundary key={route[1]}><Suspense fallback={<SplLoading/>}><PublicMatch key={route[1]} matchId={decodeURIComponent(route[1])}/></Suspense></PublicMatchBoundary>;
+    return <PublicMatchBoundary key="application"><Suspense fallback={<SplLoading/>}><ApplicationShell /></Suspense></PublicMatchBoundary>;
 }
 
 createRoot(

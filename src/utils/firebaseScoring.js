@@ -220,8 +220,13 @@ export async function saveScorecard({
                 }
             }
 
+            const setup=payload.setupCorrection;
+            const canonical=v=>JSON.stringify(v,(_k,x)=>x && typeof x==="object" && !Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+            const changed=setup && (canonical(setup.playingXI)!==canonical(match.playingXI)||canonical(setup.toss)!==canonical(match.toss));
+            if(changed && (!['not-initialized','awaiting-openers'].includes(match.scoringStatus)||payload.regularSession.events.length||payload.superOverSession|| (scoreSnapshot.exists() && JSON.parse(scoreSnapshot.data().sessionJson).regularSession.events.length))) throw Error('Setup correction requires an empty scoring history.');
+            const correctedMatch=changed?{...match,playingXI:setup.playingXI,toss:setup.toss}:match;
             const regularSession = validateSession(
-                match,
+                correctedMatch,
                 payload.regularSession
             );
 
@@ -404,6 +409,7 @@ export async function saveScorecard({
             transaction.update(
                 matchReference,
                 {
+                    ...(changed ? {playingXI:correctedMatch.playingXI,toss:correctedMatch.toss} : {}),
                     status,
                     scoringStatus:
                         activeState.status,

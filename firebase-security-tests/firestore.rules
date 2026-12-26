@@ -14,16 +14,26 @@ service cloud.firestore {
             ];
         }
         function currentSession() {
-            return knownAccount() && request.auth.token.get("splSessionId", "") != "" &&
-                get(sessionPath(request.auth.uid)).data.sessionId == request.auth.token.splSessionId &&
-                get(sessionPath(request.auth.uid)).data.active == true;
-        }
-        function isAdmin() {
-            return currentSession() && request.auth.uid == "6h5ZiMue4zdydzkH9QBCBsBOqN53";
-        }
-        function isManager() {
-            return currentSession() && request.auth.uid == "ohDLxJazCadlJSXXhP4Pf8NRX5d2";
-        }
+    return knownAccount() &&
+        request.auth.token.get("splSessionId", "") != "" &&
+        validAccountSession(request.auth.uid);
+}
+
+function validAccountSession(uid) {
+    let session = get(sessionPath(uid)).data;
+    return session.sessionId == request.auth.token.splSessionId &&
+        session.active == true;
+}
+       function isAdmin() {
+    return request.auth != null &&
+        request.auth.uid == "6h5ZiMue4zdydzkH9QBCBsBOqN53" &&
+        currentSession();
+}
+function isManager() {
+    return request.auth != null &&
+        request.auth.uid == "ohDLxJazCadlJSXXhP4Pf8NRX5d2" &&
+        currentSession();
+}
         match /accountSessions/{uid} {
             allow read: if knownAccount() && request.auth.uid == uid;
             allow create, delete: if false;
@@ -40,6 +50,12 @@ service cloud.firestore {
         function ownsScoringLock(matchId) {
             let lock = getAfter(lockPath(matchId)).data;
             return currentSession() && lock.uid == request.auth.uid &&
+                lock.sessionId == request.auth.token.splSessionId;
+        }
+        // Only used after currentSession() has succeeded in the match update rule.
+        function matchesAuthenticatedLock(matchId) {
+            let lock = getAfter(lockPath(matchId)).data;
+            return lock.uid == request.auth.uid &&
                 lock.sessionId == request.auth.token.splSessionId;
         }
         match /scoringLocks/{matchId} {
@@ -261,8 +277,12 @@ service cloud.firestore {
 
             let data = request.resource.data;
 
+            return seasonWritable(data.tournamentId, data.season) && validMatchFields(matchId);
+        }
+
+        function validMatchFields(matchId) {
+            let data = request.resource.data;
             return data.id == matchId &&
-                seasonWritable(data.tournamentId, data.season) &&
                 data.schemaVersion == 1 &&
                 data.teamAId is int &&
                 data.teamBId is int &&
@@ -378,7 +398,7 @@ service cloud.firestore {
             let rules = data.rulesSnapshot.matchRules;
             let toss = data.toss;
 
-            return validMatchBase(matchId) &&
+            return validMatchFields(matchId) &&
 
                 resource.data.status == "scheduled" &&
                 resource.data.rulesSnapshot == null &&
@@ -572,12 +592,28 @@ service cloud.firestore {
         // COMMON SCORING UPDATE VALIDATION
         // ==========================================
 
+        function validSetupCorrection() {
+            let d = request.resource.data;
+            let t = d.toss;
+            return !d.diff(resource.data).affectedKeys().hasAny(["playingXI", "toss"]) || (
+                resource.data.scoringStatus in ["not-initialized", "awaiting-openers"] &&
+                d.scoringStatus == "awaiting-openers" && d.status == "live" &&
+                validPlayingTeam(d.playingXI.teamA, resource.data.teamAId, resource.data.rulesSnapshot.matchRules.playingXI) &&
+                validPlayingTeam(d.playingXI.teamB, resource.data.teamBId, resource.data.rulesSnapshot.matchRules.playingXI) &&
+                t.winnerTeamId in [resource.data.teamAId, resource.data.teamBId] &&
+                t.battingFirstTeamId in [resource.data.teamAId, resource.data.teamBId] &&
+                t.bowlingFirstTeamId in [resource.data.teamAId, resource.data.teamBId] &&
+                t.battingFirstTeamId != t.bowlingFirstTeamId &&
+                ((t.decision == "bat" && t.winnerTeamId == t.battingFirstTeamId) || (t.decision == "bowl" && t.winnerTeamId == t.bowlingFirstTeamId))
+            );
+        }
+
         function validScoringBase(matchId) {
 
             let data = request.resource.data;
             let score = getAfter(scorePath(matchId)).data;
 
-            return validMatchBase(matchId) &&
+            return validMatchBase(matchId) && validSetupCorrection() &&
 
                 resource.data.rulesSnapshot is map &&
                 resource.data.playingXI is map &&
@@ -628,6 +664,7 @@ service cloud.firestore {
                     .affectedKeys()
                     .hasOnly([
                         "compactLive",
+                        "playingXI", "toss",
                         "status",
                         "scoringStatus",
                         "scoringVersion",
@@ -751,7 +788,11 @@ service cloud.firestore {
                 request.resource.data.createdAt == request.time &&
                 ((!request.resource.data.keys().hasAny(["replacementOf"]) && request.resource.data.source != "replacement") || validReplacementLink(matchId));
 
-            allow update: if (isAdmin() || (isManager() && ((resource.data.status == "scheduled" && request.resource.data.status == "live") || resource.data.status in ["live", "interrupted"]))) &&
+            allow update: if currentSession() &&
+                (request.auth.uid == "6h5ZiMue4zdydzkH9QBCBsBOqN53" ||
+                    (request.auth.uid == "ohDLxJazCadlJSXXhP4Pf8NRX5d2" &&
+                        ((resource.data.status == "scheduled" && request.resource.data.status == "live") ||
+                         resource.data.status in ["live", "interrupted"]))) &&
 
                 request.resource.data.tournamentId == resource.data.tournamentId &&
                 request.resource.data.season == resource.data.season &&
@@ -767,13 +808,13 @@ service cloud.firestore {
                             (request.resource.data.status in ["scheduled", "postponed", "cancelled"] &&
                                 validVersionUpdate() && validScheduledMatch(matchId)) ||
                             (resource.data.status == "scheduled" && request.resource.data.status == "live" &&
-                                ownsScoringLock(matchId) && validVersionUpdate() && validLiveMatch(matchId)) ||
+                                matchesAuthenticatedLock(matchId) && validVersionUpdate() && validLiveMatch(matchId)) ||
                             (isFinalStatus(request.resource.data.status) && validAdministrativeResult(matchId))
                         )) ||
                     (resource.data.status in ["live", "interrupted"] &&
-                        ownsScoringLock(matchId) && validScoringUpdate(matchId)) ||
+                        matchesAuthenticatedLock(matchId) && validScoringUpdate(matchId)) ||
                     (isFinalStatus(resource.data.status) && request.resource.data.status == "live" &&
-                        ownsScoringLock(matchId) && validReopening(matchId))
+                        matchesAuthenticatedLock(matchId) && validReopening(matchId))
                 );
 
             allow delete: if false;

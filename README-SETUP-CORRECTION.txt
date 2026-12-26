@@ -1,0 +1,4 @@
+TEST CANDIDATE ONLY. Do not deploy to production yet.
+Extract into project after backup. Run node testSetupCorrection.mjs and npm run build.
+Setup corrections are intentionally limited to online matches with empty event history before opening selections. Existing recorded-player correction remains unchanged. After opening selections, use existing player correction; XI/toss/captain/keeper changes are not supported by this candidate.
+Firestore rules are proposed changes and have not been emulator-tested. Existing rules reject setup changes. Test candidate rules on emulator only, including manager start, normal scoring, finalization, unauthorized writes and setup correction. Rules validate shape and status but do not independently prove squad membership or empty JSON history; production hardening is outstanding. Full mobile audit is not completed; only new form responsive styling is included.

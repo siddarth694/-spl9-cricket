@@ -180,7 +180,7 @@ const {
         let active = true;
         navigator.serviceWorker.register(`${import.meta.env.BASE_URL}spl-scoring-sw.js`)
             .then(() => navigator.serviceWorker.ready)
-            .then(() => { if(active) setOfflineCacheStatus("Offline application cached. Test recovery before relying on it."); })
+            .then(() => { if(active) setOfflineCacheStatus("Offline application cache registered. Test recovery before relying on it."); })
             .catch(() => { if(active) setOfflineCacheStatus("Offline application cache failed. Stay online."); });
         return () => { active = false; };
     }, [spectator, canScore]);
@@ -445,7 +445,6 @@ const {
 };
 
 return (<>
-    {(import.meta.env.MODE === "github" || import.meta.env.MODE === "android") && !persistentScoring && navigator.onLine && <button type="button" className="rounded-xl border px-3 py-2" onClick={() => { if(window.confirm("Reload to prepare offline scoring? Save any pending delivery first.")) window.location.reload(); }}>Prepare offline recovery (reload)</button>}
     {offlineCacheStatus && <p className="text-xs opacity-70" role="status">{offlineCacheStatus}</p>}
     <OfflineScoringBoundary
         key={JSON.stringify([

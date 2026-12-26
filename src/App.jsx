@@ -1,3 +1,4 @@
+import SplLoading from './components/SplLoading.jsx';
 import {UpdateCenter} from "./features/appUpdate/UpdateCenter.jsx";
 import SeasonStatisticsPage from "./archive/SeasonStatisticsPage.jsx";
 import {useSeason} from "./context/SeasonContext.jsx";
@@ -62,27 +63,7 @@ const LiveScoring = lazy(() => import("./pages/LiveScoring"));
 // LOADING SCREEN
 // ==========================================
 
-function LoadingScreen() {
-
-    return (
-        <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
-
-            <LoaderCircle
-                size={42}
-                className="animate-spin spl-primary"
-            />
-
-            <h2 className="text-xl font-bold">
-                Loading SPL
-            </h2>
-
-            <p className="spl-muted text-sm">
-                Connecting to Firebase...
-            </p>
-
-        </div>
-    );
-}
+function LoadingScreen(){return <SplLoading/>;}
 
 // ==========================================
 // ADMIN ROUTE PROTECTION
@@ -532,7 +513,7 @@ export default function App() {
                             }}
                         >
 
-                            <Suspense fallback={<div role="status" className="spl-muted p-6">Loading page…</div>}>
+                            <Suspense fallback={<SplLoading/>}>
                             <Routes location={location}>
                                 <Route path="/seasons" element={<Seasons />} />
 

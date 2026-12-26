@@ -54,3 +54,8 @@
 .spl-live-redesign .spl-live-hero .spectator-line.spl-live-score:has(.spl-hero-score-row){grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;width:100%;box-sizing:border-box}
 .spl-live-redesign .spl-live-hero .spl-live-score .spl-hero-score-row{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:stretch;align-items:center}
 .spl-live-redesign .spl-live-hero .spl-hero-score-row>.spl-hero-rate{justify-self:end;margin-inline-start:0}
+
+/* Keep match views top-aligned regardless of tab content height. */
+.spl-app .spectator-page{margin-block:0; margin-inline:auto;align-content:start;align-self:stretch;box-sizing:border-box;width:100%;min-width:0;}
+.spl-app .spl-live-redesign .spl-live-hero .spectator-line>small[role="status"]{color:inherit;opacity:.9;}
+.spl-live-milestones{font-size:12px;line-height:1.4}.spl-live-milestones>strong{color:var(--spl-primary)}.spl-live-milestones p{margin:4px 0;overflow-wrap:anywhere}

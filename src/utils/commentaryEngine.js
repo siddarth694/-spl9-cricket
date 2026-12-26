@@ -128,6 +128,9 @@ export function matchesCommentaryFilter(item, filter) {
 
     switch (filter) {
 
+        case "milestone":
+            return item.category === "milestone" || Boolean(item.achievements?.length);
+
         case "all":
             return true;
 

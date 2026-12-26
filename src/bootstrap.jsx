@@ -24,9 +24,11 @@ async function start() {
 
     try {
 
-        const snapshot = await getDocsFromServer(
-            collection(db, "seasons")
-        );
+        let snapshot;
+        for(let attempt=0;attempt<3;attempt++){
+            try { snapshot=await getDocsFromServer(collection(db,"seasons")); break; }
+            catch(error){if(attempt===2||!navigator.onLine||!["unavailable","deadline-exceeded","aborted"].includes(error.code))throw error; await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));}
+        }
 
         records = snapshot.docs.map(d => ({
             ...d.data(),

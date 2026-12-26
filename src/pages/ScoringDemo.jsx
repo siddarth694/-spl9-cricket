@@ -1,3 +1,10 @@
+import EditMatchSetup from "../components/scoring/EditMatchSetup.jsx";
+import {useAuction} from "../context/AuctionContext";
+import {selectionOptions} from "../utils/playerSelectionCorrection.js";
+import {upcomingMilestones,compactScorerMilestones} from "../utils/upcomingMilestones.js";
+import "../styles/scorerAssist.css";
+import {loadAchievementBaseline} from "../utils/achievementBaseline.js";
+import { useAchievementAnnouncement } from "../utils/useAchievementAnnouncement.js";
 import {liveTrace} from "../utils/liveLatencyTrace.js";
 import ClassicInningsBreak from "../components/scoring/ClassicInningsBreak.jsx";
 import SpectatorScorecard from "../components/scoring/SpectatorScorecard.jsx";
@@ -58,7 +65,7 @@ import {
 } from "../utils/superOverRules";
 
 import CricketGround from "../components/scoring/CricketGround";
-import MatchCommentary from "../components/scoring/MatchCommentary";
+import "../styles/commentary.css";
 
 import {
     getCommentaryBadge
@@ -294,6 +301,7 @@ function Players({
     selected,
     onSkip,
     isDisabled = () => false,
+    setupAction,
     skipLabel = "Skip"
 }) {
     return (
@@ -304,6 +312,7 @@ function Players({
                 subtitle={subtitle}
             />
 
+            {setupAction && <button type="button" className="v3-secondary" onClick={setupAction}>Edit Match Setup</button>}
             <div className="v3-player-list">
 
                 {players.map(player => (
@@ -466,8 +475,9 @@ function Scoreboard({ innings, onStrike }) {
                         {innings.dls?.kind === "revised" ? "DLS revised target" : "Target"} {innings.target}
                         {" · "}
                         Need {summary.runsRequired}
-                        {" from "}
+                        {" runs from "}
                         {summary.ballsRemaining}
+                        {" balls"}
                         {" · RRR "}
                         {summary.requiredRunRate ?? "—"}
 
@@ -893,8 +903,10 @@ export default function ScoringDemo({
     initialOfflineDraft = null
 }) {
 
-    const match = liveMatch || demoMatch;
     const startupPayload = initialOfflineDraft?.payload ?? cloudPayload;
+    const [setupCorrection,setSetupCorrection]=useState(startupPayload?.setupCorrection ?? null);
+    const match = {...(liveMatch || demoMatch), ...(setupCorrection || {})};
+    const auction=useAuction();
 
     const [journal] = useState(() =>
         liveMatch && offlineScope
@@ -1059,6 +1071,8 @@ export default function ScoringDemo({
         useState("score");
 
     const [pendingBowler, setPendingBowler] = useState(null);
+    const [achievementRole,setAchievementRole]=useState("Batting");
+    const [selectionRole,setSelectionRole]=useState("striker");
 
     const [exceptionAction, setExceptionAction] =
         useState("");
@@ -1135,6 +1149,7 @@ export default function ScoringDemo({
         Boolean(finalization?.confirmed);
 
     const persistentPayload = {
+        ...(setupCorrection ? {setupCorrection} : {}),
         finalization,
         regularSession,
         superOverSession,
@@ -1395,7 +1410,9 @@ export default function ScoringDemo({
             cloudPayload?.finalization ?? null
         );
 
+        setSetupCorrection(cloudPayload?.setupCorrection ?? null);
         const restoredPayload = {
+            ...(cloudPayload?.setupCorrection ? {setupCorrection:cloudPayload.setupCorrection} : {}),
             finalization:
                 cloudPayload?.finalization ?? null,
             regularSession:
@@ -1454,6 +1471,11 @@ export default function ScoringDemo({
         !isSuperOver && Boolean(superOverSession);
 
     const { state, events } = session;
+    const achievementBaseline = useRef(null);
+    const [assistBaseline,setAssistBaseline] = useState(null);
+    useEffect(()=>{achievementBaseline.current=null;setAssistBaseline(null);let active=true;if(liveMatch && cloudEnabled && !isSuperOver)loadAchievementBaseline(liveMatch).then(b=>{if(active){achievementBaseline.current=b;setAssistBaseline(b);}}).catch(()=>{});return ()=>{active=false;};},[liveMatch?.id,cloudEnabled,isSuperOver]);
+    const achievementAnnouncement = useAchievementAnnouncement(activeMatch.id, state, events);
+    const assistData = events.find(e=>e.achievementBaseline)?.achievementBaseline ?? assistBaseline;
 
     const superOverFinalized =
         Boolean(tieDecision);
@@ -2250,8 +2272,16 @@ export default function ScoringDemo({
         go("super-over-setup");
     }
 
+    function canEditSuperOverNominations() {
+        return !isSuperOver && !officiallyEnded && !tieDecision &&
+            !autoSaveBlocked && !cloudConflict && !cloudSaveLock.current &&
+            superOverRounds.length === 0 && superOverSession?.round === 1 &&
+            superOverSession.events.length === 0 &&
+            superOverSession.state.status === "awaiting-openers";
+    }
+
     function confirmSuperOverSetup(nextSession) {
-        if (superOverLock.current || superOverSession) {
+        if ((superOverLock.current || superOverSession) && !canEditSuperOverNominations()) {
             throw new Error("Super Over is already initialized.");
         }
 
@@ -2450,7 +2480,7 @@ export default function ScoringDemo({
 
             setSession({
                 state: result.state,
-                events: [...events, result.event]
+                events: [...events, (event.type === "delivery" && achievementBaseline.current && !events.some(e=>e.achievementBaseline)) ? {...result.event,achievementBaseline:achievementBaseline.current} : result.event]
             });
 
             celebratePitchDelivery(
@@ -3239,6 +3269,8 @@ export default function ScoringDemo({
     function renderScore() {
 
        const recent = innings.currentOver.slice(-6);
+       let upcoming=[];
+       try { if(!isSuperOver) upcoming=compactScorerMilestones(upcomingMilestones(state,innings,assistData,{scorer:true,includeFielding:false})); } catch {}
 
         return (
             <section className="v3-main-score">
@@ -3251,7 +3283,7 @@ export default function ScoringDemo({
 
                 <div className="v3-recent">
 
-                   <span>THIS OVER</span>
+                   <span>THIS OVER · {Math.floor(innings.legalBalls / innings.ballsPerOver)+1}</span>
 
                     {Array.from(
                         { length: 6 },
@@ -3300,19 +3332,6 @@ export default function ScoringDemo({
 
                 </div>
                 <div className="v3-controls">
-
-            {canOpenUmpire && !activeLocked && (
-                <button
-                    type="button"
-                    className="ps-umpire-button"
-                    onClick={openUmpireDecision}
-                >
-                    <ShieldCheck size={19} />
-                    <span>Umpire Decisions</span>
-                    <span aria-hidden="true">›</span>
-                </button>
-            )}
-
 
                     <div className="v3-extra-grid">
 
@@ -3385,12 +3404,18 @@ export default function ScoringDemo({
 
                 </div>
 
+                {(upcoming.length>0||achievementAnnouncement.length>0)&&<section className={`spl-scorer-assist${achievementAnnouncement.length ? " is-achievement" : ""}`} aria-label="Scorer assist">
+                    <div className="spl-assist-heading">{achievementAnnouncement.length ? <Trophy size={15}/> : <span aria-hidden="true">◎</span>}{achievementAnnouncement.length ? "PLAYER ACHIEVEMENT" : "APPROACHING MILESTONES"}</div>
+                    <div className="spl-assist-body" tabIndex={0}>
+                        {achievementAnnouncement.length>0&&<div role="status" aria-live="polite">{achievementAnnouncement.map((text,i)=><p key={i}>{text}</p>)}</div>}{upcoming.map((m,i)=><div className="spl-assist-item" key={`${m.id}-${i}`}><p><strong>{m.name}</strong> · {m.text.replace(/ \(recorded statistics\)/g, "").replace(" away from breaking the record for ", " to SPL record: ").replace(" away from completing ", " to ").replace("recorded career", "career").replace(" in SPL history", "").replace(/\.$/, "")}</p></div>)}
+                    </div>
+                </section>}
                 <nav className="v3-tabs">
 
                     <button
                         onClick={() => go("commentary")}
                     >
-                        Commentary
+                        Achievements
                     </button>
 
                     <button className="active">
@@ -3427,7 +3452,25 @@ export default function ScoringDemo({
     // SCORING WORKFLOW
     // ======================================
 
+    const canEditSetup=Boolean(liveMatch && canUpload && !dirty && !activeLocked && !autoSaveBlocked && !superOverSession && regularSession.events.length===0 && regularSession.state.status==='awaiting-openers');
     function renderContent() {
+        if(screen==='edit-match-setup') return canEditSetup ? <EditMatchSetup match={match} squads={{teamA:auction.getTeamPlayers(match.teamAId),teamB:auction.getTeamPlayers(match.teamBId)}} onCancel={()=>go('score')} onApply={next=>{if(!canEditSetup)return;setSetupCorrection(next);setRegularSession(makeSession({...match,...next}));setOpeningStriker("");setOpeningNonStriker("");go('score');}}/> : <section className="v3-step"><p>Setup correction is available online before opening selections, after pending saves finish.</p><button className="v3-primary" onClick={()=>go('score')}>Return</button></section>;
+
+        if(screen === "correct-player-selection") {
+            const blocked = activeLocked || autoSaveBlocked || cloudConflict || cloudSaveLock.current;
+            let options=[], selectionError="";
+            if(!blocked) { try {options=selectionOptions(activeMatch,events,selectionRole);} catch(e) {selectionError=e.message;} }
+            return <section className="v3-step"><Heading title="Correct Player Selection" subtitle="Correct a batter or bowler, including recorded statistics for the selected appearance or spell." />
+                <Choices columns={3} options={[{value:"striker",label:"Striker"},{value:"nonStriker",label:"Non-striker"},{value:"bowler",label:"Bowler"}]} onSelect={setSelectionRole}/>
+                <p>Selected: {selectionRole==="bowler"?innings.bowling[innings.bowlerId]?.name:selectionRole==="striker"?striker?.name:nonStriker?.name}</p>
+                {!options.length && <p>{blocked ? "Correction temporarily unavailable: wait for saving to finish or resolve any scoring conflict. Finalized matches cannot be corrected." : selectionError ? `Unable to replay selection: ${selectionError}` : "No eligible replacement. No replacement can safely replay the recorded events with the current playing XI and match rules."}</p>}
+                {options.map(p=><button className="v3-secondary" key={p.id} onClick={()=>{
+                    if(activeLocked || autoSaveBlocked || cloudConflict || cloudSaveLock.current || !window.confirm(`Replace selected player with ${p.name}? Are you sure? All associated runs, balls, boundaries and wickets for this appearance or bowling spell will be awarded to the replacement player. Team score and delivery outcomes will remain unchanged.`)) return;
+                    try {const fresh=selectionOptions(activeMatch,events,selectionRole).find(x=>x.id===p.id); if(!fresh) throw Error("Selection is no longer eligible."); setSession({state:fresh.result.state,events:fresh.result.events});setDraft({...blankDelivery});setWicket(null);setDesiredStriker("");setPendingBowler(null);go("score");} catch(e){setError(e.message);}
+                }}>{p.name}</button>)}
+                <button className="v3-primary" onClick={()=>go("score")}>Return to scoring</button></section>;
+        }
+
 
         if (screen === "exceptional-menu") {
             return renderExceptionalMenu();
@@ -3486,6 +3529,7 @@ export default function ScoringDemo({
                 <SuperOverSetup
                     match={match}
                     regularState={state}
+                    initialNominations={superOverSession?.match.superOver.nominations}
                     onConfirm={confirmSuperOverSetup}
                     onBack={() => go("score")}
                     hideBack
@@ -3584,6 +3628,7 @@ export default function ScoringDemo({
                         <div>Manual resolution if tied</div>
                     </div>
 
+                    {canEditSuperOverNominations() && <button type="button" className="so-secondary" onClick={() => go("super-over-setup")}>Edit Super Over nominations</button>}
                     <button
                         type="button"
                         className="so-primary"
@@ -3728,12 +3773,21 @@ export default function ScoringDemo({
 
 
         if (screen === "commentary") {
+            const players = ["teamA","teamB"].flatMap(k=>match.playingXI?.[k]?.players??[]);
+            let rows=[];
+            try { if(!isSuperOver) rows=upcomingMilestones(state,innings,assistData,{players}); } catch {}
             return (
-                <MatchCommentary
-                    match={activeMatch}
-                    session={session}
-                    onBack={() => go("score")}
-                />
+                <section className="mc-screen">
+                    <div className="mc-heading">
+                        <div className="mc-heading-icon"><Trophy size={23}/></div>
+                        <div><h2>Achievements</h2><p>Upcoming match player milestones</p></div>
+                    </div>
+                    {!rows.length && <p>{isSuperOver?"Career milestones exclude Super Overs.":!assistData?"Achievement data unavailable.":"No upcoming achievements."}</p>}
+                    <div className="spl-achievement-tabs" role="group" aria-label="Achievement category">{["Batting","Bowling","Fielding"].map(role=><button key={role} aria-pressed={achievementRole===role} onClick={()=>setAchievementRole(role)}>{role}</button>)}</div>
+                    {["SPL legacy record","Career milestone","Season milestone","Personal best"].map(category=>{const group=rows.filter(r=>r.role===achievementRole&&r.category===category);return group.length>0&&<section className="spl-achievement-group" key={category}><h3>{category}</h3>{group.map((r,i)=><div className="spl-achievement-row" key={`${r.id}-${i}`}><div><strong>{r.name}</strong><small>{r.text.split(" away from ")[1]?.replace(" (recorded statistics)","").replace("recorded career","career").replace(/\.$/,"")}</small></div><b>{r.text.split(" away from ")[0]}</b></div>)}</section>})}
+                    {rows.length>0&&!rows.some(r=>r.role===achievementRole)&&<p>No upcoming {achievementRole.toLowerCase()} achievements.</p>}
+
+                </section>
             );
         }
 
@@ -3868,6 +3922,7 @@ export default function ScoringDemo({
                 return (
                     <Players
                         title="Opening striker"
+                    setupAction={canEditSetup && !superOverSession ? () => go("edit-match-setup") : undefined}
                         subtitle="Select the batsman facing the first ball"
                         players={batters}
                         onSelect={setOpeningStriker}
@@ -3880,6 +3935,7 @@ export default function ScoringDemo({
                 return (
                     <Players
                         title="Opening non-striker"
+                    setupAction={canEditSetup && !superOverSession ? () => go("edit-match-setup") : undefined}
                         players={batters.filter(
                             p =>
                                 playerId(p) !== openingStriker
@@ -3892,6 +3948,7 @@ export default function ScoringDemo({
             return (
                 <Players
                     title="Opening bowler"
+                    setupAction={canEditSetup && !superOverSession ? () => go("edit-match-setup") : undefined}
                     players={bowlers}
                     onSelect={id => {
 
@@ -4138,6 +4195,7 @@ export default function ScoringDemo({
                         </div>
                     )}
 
+                    {canEditSuperOverNominations() && <button type="button" className="so-secondary" onClick={() => go("super-over-setup")}>Edit Super Over nominations</button>}
                     {regularLocked && (
                         <button
                             type="button"
@@ -4294,7 +4352,7 @@ export default function ScoringDemo({
                                 className="v3-secondary"
                                 onClick={() => go("commentary")}
                             >
-                                Super Over Commentary
+                                Super Over Achievements
                             </button>
 
                             <button
@@ -5286,6 +5344,19 @@ export default function ScoringDemo({
                                 disabled: !canScore
                             },
                             {
+                                value: "edit-match-setup", label: "Edit Match Setup", disabled: !canEditSetup
+                            },
+                            {
+                                value: "correct-player-selection",
+                                label: "Correct Player Selection",
+                                disabled: activeLocked
+                            },
+                            {
+                                value: "historical-editor",
+                                label: "Edit Historical Delivery",
+                                disabled: !hasHistoricalDeliveries || activeLocked
+                            },
+                            {
                                 value: "strike-menu",
                                 label: "Change batting ends"
                             },
@@ -5315,6 +5386,8 @@ export default function ScoringDemo({
 
                                 openUmpireDecision();
 
+                            } else if (value === "historical-editor") {
+                                openHistoricalCorrection();
                             } else if (
                                 value === "dead-ball"
                             ) {
@@ -5350,6 +5423,7 @@ export default function ScoringDemo({
     // ======================================
 
     function handleBack() {
+        if (screen === "edit-match-setup") { go("score"); return; }
 
         if (superOverActive) {
             if (
@@ -5692,31 +5766,6 @@ export default function ScoringDemo({
                             <ShieldCheck size={18} />
                             Umpire Decisions
                         </button>
-                    </div>
-                )}
-
-{!correctionActive && !umpireActive &&
-                    !superOverActive &&
-                    !activeLocked &&
-                    hasHistoricalDeliveries && (
-                    <div className="ci-toolbar">
-
-                        <button
-                            type="button"
-                            className="ci-edit-button"
-                            onClick={openHistoricalCorrection}
-                        >
-                            <span aria-hidden="true">✎</span>
-                            Edit Historical Delivery
-                        </button>
-
-                        {correctionAudit.length > 0 && (
-                            <span className="ci-count">
-                                {correctionAudit.length}
-                                {" corrections"}
-                            </span>
-                        )}
-
                     </div>
                 )}
 

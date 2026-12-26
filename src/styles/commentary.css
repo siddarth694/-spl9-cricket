@@ -441,3 +441,7 @@
         gap: 8px;
     }
 }
+
+.mc-achievement-lines {border-inline-start:2px solid currentColor;padding-inline-start:8px;margin-block:5px;font-size:12px;overflow-wrap:anywhere;}
+.mc-achievement-lines p {margin:3px 0;}
+.mc-scorer-announcement {flex:0 0 42px;height:42px;box-sizing:border-box;overflow:auto;overflow-wrap:anywhere;font-size:12px;line-height:16px;padding:4px 8px;}

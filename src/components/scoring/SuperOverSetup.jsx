@@ -27,6 +27,7 @@ export default function SuperOverSetup({
     match,
     regularState,
     unavailablePlayerIds = [],
+    initialNominations,
     onConfirm,
     onBack
 }) {
@@ -54,8 +55,8 @@ export default function SuperOverSetup({
     const [nominations, setNominations] = useState(
         () => orderedTeams.map(team => ({
             teamId: team.teamId,
-            batterIds: [],
-            bowlerId: null
+            batterIds: [...(initialNominations?.find(n => n.teamId === team.teamId)?.batterIds ?? [])],
+            bowlerId: initialNominations?.find(n => n.teamId === team.teamId)?.bowlerId ?? null
         }))
     );
 

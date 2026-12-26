@@ -1,3 +1,4 @@
+import {extendedAchievements} from "./achievementTotals.js";
 import { deliveryMilestones, chaseUpdate } from "./commentaryMilestones.js";
 
 import {
@@ -470,14 +471,12 @@ export function buildMatchCommentary(
                         `${delivery.id ?? delivery.sequence}`,
 
                     kind: "delivery",
+                    achievements: [...deliveryMilestones(previousInnings, innings), ...safeExtended(previousState,state,events.slice(0,eventIndex+1).find(e=>e.achievementBaseline)?.achievementBaseline)],
 
                     eventIndex
                 });
             }
 
-            for (const milestone of deliveryMilestones(previousInnings, innings)) {
-                addAnnouncement(milestone);
-            }
 
             // End-of-over announcement.
 
@@ -603,3 +602,5 @@ export function buildMatchCommentary(
         commentary: filtered
     };
 }
+
+function safeExtended(a,b,c){try{return extendedAchievements(a,b,c);}catch{return [];}}
