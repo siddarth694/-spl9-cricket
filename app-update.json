@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "versionName": "7.1",
-  "versionCode": 6,
+  "versionName": "7.2",
+  "versionCode": 7,
   "minimumVersionCode": 1,
-  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v7.1/SPL.apk",
-  "sha256": "e1412c48b028c4b8492d8ef93b25577ce4f5901b972ba03cd6ebbb8b6e1371bf",
-  "bytes": 6520105,
+  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v7.2/SPL.apk",
+  "sha256": "6175d3ae47b6662c37fa50b33f56c155f0779e599832647de3dc37fda255cf0b",
+  "bytes": 6525237,
   "notes": [
-    "Improved auction transaction history and mobile UI"
+    "Updated auction history layout and latest scoring UI improvements"
   ]
 }
