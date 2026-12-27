@@ -1473,7 +1473,22 @@ export default function ScoringDemo({
     const { state, events } = session;
     const achievementBaseline = useRef(null);
     const [assistBaseline,setAssistBaseline] = useState(null);
-    useEffect(()=>{achievementBaseline.current=null;setAssistBaseline(null);let active=true;if(liveMatch && cloudEnabled && !isSuperOver)loadAchievementBaseline(liveMatch).then(b=>{if(active){achievementBaseline.current=b;setAssistBaseline(b);}}).catch(()=>{});return ()=>{active=false;};},[liveMatch?.id,cloudEnabled,isSuperOver]);
+    const baselineKey = JSON.stringify([liveMatch?.id, match.playingXI]);
+    useEffect(()=>{achievementBaseline.current=null;setAssistBaseline(null);},[baselineKey]);
+    useEffect(()=>{let active=true;if(liveMatch && cloudEnabled && !isSuperOver && !achievementBaseline.current)loadAchievementBaseline(match).then(b=>{if(active){achievementBaseline.current=b;setAssistBaseline(b);}}).catch(()=>{});return ()=>{active=false;};},[baselineKey,cloudEnabled,isSuperOver]);
+    const [showConnectionWarning,setShowConnectionWarning]=useState(false);
+    useEffect(()=>{if(cloudEnabled || cloudSaving){setShowConnectionWarning(false);return;}const timer=setTimeout(()=>setShowConnectionWarning(true),700);return ()=>clearTimeout(timer);},[cloudEnabled,cloudSaving]);
+    // Match and scorecard listeners can acknowledge the same transaction in
+    // different frames. Keep the UI stable while still blocking unsafe writes.
+    const [showVersionWarning, setShowVersionWarning] = useState(false);
+    useEffect(() => {
+        if (!cloudConflict || cloudSaving) {
+            setShowVersionWarning(false);
+            return;
+        }
+        const timer = setTimeout(() => setShowVersionWarning(true), 900);
+        return () => clearTimeout(timer);
+    }, [cloudConflict, cloudSaving]);
     const achievementAnnouncement = useAchievementAnnouncement(activeMatch.id, state, events);
     const assistData = events.find(e=>e.achievementBaseline)?.achievementBaseline ?? assistBaseline;
 
@@ -5824,12 +5839,12 @@ export default function ScoringDemo({
                 {liveMatch &&
                     !cloudSaving &&
                     (
-                        cloudConflict ||
-                        !cloudEnabled ||
+                        (cloudConflict && showVersionWarning) ||
+                        showConnectionWarning ||
                         cloudError
                     ) && (
 
-                    <div className="so-mode-banner">
+                    <div className="so-mode-banner spl-save-warning">
 
                         <strong role="alert">
                             {cloudConflict
