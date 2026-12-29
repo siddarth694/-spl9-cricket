@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "versionName": "7.2",
-  "versionCode": 7,
+  "versionName": "10.4",
+  "versionCode": 8,
   "minimumVersionCode": 1,
-  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v7.2/SPL.apk",
-  "sha256": "6175d3ae47b6662c37fa50b33f56c155f0779e599832647de3dc37fda255cf0b",
-  "bytes": 6525237,
+  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v10.4/SPL.apk",
+  "sha256": "1c6bfc5acb1b0d015e54e72f4d68bd4894bf3adf50d54c073b319e435f64a78c",
+  "bytes": 6741477,
   "notes": [
-    "Fixed auction history mobile layout and updated Android application assets"
+    "Faster scoring, background synchronization, offline recovery, All-Time SPL XI and Season Best XI"
   ]
 }
