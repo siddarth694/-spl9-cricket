@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "versionName": "10.4",
-  "versionCode": 8,
+  "versionName": "10.5",
+  "versionCode": 9,
   "minimumVersionCode": 1,
-  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v10.4/SPL.apk",
-  "sha256": "1c6bfc5acb1b0d015e54e72f4d68bd4894bf3adf50d54c073b319e435f64a78c",
-  "bytes": 6741477,
+  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v10.5/SPL.apk",
+  "sha256": "0682735b314ca41322ef7843920951903a4351ef704712e92fac959df3753aec",
+  "bytes": 6746328,
   "notes": [
-    "Faster scoring, background synchronization, offline recovery, All-Time SPL XI and Season Best XI"
+    "Improved scoring reliability, secure scorer handover, offline recovery and live Match Intelligence"
   ]
 }
