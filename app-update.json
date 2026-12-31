@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "versionName": "10.6",
-  "versionCode": 10,
+  "versionName": "10.6.1",
+  "versionCode": 11,
   "minimumVersionCode": 1,
-  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v10.6/SPL.apk",
-  "sha256": "32990231b60f570d29d7af71362a15871cdef2a9385812c1c10ade6f3f9aa7ba",
-  "bytes": 6752205,
+  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v10.6.1/SPL.apk",
+  "sha256": "7b17ece172035a7cdcd082e9b37ad9e6df3cca1d6024195819ad57dcbdb5e017",
+  "bytes": 6752429,
   "notes": [
-    "New Memories experience, Award Match support and improved navigation reliability"
+    "Improved Memories editing interface"
   ]
 }
