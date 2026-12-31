@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "versionName": "10.5",
-  "versionCode": 9,
+  "versionName": "10.6",
+  "versionCode": 10,
   "minimumVersionCode": 1,
-  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v10.5/SPL.apk",
-  "sha256": "0682735b314ca41322ef7843920951903a4351ef704712e92fac959df3753aec",
-  "bytes": 6746328,
+  "url": "https://github.com/siddarth694/-spl9-cricket/releases/download/spl-v10.6/SPL.apk",
+  "sha256": "32990231b60f570d29d7af71362a15871cdef2a9385812c1c10ade6f3f9aa7ba",
+  "bytes": 6752205,
   "notes": [
-    "Improved scoring reliability, secure scorer handover, offline recovery and live Match Intelligence"
+    "New Memories experience, Award Match support and improved navigation reliability"
   ]
 }
